@@ -56,12 +56,15 @@ The tag starts two workflows:
 
 ## 4. Announce
 
-Create a GitHub release for the tag, with the version's section of the
-changelog as its notes:
+Create a GitHub release for the tag. Copy the version's section of
+[CHANGELOG.md](../CHANGELOG.md) into a file, `notes.md`, and:
 
 ```bash
-gh release create vX.Y.Z --title "vX.Y.Z" --notes-file <(sed -n '/^## \[X.Y.Z\]/,/^## \[/p' CHANGELOG.md | sed '$d')
+gh release create vX.Y.Z --title vX.Y.Z --notes-file notes.md
 ```
+
+Or on GitHub: Releases → Draft a new release, pick the tag, and paste the
+section as the description.
 
 ## The website without a release
 
