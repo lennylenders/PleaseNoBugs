@@ -1,6 +1,6 @@
 # @pleasenobugs/server
 
-The [PleaseNoBugs](../../README.md) API. Run it on its own, or mount it into an
+The [PleaseNoBugs](https://github.com/lennylenders/PleaseNoBugs) API. Run it on its own, or mount it into an
 Express app you already have. Needs Node 22.13 or newer.
 
 ## Run it on its own
