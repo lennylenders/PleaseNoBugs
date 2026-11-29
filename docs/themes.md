@@ -68,8 +68,8 @@ change: the layout reads every colour and shape from those properties.
 
 ## Offering it on the website
 
-The website's **Get your widget** page offers `light` and `dark` only, from the
-switch in `site/src/customize.html` and `state.dark` in
+The website's **Make it yours** page offers `light` and `dark` only, from the
+switch in `site/src/make-it-yours.html` and `state.dark` in
 `site/src/assets/customize.js`. The **More soon** card in `get__styles` is the
 place for a new style. Offering more themes there means turning that switch
 into a list of `THEMES`, so the page, the preview and the copied code follow

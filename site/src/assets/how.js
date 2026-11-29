@@ -1,6 +1,6 @@
 /**
  * The drawing on Why PleaseNoBugs, beside "Feedback without the black hole".
- * It is HTML in the widget's colours and glyphs (what-is-it.html, site.css),
+ * It is HTML in the widget's colours and glyphs (why-pleasenobugs.html, site.css),
  * not the widget: this script plays it by putting classes on its `.stage` and
  * the things in it, and site.css moves them there.
  *

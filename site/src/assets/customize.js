@@ -1,5 +1,5 @@
 /**
- * Get your widget: one clean column. The widget style (PleaseNoBugs, the one
+ * Make it yours: one clean column. The widget style (PleaseNoBugs, the one
  * there is, with more to come), a phone with an app on it where the real
  * widget plays somebody sending a bug, a switch between
  * Light and Dark, and the prompt for the developer's AI agent, with the code
@@ -118,7 +118,7 @@ async function find(sel, mine, tries = 60) {
     if (hit) return hit;
     await sleep(80, mine);
   }
-  throw new Error(`Get your widget demo: no ${sel}`);
+  throw new Error(`Make it yours demo: no ${sel}`);
 }
 
 /** A ring over \`target\`, then the tap itself. */
@@ -368,7 +368,7 @@ const APP_LOGIN = [
  */
 function prompt() {
   return [
-    `Hi! Please add PleaseNoBugs to this app: a feedback board where its users report bugs, share ideas and write reviews, as one web component. I chose its look and settings on PleaseNoBugs' "Get your widget" page; they are in the code below.`,
+    `Hi! Please add PleaseNoBugs to this app: a feedback board where its users report bugs, share ideas and write reviews, as one web component. I chose its look and settings on PleaseNoBugs' "Make it yours" page; they are in the code below.`,
     `Docs: ${REPO}`,
     '',
     '1. The server',

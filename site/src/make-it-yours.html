@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Make it yours · PleaseNoBugs</title>
+    <meta name="description" content="Get the PleaseNoBugs widget: see it play, pick light or dark, and hand the prompt to your AI agent." />
+    <!-- How a shared link looks in chats and social apps (see index.html). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PleaseNoBugs" />
+    <meta property="og:title" content="Make it yours · PleaseNoBugs" />
+    <meta property="og:description" content="Get the PleaseNoBugs widget: see it play, pick light or dark, and hand the prompt to your AI agent." />
+    <meta property="og:url" content="https://pleasenobugs.com/make-it-yours.html" />
+    <meta property="og:image" content="https://pleasenobugs.com/assets/share.png?v=3" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Stop guessing what your users want. PleaseNoBugs: free, open-source feedback for Nimiq builders, with an idea, a fixed bug and a five-star review on a board." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+    <script src="assets/mode.js"></script>
+    <link rel="stylesheet" href="assets/site.css" />
+    <script src="widget/pleasenobugs.iife.js" defer></script>
+    <script src="assets/customize.js" defer></script>
+    <script src="assets/board.js" type="module"></script>
+  </head>
+  <body class="page--get">
+    <header class="top">
+      <div class="wrap top__inner">
+        <a class="brand" href="./">
+          <img src="assets/logo.svg" alt="" width="32" height="36" />
+          <span>PleaseNoBugs</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="why-pleasenobugs.html">Why PleaseNoBugs</a>
+          <a href="make-it-yours.html" aria-current="page">Make it yours</a>
+        </nav>
+        <button type="button" class="mode-switch" data-mode-switch aria-pressed="false" aria-label="Switch to dark mode">
+          <svg class="mode-switch__moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a.75.75 0 0 0-1-.9A10 10 0 1 0 21.4 15.6a.75.75 0 0 0-.9-1z"/></svg>
+          <svg class="mode-switch__sun" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5a1 1 0 0 1 1 1V4a1 1 0 1 1-2 0V2.5a1 1 0 0 1 1-1zm0 17.5a1 1 0 0 1 1 1v1.5a1 1 0 1 1-2 0V20a1 1 0 0 1 1-1zM22.5 12a1 1 0 0 1-1 1H20a1 1 0 1 1 0-2h1.5a1 1 0 0 1 1 1zM5 12a1 1 0 0 1-1 1H2.5a1 1 0 1 1 0-2H4a1 1 0 0 1 1 1zm14.4-7.4a1 1 0 0 1 0 1.4l-1 1.1a1 1 0 1 1-1.5-1.5l1.1-1a1 1 0 0 1 1.4 0zM7.1 16.9a1 1 0 0 1 0 1.4l-1.1 1.1a1 1 0 1 1-1.4-1.4l1.1-1.1a1 1 0 0 1 1.4 0zm12.3 2.5a1 1 0 0 1-1.4 0l-1.1-1.1a1 1 0 1 1 1.5-1.4l1 1.1a1 1 0 0 1 0 1.4zM7.1 7.1a1 1 0 0 1-1.4 0l-1.1-1a1 1 0 0 1 1.4-1.5l1.1 1.1a1 1 0 0 1 0 1.4z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="wrap get" id="get">
+      <h1 class="get__title">Make it yours</h1>
+
+      <!-- The widget's style: PleaseNoBugs, the one there is, and more to come. -->
+      <div class="get__styles" role="radiogroup" aria-label="Widget style">
+        <button type="button" class="get-style" role="radio" aria-checked="true">
+          <img src="assets/logo.svg" alt="" width="28" height="31" />
+          <span>PleaseNoBugs</span>
+        </button>
+        <span class="get-style get-style--soon" aria-disabled="true">
+          <span class="get-style__plus" aria-hidden="true">+</span>
+          <span>More soon</span>
+        </span>
+      </div>
+
+      <!-- A phone with an app on it, where the real widget plays somebody sending a bug (customize.js, `story`). -->
+      <div class="get__stage" aria-hidden="true">
+        <div class="phone" id="phone">
+          <div class="screen__app phone__app">
+            <b>Your app</b>
+            <i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+        <p class="get__said" id="phone-said"></p>
+      </div>
+
+      <div class="get__switch" id="theme-switch" role="radiogroup" aria-label="Theme">
+        <button type="button" data-theme="light" role="radio" aria-checked="true">Light</button>
+        <button type="button" data-theme="dark" role="radio" aria-checked="false">Dark</button>
+      </div>
+
+      <button type="button" class="btn get__copy" data-copy="ai">Copy prompt for your AI agent</button>
+      <p class="get__more">
+        Paste it into Claude, Cursor or ChatGPT: it asks you the rest.
+        <span><button type="button" data-peek="prompt" aria-expanded="false">See the prompt</button> · <button type="button" data-peek="code" aria-expanded="false">Show the code</button></span>
+      </p>
+
+      <!-- The prompt or the code, for who wants to read it first. -->
+      <div class="get__peek" id="peek" hidden>
+        <div data-part="prompt">
+          <pre class="code"><code data-code="ai"></code></pre>
+        </div>
+        <div data-part="code">
+          <p class="get__small">Paste it in your page, or install it with npm. The project id and server address come from your own PleaseNoBugs server: <a href="https://github.com/lennylenders/PleaseNoBugs#quick-start" target="_blank" rel="noopener">set one up</a>.</p>
+          <div class="get__code">
+            <b>HTML</b>
+            <pre class="code"><code data-code="html"></code></pre>
+            <button type="button" class="btn btn--small btn--quiet" data-copy="html">Copy HTML</button>
+          </div>
+          <div class="get__code">
+            <b>npm</b>
+            <pre class="code"><code data-code="npm"></code></pre>
+            <button type="button" class="btn btn--small btn--quiet" data-copy="npm">Copy npm steps</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot__row">
+          <p class="foot__who"><img src="assets/logo.svg" alt="" width="20" height="22" /><b>PleaseNoBugs</b><span>Free and open source, for everyone building on Nimiq.</span></p>
+          <nav class="foot__links" aria-label="Links">
+            <a href="https://github.com/lennylenders/PleaseNoBugs">GitHub</a>
+          </nav>
+        </div>
+        <p class="foot__note">No tracking.</p>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <!-- The real board, on every page: what visitors think of PleaseNoBugs (assets/board.js signs them in). -->
+    <please-no-bugs project="%BOARD_PROJECT%" server="%BOARD_SERVER%" mode="floating" theme="light" screenshots="off"></please-no-bugs>
+  </body>
+</html>

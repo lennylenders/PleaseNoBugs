@@ -90,7 +90,7 @@ by itself.
 Using a bundler, opening the board from your own menu, signing in a browser
 with the Nimiq Hub, or reusing your app's own wallet login: see
 [the widget's README](packages/widget). The
-[Get your widget](https://pleasenobugs.com/customize.html) page also writes a
+[Make it yours](https://pleasenobugs.com/make-it-yours.html) page also writes a
 prompt your AI coding agent can follow.
 
 ### 3. Answer

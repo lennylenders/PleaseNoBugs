@@ -9,7 +9,7 @@
  * browser.
  *
  * The widgets on the page follow: `light` or `dark`. Those this script does
- * not own (`[data-own-theme]`, the preview on Get your widget) hear
+ * not own (`[data-own-theme]`, the preview on Make it yours) hear
  * `pnb:mode` and decide themselves; scripts that make widgets later ask
  * `PNBMode.theme()`.
  */

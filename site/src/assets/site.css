@@ -905,7 +905,7 @@ section + section { padding-top: 0; }
 
 /* -- What the drawings are made of: the widget's look, in small --------- */
 
-/* The widget's own glyphs (the symbols at the top of what-is-it.html). */
+/* The widget's own glyphs (the symbols at the top of why-pleasenobugs.html). */
 .ico { display: block; flex: none; width: 16px; height: 16px; }
 
 /* The widget's pleasenobugs colours; the second drawing turns them light. */
@@ -1358,7 +1358,7 @@ section + section { padding-top: 0; }
 .screen__app i:nth-of-type(3) { width: 70%; height: 120px; margin-top: 8px; border-radius: 10px; background: var(--row); }
 .screen__app i:nth-of-type(4) { width: 40%; }
 
-/* ---- Get your widget: one clean column --------------------------------- */
+/* ---- Make it yours: one clean column --------------------------------- */
 
 /*
  * The title, the widget's style (PleaseNoBugs, and more to come), the real
