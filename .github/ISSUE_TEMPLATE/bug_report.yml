@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in the widget, the server or the docs does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! For a security problem, please use
+        [a private report](https://github.com/lennylenders/PleaseNoBugs/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the board with ...
+        2. Tap ...
+        3. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options:
+        - Widget (pleasenobugs)
+        - Server (@pleasenobugs/server)
+        - Core (@pleasenobugs/core)
+        - Docker image or Railway template
+        - Website (pleasenobugs.com)
+        - Docs
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version of the package or image, e.g. 0.5.0.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where does it run?
+      description: Nimiq Pay, or which browser and phone or computer.
+      placeholder: Nimiq Pay on Android 15 / Chrome 142 on macOS
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Screenshots, console errors or server log lines. Leave out wallet addresses and anything private.
