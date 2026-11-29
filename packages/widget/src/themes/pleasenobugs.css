@@ -1,0 +1,28 @@
+/* PleaseNoBugs' purple: dark purple, white words and a raised turquoise, the
+   website's look until November 2026. Here for the apps that use it. */
+:host([theme='pleasenobugs']) {
+  --pnb-bg: #292a56;
+  --pnb-surface: #5656ac;
+  --pnb-surface-2: #454689;
+  --pnb-sunken: #1a1a32;
+  --pnb-line: #6d6dc5;
+  --pnb-text: #ffffff;
+  --pnb-text-quiet: rgba(255, 255, 255, 0.78);
+  --pnb-accent: #1fc7d4;
+  --pnb-accent-fill: linear-gradient(var(--pnb-accent), color-mix(in srgb, var(--pnb-accent), #000 18%));
+  --pnb-on-accent: #12132b;
+  --pnb-danger: #ff7a6b;
+  --pnb-card: var(--pnb-surface);
+  --pnb-field-in-card: var(--pnb-bg);
+  --pnb-filter-btn: var(--pnb-surface);
+  --pnb-raise: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 10px -4px rgba(0, 0, 0, 0.35);
+  --pnb-raise-pressed: inset 0 2px 4px rgba(0, 0, 0, 0.27);
+  --pnb-raise-sink: 1px;
+  --pnb-fab-shadow: var(--pnb-raise), var(--pnb-shadow);
+  --pnb-fab-shadow-pressed: var(--pnb-raise-pressed), var(--pnb-shadow);
+  --pnb-fab-squeeze: 1;
+  --pnb-radius: 8px;
+  --pnb-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  --pnb-scrim: rgba(10, 10, 30, 0.6);
+}

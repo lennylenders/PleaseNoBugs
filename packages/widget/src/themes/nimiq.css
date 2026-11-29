@@ -1,0 +1,44 @@
+/* Nimiq: the Nimiq Foundation's 2026 brand. Navy on white, quiet greys, and
+   gold for the one thing that matters, the round button. Calm and flat: no
+   gradients, no raised buttons. `nimiq-dark` starts from this block and
+   changes what it needs in nimiq-dark.css. Not offered on the website for
+   now, but here for the apps that use it. */
+:host([theme='nimiq']),
+:host([theme='nimiq-dark']) {
+  /* Surfaces, from the page up. */
+  --pnb-surface: #fafaf8;
+  --pnb-surface-2: #f2f3f4;
+  --pnb-sunken: #f2f3f4;
+  --pnb-line: #e6e6e9;
+  /* Ink: the brand's navy, and a quieter step of it for small words. */
+  --pnb-text: #040724;
+  --pnb-text-quiet: #686a7c;
+  --pnb-accent: #040724;
+  --pnb-danger: #cb0015;
+  /* The chips: a bug in the brand's red step, an idea gold, a review grey,
+     Planned a light gold and Done navy. Navy glyphs on the two gold dots. */
+  --pnb-bug: #cb0015;
+  --pnb-idea: #ffb700;
+  --pnb-review: #4f5166;
+  --pnb-planned: #ffc758;
+  --pnb-done: #040724;
+  --pnb-declined: #9b9ca7;
+  --pnb-on-idea: #040724;
+  --pnb-on-planned: #040724;
+  --pnb-star: #ffb700;
+  /* Fields, the Filter button and votes. */
+  --pnb-field: #f2f3f4;
+  --pnb-field-in-card: var(--pnb-field);
+  --pnb-filter-btn-line: #cdcdd3;
+  --pnb-vote: #f2f3f4;
+  /* Navy words on the gold idea tile, and a navy tick on "Feedback sent!". */
+  --pnb-tile-ink-idea: #040724;
+  --pnb-sent-check: #040724;
+  /* The round floating button: gold with a navy glyph. */
+  --pnb-fab: #ffb700;
+  --pnb-on-fab: #040724;
+  --pnb-fab-shadow: var(--pnb-shadow);
+  /* Shadows and the dim behind a sheet, tinted navy. */
+  --pnb-shadow: 0 8px 24px rgba(4, 7, 36, 0.14);
+  --pnb-scrim: rgba(4, 7, 36, 0.5);
+}

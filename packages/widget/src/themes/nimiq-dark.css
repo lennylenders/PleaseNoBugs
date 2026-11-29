@@ -1,0 +1,28 @@
+/* Dark: the same brand on its navy, for an app with a dark look. */
+:host([theme='nimiq-dark']) {
+  --pnb-bg: #040724;
+  --pnb-surface: #1d203a;
+  --pnb-surface-2: #363950;
+  --pnb-sunken: #02030f;
+  --pnb-line: #363950;
+  --pnb-text: #ffffff;
+  --pnb-text-quiet: #9b9ca7;
+  --pnb-accent: #ffffff;
+  --pnb-on-accent: #040724;
+  --pnb-danger: #e93700;
+  --pnb-bug: #e93700;
+  --pnb-review: #b4b5bd;
+  --pnb-on-review: #040724;
+  --pnb-done: #ffffff;
+  --pnb-on-done: #040724;
+  --pnb-declined: #686a7c;
+  --pnb-card: #1d203a;
+  --pnb-field: #363950;
+  --pnb-filter-btn: #1d203a;
+  --pnb-filter-btn-line: #4f5166;
+  --pnb-vote: #363950;
+  --pnb-sent-check: #ffffff;
+  --pnb-on-sent-check: #040724;
+  --pnb-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --pnb-scrim: rgba(0, 0, 0, 0.6);
+}
