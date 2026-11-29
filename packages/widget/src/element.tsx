@@ -40,7 +40,7 @@ export const TAG = 'please-no-bugs';
  * is anonymous),
  * `readonly` (the board to scroll through and nothing else: see
  * `readonly.ts`), `demo` (sample posts in the page's memory, no server: see
- * `demo.ts`; `demo="owner"` is the owner's side of it) and, with `demo` only, `screen` (`button`, `tiles`, `board`,
+ * `demo.ts`; `demo="owner"` is the owner's side of it, `demo="guest"` the board as somebody not signed in reads it) and, with `demo` only, `screen` (`button`, `tiles`, `board`,
  * `write`, `sent` or `updates`: that screen, held, for the website's
  * Make it yours).
  *
@@ -192,13 +192,15 @@ export class PleaseNoBugsElement extends HTMLElement {
         });
         return;
       }
-      // `demo="owner"`: the same board, seen by the app's owner.
+      // `demo="owner"`: the same board, seen by the app's owner; `demo="guest"`:
+      // by somebody not signed in.
       const owner = this.getAttribute('demo') === 'owner';
+      const guest = this.getAttribute('demo') === 'guest';
       // A `server` on a demo only draws the identicons; the posts stay in the page.
       const identicons = this.getAttribute('server') || undefined;
-      const key = `demo|${owner}|${identicons ?? ''}`;
+      const key = `demo|${owner}|${guest}|${identicons ?? ''}`;
       if (!this.#client || this.#clientKey !== key) {
-        this.#client = this.#demo.createDemoClient({ owner, samples: this.#samples, identicons });
+        this.#client = this.#demo.createDemoClient({ owner, guest, samples: this.#samples, identicons });
         this.#clientKey = key;
       }
       this.#show(this.#client, lang);

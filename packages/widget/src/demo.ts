@@ -44,15 +44,26 @@ import type { Client, Result } from './client.js';
  */
 export function createDemoClient({
   owner = false,
+  guest = false,
   samples,
   identicons,
 }: {
   owner?: boolean;
+  /**
+   * A visitor who is not signed in (`demo="guest"`): the board as anybody
+   * else reads it, so the visitor's own samples (`mine`) show with their name
+   * and identicon instead of "You". For a tour's "Visible to everyone".
+   */
+  guest?: boolean;
   samples?: DemoSample[];
   /** A PleaseNoBugs server to draw the identicons; without one, stand-ins in their colour. */
   identicons?: string;
 } = {}): Client {
   const now = Date.now();
+  // The owner has an identicon of their own, so the owner's side never looks
+  // like it is the visitor who wrote the post.
+  const myFace = owner ? OWNER_FACE : ME_FACE;
+  const myShort = owner ? OWNER_SHORT : ME_SHORT;
   let posts: Post[] = (samples ?? SAMPLES).map((s, i) => ({
     id: `demo-${i}`,
     kind: s.kind,
@@ -61,8 +72,9 @@ export function createDemoClient({
     status: s.status ?? 'open',
     votes: s.votes ?? 1,
     voted: false,
-    // A visitor's own; an owner is never the author of a sample.
-    mine: !owner && !!s.mine,
+    // A visitor's own; an owner is never the author of a sample, and a guest
+    // reads them as somebody else's.
+    mine: !owner && !guest && !!s.mine,
     // A made-up wallet per name, so each sample author has an identicon of their
     // own; the visitor's own posts (`mine`) carry the visitor's, also where the
     // owner reads them, so one person has one picture on both sides.
@@ -73,6 +85,15 @@ export function createDemoClient({
     // What the app sent along, which only owners see.
     ...(owner && s.context ? { context: { ...s.context } } : {}),
   }));
+  // With a server to draw them, the identicons are fetched now rather than
+  // when each one first shows: a tour moves on in a second or two, and
+  // otherwise its visitor sees the plain stand-in where the face should be.
+  if (identicons && typeof Image !== 'undefined') {
+    const draw = identicons.replace(/\/+$/, '');
+    for (const code of new Set([myFace, ...posts.map((p) => p.face).filter((f): f is string => !!f)])) {
+      new Image().src = `${draw}/v1/identicons/${encodeURIComponent(code)}.svg`;
+    }
+  }
   let updates: Update[] = (samples ? [] : UPDATES).map((u, i) => ({
     id: `demo-update-${i}`,
     title: u.title,
@@ -107,7 +128,7 @@ export function createDemoClient({
   return {
     project: 'demo',
     canSign: true,
-    address: () => DEMO_ADDRESS,
+    address: () => (guest ? null : DEMO_ADDRESS),
     signIn: () => ok(DEMO_ADDRESS),
     signOut() {},
 
@@ -119,11 +140,11 @@ export function createDemoClient({
         data: {
           project: { id: 'demo', name: 'Demo app', rules: { ...DEFAULT_RULES, kinds: [...DEFAULT_RULES.kinds] } },
           posts: posts.map((p) => ({ ...p })),
-          me: { owner, left, face: ME_FACE, short: ME_SHORT, ...(name ? { name } : {}) },
+          ...(guest ? {} : { me: { owner, left, face: myFace, short: myShort, ...(name ? { name } : {}) } }),
           updates: updates.length,
         },
       }),
-    me: () => ok({ owner, left, face: ME_FACE, short: ME_SHORT, ...(name ? { name } : {}) }),
+    me: () => ok({ owner, left, face: myFace, short: myShort, ...(name ? { name } : {}) }),
     answers: () => ok({ answers: [] }),
 
     post(p) {
@@ -140,7 +161,7 @@ export function createDemoClient({
           votes: 1,
           voted: true,
           mine: true,
-          ...(!p.anon ? { face: ME_FACE, ...(name ? { who: name } : { short: ME_SHORT }) } : {}),
+          ...(!p.anon ? { face: myFace, ...(name ? { who: name } : { short: myShort }) } : {}),
           ...(p.kind === 'review' ? { rating: p.rating } : {}),
           ...(p.shot?.board ? { shot: true } : {}),
         },
@@ -183,7 +204,7 @@ export function createDemoClient({
           delete p.short;
         } else {
           delete p.who;
-          p.short = ME_SHORT;
+          p.short = myShort;
         }
       }
       return ok({ ok: true as const, ...(name ? { name } : {}) });
@@ -318,6 +339,10 @@ export function createDemoClient({
 const DEMO_ADDRESS = 'NQ00 DEMO DEMO DEMO DEMO DEMO DEMO DEMO DEMO';
 const ME_FACE = identiconCode(DEMO_ADDRESS);
 const ME_SHORT = shortAddress(DEMO_ADDRESS);
+/** The owner's, as made up as the visitor's. */
+const OWNER_ADDRESS = 'NQ00 OWNR OWNR OWNR OWNR OWNR OWNR OWNR OWNR';
+const OWNER_FACE = identiconCode(OWNER_ADDRESS);
+const OWNER_SHORT = shortAddress(OWNER_ADDRESS);
 
 /**
  * Where the demo's fixes and updates go: a real page on GitHub, this

@@ -167,15 +167,19 @@ async function story(mine) {
     await sleep(700, mine);
 
     step('Sends it');
+    await sleep(600, mine);
     await tap(await find('.send .btn:not([disabled])', mine), mine);
-    // Her first post asks how others should see her, once.
+    // Her first post asks how others should see her, once. Slowly, so the
+    // question can be read before it is answered.
     const asked = await find((root) => root.querySelector('.sent') || root.querySelector('.sheet .name-field input'), mine);
     if (asked.tagName === 'INPUT') {
-      step('Picks a name');
-      await sleep(500, mine);
+      step('Picks a name others see');
+      await sleep(2400, mine);
       await type(asked, WHO, mine);
-      await sleep(500, mine);
+      await sleep(1600, mine);
       await tap(await find('.sheet .btn:not([disabled])', mine), mine);
+      await find('.sent', mine);
+      step('Sent');
     }
     await find('.sent', mine);
 
@@ -194,7 +198,8 @@ async function story(mine) {
 
     step('Four stars');
     await tap(await find((root) => root.querySelectorAll('.rate__star')[3], mine), mine);
-    await sleep(700, mine);
+    // Long enough to see the four stars light up before the words come.
+    await sleep(2400, mine);
 
     step('Says why');
     await type(await find('textarea.field', mine), REVIEW, mine);

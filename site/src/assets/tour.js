@@ -103,6 +103,8 @@ const USER = [
   'Picks what it is',
   'Describes the bug',
   'Sends it',
+  'Picks a name others see',
+  'Sent',
   'Visible to everyone',
 ];
 const OWNER = ['You open your board', 'Pick the bug you fixed', 'Mark it fixed', 'Answer the user', 'See it on the board'];
@@ -127,25 +129,30 @@ const OTHER = { kind: 'bug', text: 'The send button does nothing after I switch 
 const SAMPLES = {
   user: [OTHER],
   owner: [{ kind: 'bug', text: BUG, votes: 1, ago: 3_600_000, who: WHO, mine: true }, OTHER],
+  // The user's bug as anybody else reads it, a moment after it went up:
+  // with their name and identicon, where the user's own board says "You".
+  guest: [{ kind: 'bug', text: BUG, votes: 1, ago: 60_000, who: WHO, mine: true }, OTHER],
 };
 
 /** The same settings as the configurator's widgets, and no screenshots: the tour never adds one. */
 function widget(pov) {
   const el = document.createElement('please-no-bugs');
   for (const [k, v] of Object.entries({
-    demo: pov === 'owner' ? 'owner' : '',
+    demo: pov === 'owner' ? 'owner' : pov === 'guest' ? 'guest' : '',
     mode: 'floating',
     // The site's mode (assets/mode.js), which also changes it while it plays.
     theme: window.PNBMode?.theme() ?? 'light',
     screenshots: 'off',
     // Only for the identicons: the tour's posts stay in the page (demo.ts).
     server: '%BOARD_SERVER%',
-    // An owner comes for the board; a user, as in an app, to the tiles.
+    // An owner comes for the board; a user, as in an app, to the tiles; and
+    // somebody else is shown the board already open.
     ...(pov === 'owner' ? { start: 'board' } : {}),
+    ...(pov === 'guest' ? { start: 'board', screen: 'board' } : {}),
   })) {
     el.setAttribute(k, v);
   }
-  el.samples = SAMPLES[pov === 'owner' ? 'owner' : 'user'];
+  el.samples = SAMPLES[pov === 'owner' || pov === 'guest' ? pov : 'user'];
   el.inert = true;
   el.setAttribute('aria-hidden', 'true');
   return el;
@@ -621,27 +628,35 @@ async function userRound() {
   await wait(700);
   const send = await find(el, '.send .btn:not([disabled])');
   await reveal(send);
+  await say(USER, 4);
+  await wait(600);
   await tap(send);
   // Their first post asks how others should see them, once: the name goes
-  // out with their wallet's identicon.
+  // out with their wallet's identicon. Slowly, so the question can be read
+  // before it is answered.
   const asked = await find(el, (root) => root.querySelector('.sent') || root.querySelector('.sheet .name-field input'));
   if (asked.tagName === 'INPUT') {
-    await wait(500);
+    await say(USER, 5);
+    await wait(1800);
     await type(asked, WHO);
-    await wait(500);
+    await wait(1200);
     await tap(await find(el, '.sheet .btn:not([disabled])'));
+    await find(el, '.sent');
+    await say(USER, 6);
   }
   await find(el, '.sent');
-  await say(USER, 4);
 
   // Only now the board, with their bug on it. The widget goes there by
   // itself after "Feedback sent!", as in an app.
   await find(el, card(BUG), 100);
-  await wait(600);
-  await say(USER, 5);
+  await wait(1400);
+  // Then as anybody else reads it: their name and identicon, not "You".
+  const other = mount('guest');
+  await find(other, card(BUG), 100);
+  await say(USER, 7);
   await wait(3600);
 
-  await tap(await find(el, barButton('Close')));
+  await tap(await find(other, barButton('Close')));
   await wait(900);
 }
 

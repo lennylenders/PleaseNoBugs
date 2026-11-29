@@ -207,10 +207,19 @@ code, pre, kbd { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace
   .nav { gap: 16px; }
   .nav a { font-size: 14px; }
 }
-/* A small phone: three links and the switch in what is left. */
+/* A small phone: two links and the switch in what is left. */
 @media (max-width: 400px) {
+  .top__inner { gap: 6px; }
   .nav { gap: 12px; }
   .nav a { font-size: 13px; }
+  .top .mode-switch { margin-left: 0; }
+}
+/* The smallest phones (320px): the links a step smaller still, so the
+   switch keeps the page's margin. */
+@media (max-width: 340px) {
+  .nav { gap: 10px; }
+  .nav a { font-size: 12px; }
+  .brand img { width: 24px; }
 }
 
 /* ---- Buttons ----------------------------------------------------------- */
@@ -1468,7 +1477,8 @@ section + section { padding-top: 0; }
 .get__code .btn { justify-self: start; }
 
 @media (max-width: 560px) {
-  .phone { width: 300px; height: 600px; }
+  /* 300 by 600, or narrower on the smallest phones, never wider than the page. */
+  .phone { width: min(300px, 100%); height: auto; aspect-ratio: 1 / 2; }
 }
 
 /* ---- The page's own board, out of the way ------------------------------ */

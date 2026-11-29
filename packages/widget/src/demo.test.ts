@@ -125,4 +125,24 @@ describe('createDemoClient', () => {
     expect(list.ok && list.data.updates[0].id).toBe('u1');
     expect(await c.removeUpdate('u1')).toMatchObject({ ok: true });
   });
+
+  it("as a guest, reads the visitor's own post as anybody else would, signed out", async () => {
+    const mine = { kind: 'bug' as const, text: 'Save does nothing', who: 'Mila', mine: true };
+    const own = await createDemoClient({ samples: [mine] }).board();
+    const seen = await createDemoClient({ guest: true, samples: [mine] }).board();
+    if (!own.ok || !seen.ok) throw new Error('no board');
+    expect(seen.data.me).toBeUndefined();
+    expect(seen.data.posts[0]).toMatchObject({ mine: false, who: 'Mila' });
+    // The same face on both sides: one person, one picture.
+    expect(seen.data.posts[0].face).toBe(own.data.posts[0].face);
+    expect(createDemoClient({ guest: true }).address()).toBeNull();
+  });
+
+  it("gives the owner an identicon of their own, not the visitor's", async () => {
+    const visitor = await createDemoClient().board();
+    const owner = await createDemoClient({ owner: true }).board();
+    if (!visitor.ok || !owner.ok) throw new Error('no board');
+    expect(owner.data.me?.face).toBeTruthy();
+    expect(owner.data.me?.face).not.toBe(visitor.data.me?.face);
+  });
 });
