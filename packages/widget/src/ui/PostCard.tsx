@@ -159,7 +159,7 @@ function FixLine({ post, t }: { post: Post; t: Translate }) {
  * the compose screen turned up. One component so the two can never come to
  * look like two different actions.
  */
-export function VoteButton({
+function VoteButton({
   votes,
   voted,
   onVote,
@@ -393,7 +393,7 @@ export function PostCard({
 }
 
 /** A text with what was searched for marked in it. */
-export function Marked({ text, query }: { text: string; query: string }) {
+function Marked({ text, query }: { text: string; query: string }) {
   if (!query.trim()) return <>{text}</>;
   return (
     <>

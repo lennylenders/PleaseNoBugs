@@ -1,0 +1,157 @@
+/*
+ * The `light` theme, and the defaults every other theme starts from.
+ *
+ * Every token a theme may set is declared here, with what it paints. Another
+ * theme sets only the ones it changes, under `:host([theme='<name>'])`.
+ * Minimal: white, with near-black words and buttons.
+ */
+
+:host {
+  /* Surfaces, from the page up. */
+  --pnb-bg: #ffffff;
+  --pnb-surface: #f4f4f5;
+  --pnb-surface-2: #ececee;
+  --pnb-sunken: #ececee;
+  --pnb-line: #e4e4e7;
+  /* Ink: near-black, and a grey for small words. */
+  --pnb-text: #111111;
+  --pnb-text-quiet: #6b6b72;
+  /* The one accent, and what is written on it. The fill is what a button is
+     painted with: the accent, unless a theme wants a gradient there. */
+  --pnb-accent: #111111;
+  --pnb-accent-fill: var(--pnb-accent);
+  --pnb-on-accent: #ffffff;
+  --pnb-danger: #d23b2f;
+  /* What is written on a danger button (Delete). */
+  --pnb-on-danger: #ffffff;
+  /* The chips: a bug red, an idea purple, a review orange like its star,
+     Done in teal and the rest a quiet grey. */
+  --pnb-bug: #e5484d;
+  --pnb-idea: #8b5cf6;
+  --pnb-review: #e9a00b;
+  --pnb-planned: #8a8fb8;
+  --pnb-done: #21bca5;
+  --pnb-declined: #8a8fb8;
+  /* The glyph on a chip's coloured dot: white, unless a theme's dot is too
+     light for it. One per kind and status, all following the first. */
+  --pnb-on-dot: #ffffff;
+  --pnb-on-bug: var(--pnb-on-dot);
+  --pnb-on-idea: var(--pnb-on-dot);
+  --pnb-on-review: var(--pnb-on-dot);
+  --pnb-on-planned: var(--pnb-on-dot);
+  --pnb-on-done: var(--pnb-on-dot);
+  --pnb-on-declined: var(--pnb-on-dot);
+  /* A filled star. */
+  --pnb-star: #f5a524;
+  /* The chosen filter, and the chosen status where an owner answers: a
+     darker grey with bold words. A state, not an action: black (the accent)
+     is for the buttons that do something. */
+  --pnb-filter: color-mix(in srgb, var(--pnb-text) 16%, var(--pnb-bg));
+  --pnb-on-filter: var(--pnb-text);
+  /* Parts that can have a colour of their own, each following the shared
+     one above unless set: the question over the tiles, the title in the
+     board's bar and in the writing screen's, the cards on the board (posts
+     and the rating) with their words and small words, the field you write
+     in, and the line round "Add screenshot". */
+  --pnb-choose-title: var(--pnb-text);
+  --pnb-title-board: var(--pnb-text);
+  --pnb-title-write: var(--pnb-text);
+  --pnb-card: #ffffff;
+  --pnb-card-text: var(--pnb-text);
+  --pnb-card-quiet: var(--pnb-text-quiet);
+  --pnb-field: var(--pnb-surface);
+  --pnb-shot-line: var(--pnb-line);
+  /* A field inside a card (the version and link under "Fixed in"): sunk into
+     it, so it never takes the card's own colour. */
+  --pnb-field-in-card: var(--pnb-surface);
+  /* Everywhere you type (the form, the search, an answer, an update) is one
+     family: its ground above, its words, its hint words, its line. */
+  --pnb-field-text: var(--pnb-text);
+  --pnb-field-quiet: var(--pnb-text-quiet);
+  --pnb-field-line: var(--pnb-line);
+  /* The note on top of the board ("... answered your idea"): its ground,
+     line, words, link, and small words and close. */
+  --pnb-news: var(--pnb-surface-2);
+  --pnb-news-line: var(--pnb-accent);
+  --pnb-news-text: var(--pnb-text);
+  --pnb-news-link: var(--pnb-accent);
+  --pnb-news-quiet: var(--pnb-text-quiet);
+  /* The Filter button beside the search: its ground, words and line. */
+  --pnb-filter-btn: #ffffff;
+  --pnb-filter-btn-text: var(--pnb-text);
+  --pnb-filter-btn-line: var(--pnb-line);
+  /* The icons in the bars (close, back, updates, new post), one family. */
+  --pnb-bar-icon: var(--pnb-text);
+  /* The Top / New switch: its trough and its other word; the chosen half is
+     --pnb-order-on and --pnb-on-order below. */
+  --pnb-order: var(--pnb-sunken);
+  --pnb-order-text: var(--pnb-text-quiet);
+  /* The vote button on a post, its count, and a vote you gave. */
+  --pnb-vote: var(--pnb-surface-2);
+  --pnb-vote-text: var(--pnb-card-text);
+  --pnb-vote-on: var(--pnb-accent);
+  --pnb-on-vote-on: var(--pnb-on-accent);
+  /* "See the board" under the tiles, and the small words in the forms. */
+  --pnb-choose-link: var(--pnb-text-quiet);
+  --pnb-form-quiet: var(--pnb-text-quiet);
+  /* A switch, like "Post anonymously": off, its line and knob; on, and its knob. */
+  --pnb-switch: var(--pnb-surface-2);
+  --pnb-switch-line: var(--pnb-line);
+  --pnb-switch-knob: var(--pnb-text-quiet);
+  --pnb-switch-on: var(--pnb-accent);
+  --pnb-on-switch-on: var(--pnb-on-accent);
+  /* The tiles you pick a kind on, and what is written on them: each painted
+     in its kind's colour, as in the design. */
+  --pnb-tile-bug: var(--pnb-bug);
+  --pnb-tile-idea: var(--pnb-idea);
+  --pnb-tile-review: var(--pnb-review);
+  --pnb-tile-ink: #ffffff;
+  /* The words on one tile, for a tile that wants its own (a light tile among
+     dark ones): all three follow the one above unless set. */
+  --pnb-tile-ink-bug: var(--pnb-tile-ink);
+  --pnb-tile-ink-idea: var(--pnb-tile-ink);
+  --pnb-tile-ink-review: var(--pnb-tile-ink);
+  /* A disc behind each tile's glyph, and the glyph's colour on it, the
+     tile's words' unless set. No disc unless a theme wants one: then the
+     glyph sits on it like on a chip. */
+  --pnb-tile-dot-bug: transparent;
+  --pnb-tile-dot-idea: transparent;
+  --pnb-tile-dot-review: transparent;
+  --pnb-tile-glyph-bug: var(--pnb-tile-ink-bug);
+  --pnb-tile-glyph-idea: var(--pnb-tile-ink-idea);
+  --pnb-tile-glyph-review: var(--pnb-tile-ink-review);
+  /* The box the tile's glyph sits in: room for a disc, or just the glyph. */
+  --pnb-tile-icon: 44px;
+  /* The chosen half of Top/New, and its words. */
+  --pnb-order-on: var(--pnb-surface);
+  --pnb-on-order: var(--pnb-text);
+  /* "Feedback sent!": what is behind it, and its own title, small words
+     (the note and "Back to the board") and tick disc, so they can change
+     without changing the text and Done everywhere else. */
+  --pnb-sent: var(--pnb-bg);
+  --pnb-sent-title: var(--pnb-text);
+  --pnb-sent-note: var(--pnb-text-quiet);
+  --pnb-sent-check: var(--pnb-done);
+  --pnb-on-sent-check: #ffffff;
+  /* A filled button's relief: its shadow at rest, its shadow while pressed,
+     and how far it sinks. Flat unless a theme raises it (pleasenobugs). */
+  --pnb-raise: none;
+  --pnb-raise-pressed: none;
+  --pnb-raise-sink: 0px;
+  /* The round floating button, and its glyph. */
+  --pnb-fab: var(--pnb-accent-fill);
+  --pnb-on-fab: #ffffff;
+  /* Its shadow, at rest and pressed, and how small it gets pressed. */
+  --pnb-fab-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  --pnb-fab-shadow-pressed: var(--pnb-fab-shadow);
+  --pnb-fab-squeeze: 0.94;
+  /* Shape. The panel is the board in the corner of a wide screen. */
+  --pnb-radius: 10px;
+  --pnb-radius-sheet: 16px;
+  --pnb-radius-panel: 16px;
+  /* Pills: filters, chips, votes, Top/New and the big buttons. Round, unless
+     a theme wants them squarer. */
+  --pnb-radius-pill: 999px;
+  --pnb-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --pnb-scrim: rgba(0, 0, 0, 0.4);
+}

@@ -1,7 +1,11 @@
 # @pleasenobugs/core
 
-The part of [PleaseNoBugs](../../README.md) every other package shares. No
+The part of [PleaseNoBugs](https://github.com/lennylenders/PleaseNoBugs) every other package shares. No
 dependencies, runs in a browser and in Node 18+.
+
+```bash
+npm install @pleasenobugs/core
+```
 
 - **Types**: the v1 contract (`Post`, `Project`, `BoardRead`, `LoginProof`, ...).
   See [docs/api-v1.md](../../docs/api-v1.md).
@@ -10,7 +14,7 @@ dependencies, runs in a browser and in Node 18+.
   proof into an `Authorization` header.
 - **Lookalikes**: `createMatcher()`, which finds existing posts resembling the
   one being typed.
-- **Sorting**: `sortPosts()` for the Top and New tabs.
+- **Sorting**: `sortPosts()` for Top and Newest.
 
 ```ts
 import { createMatcher, sortPosts } from '@pleasenobugs/core';

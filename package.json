@@ -3,6 +3,14 @@
   "private": true,
   "description": "A feedback board for Nimiq mini apps: bugs and ideas, straight from your users.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lennylenders/PleaseNoBugs.git"
+  },
+  "homepage": "https://pleasenobugs.com",
+  "engines": {
+    "node": ">=22.13"
+  },
   "workspaces": [
     "packages/*"
   ],

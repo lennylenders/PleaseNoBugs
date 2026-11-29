@@ -6,3 +6,6 @@ dist/
 *.db-journal
 .DS_Store
 site/_site/
+
+# Local notes, never published: the full decision log and working notes.
+notes/

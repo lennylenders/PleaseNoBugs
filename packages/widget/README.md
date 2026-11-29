@@ -1,15 +1,34 @@
 # pleasenobugs
 
-The [PleaseNoBugs](../../README.md) widget: a feedback board in one tag, plus
-the headless client it is built on. Inside Nimiq Pay it signs with the user's
-wallet by itself; everywhere else it reads, and your app can hand it a signer.
+The [PleaseNoBugs](https://github.com/lennylenders/PleaseNoBugs) widget: a
+feedback board in one tag, plus the headless client it is built on. Inside
+Nimiq Pay it signs with the user's wallet by itself; everywhere else it reads,
+and your app can hand it a signer.
 
-## One line, a button in the corner
+You need a PleaseNoBugs server for it to talk to: see
+[Quick start](https://github.com/lennylenders/PleaseNoBugs#quick-start).
+
+## Install
+
+With a script tag, no build step:
 
 ```html
-<script src="https://unpkg.com/pleasenobugs"></script>
+<script src="https://unpkg.com/pleasenobugs@0.5"></script>
 <please-no-bugs project="YOUR_PROJECT_ID" server="https://YOUR_SERVER" mode="floating"></please-no-bugs>
 ```
+
+That puts a round button in the corner. With a bundler:
+
+```bash
+npm install pleasenobugs
+```
+
+```js
+import 'pleasenobugs'; // registers <please-no-bugs>
+```
+
+Works in React, Vue, Svelte or plain HTML: it is a custom element, so write
+its attributes as they are. TypeScript types are included.
 
 ## Three ways to show it
 
@@ -131,10 +150,19 @@ authors get the note. Until you write the first one, only you see the button.
 
 ## Theming
 
+Pick a theme with the `theme` attribute: `light`, `dark`, `pleasenobugs`,
+`nimiq` or `nimiq-dark`. The same list is exported as `THEMES`, for a theme
+picker of your own:
+
+```js
+import { THEMES } from 'pleasenobugs'; // ['light', 'dark', ...]
+```
+
 The widget lives in a shadow root, so your CSS cannot break it. These custom
-properties cross that boundary on purpose and are the theming API. The
-defaults below are the `light` look; `dark`, `pleasenobugs`, `nimiq` and
-`nimiq-dark` set the colours again:
+properties cross that boundary on purpose and are the theming API: set any of
+them on the element to change one part of the look. The defaults below are the
+`light` theme; each other theme sets some of them again
+([`src/themes/`](src/themes)).
 
 ```css
 please-no-bugs {
@@ -149,6 +177,7 @@ please-no-bugs {
   --pnb-accent-fill: var(--pnb-accent); /* what buttons are painted with; may be a gradient */
   --pnb-on-accent: #fff;
   --pnb-danger: #d23b2f;
+  --pnb-on-danger: #fff;                 /* the words on a danger button (Delete) */
   --pnb-bug: #e5484d;  --pnb-idea: #8b5cf6;  --pnb-review: #e9a00b;
   --pnb-planned: #8a8fb8;  --pnb-done: #21bca5;  --pnb-declined: #8a8fb8;
   --pnb-on-dot: #fff;                    /* the glyph on a chip's dot; or per kind and status: */
@@ -265,10 +294,11 @@ document.querySelector('please-no-bugs').signer = async (message) => {
 };
 ```
 
-With a signer and outside Nimiq Pay, the board offers **"Sign in with Nimiq"**
-on top until the user has signed in, since signing opens a wallet window
-there. Without a signer outside Nimiq Pay, the board is read-only and says
-"Sign in with your Nimiq wallet to post and vote" when somebody tries to post.
+With a signer and outside Nimiq Pay, somebody who is not signed in reads the
+board first; **Send feedback** or a vote opens a sheet that asks them to sign
+in, since signing opens a wallet window there, and then carries on. Without a
+signer outside Nimiq Pay, the board is read-only and says "Sign in with your
+Nimiq wallet to post and vote" when somebody tries to post.
 On a website with its own wallet login, that is the moment to hand the login
 over with `appLogin` (above): set it once the user has signed in to your site,
 and back to `null` when they sign out.

@@ -9,6 +9,7 @@ import type { Screenshots } from './ui/Compose.js';
 import type { DemoSample } from './demo.js';
 import * as Icon from './ui/icons.js';
 import css from './styles.css?inline';
+import { themeCss } from './themes/index.js';
 
 export const TAG = 'please-no-bugs';
 
@@ -31,7 +32,7 @@ export const TAG = 'please-no-bugs';
  * them to sign in before the tiles.
  *
  * Attributes: `project` and `server` (both required, unless `demo`), `mode`,
- * `start` (`tiles` or `board`), `theme` (`light`, the default, `dark`, `pleasenobugs`, `nimiq` or `nimiq-dark`),
+ * `start` (`tiles` or `board`), `theme` (`light`, the default, or another of `THEMES`: `dark`, `pleasenobugs`, `nimiq`, `nimiq-dark`),
  * `lang` (the language of your `strings`, for dates; English by default), `app-name`, `name` (a display name to suggest),
  * `logo` (the image before the board's title: a URL for your app's own, `none` for none; PleaseNoBugs' own when absent), `kinds` (which
  * of `bug,idea,review` to offer), `screenshots` (`owners` to keep them off
@@ -157,7 +158,7 @@ export class PleaseNoBugsElement extends HTMLElement {
     if (!this.#root) {
       this.#root = this.attachShadow({ mode: 'open' });
       const style = document.createElement('style');
-      style.textContent = css;
+      style.textContent = themeCss + css;
       this.#mount = document.createElement('div');
       this.#mount.style.height = '100%';
       this.#root.append(style, this.#mount);
@@ -286,7 +287,7 @@ type Screen = 'button' | View;
  * readScreen('write')   // → 'compose'
  * readScreen('nope')    // → undefined
  */
-export function readScreen(v: string | null): Screen | undefined {
+function readScreen(v: string | null): Screen | undefined {
   const views: Record<string, Screen> = {
     button: 'button',
     tiles: 'choose',
@@ -640,7 +641,7 @@ function readScreenshots(v: string | null): Screenshots {
  * @example
  * readKinds('bug, review')   // → ['bug', 'review']
  */
-export function readKinds(v: string | null): PostKind[] | undefined {
+function readKinds(v: string | null): PostKind[] | undefined {
   if (v === null || !v.trim()) return undefined;
   return v
     .split(',')

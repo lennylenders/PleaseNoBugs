@@ -4,13 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>PleaseNoBugs demo</title>
+    <link rel="icon" href="data:," />
     <style>
-      /* The website's font, Manrope. The widget takes the page's. */
-      @font-face { font-family: 'Manrope'; font-weight: 200 800; font-display: swap; src: url('/fonts/manrope.woff2') format('woff2'); }
+      /* The website's font, Museo Sans Rounded. The widget takes the page's. */
+      @font-face { font-family: 'Museo Sans Rounded'; font-weight: 500; font-display: swap; src: url('/fonts/museo-sans-rounded-500.otf') format('opentype'); }
+      @font-face { font-family: 'Museo Sans Rounded'; font-weight: 700; font-display: swap; src: url('/fonts/museo-sans-rounded-700.otf') format('opentype'); }
+      @font-face { font-family: 'Museo Sans Rounded'; font-weight: 900; font-display: swap; src: url('/fonts/museo-sans-rounded-900.otf') format('opentype'); }
       :root { color-scheme: light dark; }
       body {
         margin: 0;
-        font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-family: 'Museo Sans Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
         background: Canvas;
         color: CanvasText;
       }
@@ -40,13 +43,7 @@
         </select>
       </label>
       <label>Theme
-        <select id="theme">
-          <option value="light">light</option>
-          <option value="dark">dark</option>
-          <option value="pleasenobugs">pleasenobugs</option>
-          <option value="nimiq">nimiq</option>
-          <option value="nimiq-dark">nimiq-dark</option>
-        </select>
+        <select id="theme"></select>
       </label>
       <label>Mode
         <select id="mode">
@@ -62,9 +59,10 @@
     </div>
 
     <script type="module">
-      import { open } from '/dist/index.js';
+      import { open, THEMES } from '/dist/index.js';
 
       const board = document.getElementById('board');
+      for (const t of THEMES) document.getElementById('theme').append(new Option(t, t));
       board.setAttribute('server', location.origin);
       board.context = { version: '0.1.0-demo' };
       board.noise = ['demo'];

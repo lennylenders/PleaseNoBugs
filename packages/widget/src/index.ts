@@ -2,11 +2,13 @@ import type { AppLogin, PostContext, PostKind } from '@pleasenobugs/core';
 import { define, TAG, type PleaseNoBugsElement } from './element.js';
 import type { Strings } from './i18n.js';
 import type { Signer } from './signer.js';
+import type { Theme } from './themes/index.js';
 
 export * from './client.js';
 export { PleaseNoBugsElement } from './element.js';
 export type { Strings, CopyKey } from './i18n.js';
 export type { DemoSample } from './demo.js';
+export { THEMES, type Theme } from './themes/index.js';
 
 // Importing the package is what makes `<please-no-bugs>` work.
 define();
@@ -16,7 +18,7 @@ export interface OpenOptions {
   server: string;
   /** The language of your `strings`, for dates. English by default. */
   lang?: string;
-  theme?: 'light' | 'dark' | 'pleasenobugs' | 'nimiq' | 'nimiq-dark';
+  theme?: Theme;
   appName?: string;
   /** A display name to suggest when the user chooses to show theirs. */
   name?: string;

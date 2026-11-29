@@ -1,0 +1,22 @@
+/* Dark: the same, on near-black: white words and white buttons. */
+:host([theme='dark']) {
+  --pnb-bg: #111111;
+  --pnb-surface: #1c1c1e;
+  --pnb-surface-2: #2a2a2d;
+  --pnb-sunken: #0a0a0a;
+  --pnb-line: #2e2e32;
+  --pnb-text: #ffffff;
+  --pnb-text-quiet: #a1a1aa;
+  --pnb-accent: #ffffff;
+  --pnb-on-accent: #111111;
+  --pnb-danger: #ff6b5e;
+  --pnb-card: #1c1c1e;
+  --pnb-field: #2a2a2d;
+  --pnb-field-in-card: #111111;
+  --pnb-filter-btn: #1c1c1e;
+  --pnb-filter-btn-line: #3a3a3e;
+  --pnb-on-fab: #111111;
+  --pnb-fab-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --pnb-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --pnb-scrim: rgba(0, 0, 0, 0.6);
+}

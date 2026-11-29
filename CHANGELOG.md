@@ -1,0 +1,140 @@
+# Changelog
+
+All notable changes to the three packages (`pleasenobugs`,
+`@pleasenobugs/server` and `@pleasenobugs/core`), which share one version
+number. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and versions follow [Semantic Versioning](https://semver.org/); before 1.0, a
+minor version may break things, and says so here.
+
+## [Unreleased]
+
+### Added
+
+- `THEMES` and the `Theme` type are exported from `pleasenobugs`, listing
+  every theme the widget has.
+- `--pnb-on-danger`, the colour of the words on a danger button (Delete).
+- Contributor docs: CONTRIBUTING.md, SECURITY.md, a code of conduct, issue
+  and pull request templates, and a guide to adding a theme
+  ([docs/themes.md](docs/themes.md)).
+- Continuous integration: every pull request is built, type-checked and
+  tested.
+
+### Changed
+
+- Each widget theme is its own CSS file in `packages/widget/src/themes/`. The
+  look is unchanged; a test checks every theme against the tokens it may set.
+
+## [0.5.0] - 2026-11-28
+
+### Added
+
+- Minimal `light` (now the default) and `dark` themes. `pleasenobugs` is back.
+- Settings behind your identicon: your name, "Post anonymously", and Log out
+  outside Nimiq Pay.
+- A post without a name shows the address cut short (`NQ12 … AB34`); the API
+  has `Post.short` and `Me.short`.
+- The first post asks once for a name.
+- `logo` attribute: PleaseNoBugs' logo by default, your app's with a URL, or
+  `none`.
+- A dot on the Updates button while there is an update you have not seen.
+- On a phone the board opens as a sheet, with a strip of the app still in
+  view; swipe down or tap the strip to close it. `--pnb-sheet-top` sets the
+  strip.
+- `PNB_PROJECT_SCREENSHOTS` and `PNB_PROJECT_APPROVE` also apply on later
+  starts of a server.
+
+### Changed
+
+- One compact **Send feedback** button at the foot of the board. Top/Newest
+  moved into the Filter sheet.
+- Outside Nimiq Pay, somebody not signed in opens on the board, and a sign-in
+  sheet appears when they send feedback or vote.
+- The writing screen no longer has a name field or an anonymity switch: both
+  are in Settings.
+
+## [0.4.0] - 2026-11-24
+
+### Added
+
+- Posts show the author's identicon and name by default, drawn by the server;
+  "Post anonymously" is a switch.
+- App login messages may end in `*` to accept any message with that fixed
+  start, for logins that carry a date or a nonce.
+- `PNB_PROJECT_LOGIN_MESSAGE` is also read on a server that is already
+  running.
+
+### Changed
+
+- Outside Nimiq Pay a sign-in lasts until the tab closes. Inside Nimiq Pay a
+  proof follows the account the wallet is on.
+- Without a way to sign, the widget says "Sign in with your Nimiq wallet to
+  post and vote."
+
+## [0.3.0] - 2026-11-20
+
+### Added
+
+- Done can say where it shipped: a version and a GitHub or GitLab link
+  ("Fixed in 1.4.2 · View on GitHub"), and the author sees a note on their
+  board.
+- An Updates page, written by the owner in the widget. Ticking the posts an
+  update fixes marks them Done.
+- A conversation under a post: the author can answer the app, in turns.
+- Search, and a Filter panel by kind, status and "only my posts".
+- An answering page of its own for owners.
+
+### Changed
+
+- **Breaking:** English only. Use the `strings` property for your app's
+  language, and `lang` for dates.
+- **Breaking:** the themes are `nimiq` (default) and `nimiq-dark`. The
+  `accent` attribute is gone; the `--pnb-*` properties still change any
+  colour.
+- A done bug is called Fixed; Done stays for ideas.
+
+## [0.2.0] - 2026-10-29
+
+### Added
+
+- Reviews with one to five stars, one per wallet, and the average on the
+  board.
+- Screenshots on bugs and ideas: on the board after the author ticks that
+  everyone may see it, or for owners only with `screenshots="owners"`.
+  Deleted once the post is Done or Not doing.
+- Three tiles to pick bug, idea or review before typing, and a "Feedback
+  sent!" screen.
+- A panel in the corner on wide screens, and a round floating button.
+- A read-only board (`readonly`), and boards that approve posts first
+  (`rules.approve`).
+- A `demo` attribute: sample posts in the page's memory, no server.
+
+## [0.1.1] - 2026-10-26
+
+### Changed
+
+- A clearer log line when a `PNB_PROJECT_*` variable is missing, misspelled or
+  wrong.
+
+## [0.1.0] - 2026-10-23
+
+First release.
+
+- `<please-no-bugs>`: a board of bugs and ideas with votes, inline, floating
+  or as an overlay, in a shadow root and themed with `--pnb-*` properties.
+- A headless client, `pleasenobugs/client`.
+- Lookalike posts while typing.
+- Owner answers: Planned, Done or Not doing, and a reply.
+- Signing with Nimiq Pay by itself, any other wallet through `signer`, and
+  reuse of an app's own login.
+- `@pleasenobugs/server` with memory and SQLite stores, a first project made
+  from `PNB_PROJECT_*` variables, a Docker image and a Railway template.
+- Daily telemetry of four numbers per project, `PNB_TELEMETRY=off` to stop
+  it.
+
+[Unreleased]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.1.0...v0.2.0
+[0.1.1]: https://github.com/lennylenders/PleaseNoBugs/commit/7c7267c
+[0.1.0]: https://github.com/lennylenders/PleaseNoBugs/releases/tag/v0.1.0
