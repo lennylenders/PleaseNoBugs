@@ -76,9 +76,7 @@ needs from Railway therefore lives in the template's settings above.
 
 Any other Railway service that runs this server needs the same two things
 set by hand: Healthcheck Path `/health` and
-`RAILWAY_HEALTHCHECK_TIMEOUT_SEC=60`. Ours both have them: `pleasenobugs` in
-the project `PleaseNoBugs` (our own server, from the container image) and the
-home page's board, `pleasenobugs-site` in the project of the same name.
+`RAILWAY_HEALTHCHECK_TIMEOUT_SEC=60`.
 
 ## Found while testing it (2026-10-24)
 
@@ -96,14 +94,12 @@ home page's board, `pleasenobugs-site` in the project of the same name.
 After the health check moved into the template: a new project built from the
 `Dockerfile`, the build log showed `Path: /health`, `Retry window: 1m0s` and
 `[1/1] Healthcheck succeeded!`, Deploy Logs showed `created project`, and
-`/health` answered `{"ok":true}`. The same day the home page's board
-(`pleasenobugs-site`) got `RAILWAY_HEALTHCHECK_TIMEOUT_SEC=60`; it already had
-the path.
+`/health` answered `{"ok":true}`.
 
 ## Test it again
 
 After any change to the template: deploy it from the template page into a
-**new project** (never the `PleaseNoBugs` project, where our own server runs) with test values (`Test board`,
+**new project** (never one where a real board runs) with test values (`Test board`,
 `https://example.com`, `NQ07 0000 0000 0000 0000 0000 0000 0000 0000`),
 check that Deploy Logs shows `created project` and the lines to paste, that
 the service's Settings show Healthcheck Path `/health` and the deployment's
