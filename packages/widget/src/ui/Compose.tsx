@@ -12,7 +12,7 @@ import { KIND, statusLabel } from './PostCard.js';
 import * as Icon from './icons.js';
 
 /** A screenshot ready to send, plus a URL to show it with while you decide. */
-export interface Attached {
+interface Attached {
   type: ShotType;
   /** Base64, as the API takes it. */
   data: string;

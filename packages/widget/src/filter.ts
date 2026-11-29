@@ -42,7 +42,7 @@ export function matchesFilter(p: Post, f: BoardFilter): boolean {
 }
 
 /** The words of a search, lower case, in the order typed. */
-export function searchWords(query: string): string[] {
+function searchWords(query: string): string[] {
   return query.toLowerCase().split(/\s+/).filter(Boolean);
 }
 

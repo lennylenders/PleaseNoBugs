@@ -5,7 +5,7 @@ import { PostCard } from './PostCard.js';
 import * as Icon from './icons.js';
 
 /** Who said it, as the conversation names them: the app, you, a name, or nobody in particular. */
-export function speaker(m: Message, post: Post, appName: string, t: Translate): string {
+function speaker(m: Message, post: Post, appName: string, t: Translate): string {
   if (m.from === 'app') return t('board.reply', { app: appName });
   if (post.mine) return t('talk.you');
   return t('talk.who', { who: post.who ?? post.short ?? t('board.anon') });
