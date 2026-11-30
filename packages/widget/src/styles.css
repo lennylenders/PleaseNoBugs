@@ -1368,6 +1368,12 @@ button {
   color: var(--pnb-danger);
 }
 
+/* Mostly empty, but kept in the page so a screen reader still hears it fill
+   in; only the gap above it goes. */
+.left:empty {
+  margin-top: -8px;
+}
+
 /* ---- Sheets ------------------------------------------------------------- */
 
 .scrim {

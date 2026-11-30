@@ -293,16 +293,18 @@ export function Compose({
         >
           {sending ? <span class="spinner" /> : t('board.send')}
         </button>
-        {/* One line, three things to say, always in the same place. Read out
-            when it changes: a refusal arrives without anybody asking. */}
+        {/* One line, always in the same place, empty unless there is
+            something to say: a refusal, the last post of the day, or none
+            left. Read out when it changes: a refusal arrives without anybody
+            asking. */}
         <span class={`left${problem ? ' left--bad' : ''}`} role="status">
           {problem
             ? t(problem.key, problem.vars)
-            : left === null
-              ? ''
-              : none
-                ? t('board.noneLeft', { max: perDay })
-                : t('board.left', { n: left, max: perDay })}
+            : none
+              ? t('board.noneLeft', { max: perDay })
+              : left === 1
+                ? t('board.left', { n: left, max: perDay })
+                : ''}
         </span>
       </div>
     </div>

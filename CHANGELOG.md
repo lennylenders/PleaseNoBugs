@@ -23,6 +23,9 @@ minor version may break things, and says so here.
 
 - Each widget theme is its own CSS file in `packages/widget/src/themes/`. The
   look is unchanged; a test checks every theme against the tokens it may set.
+- The line under "Put it on the board" no longer counts down every post. It
+  stays empty until one post is left ("1 post left today"), and once none are
+  left it says "You’ve sent your maximum for today. Come back tomorrow."
 
 ## [0.5.0] - 2026-11-28
 
