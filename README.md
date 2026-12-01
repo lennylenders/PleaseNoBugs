@@ -74,7 +74,7 @@ project id and address filled in.
 ```
 [pleasenobugs] created project "My app". Project id: k3v9q2xw7m
 [pleasenobugs] paste into your app:
-  <script src="https://unpkg.com/pleasenobugs"></script>
+  <script src="https://unpkg.com/pleasenobugs@0.5"></script>
   <please-no-bugs project="k3v9q2xw7m" server="https://pleasenobugs-production-1234.up.railway.app" mode="floating"></please-no-bugs>
 ```
 

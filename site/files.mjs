@@ -23,8 +23,16 @@ export const ONLY = {
   'widget/': ['pleasenobugs.iife.js'],
 };
 
-/** The widget version the copied code loads from unpkg. */
+/** The widget version released with the site; `npm install` names it. */
 export const VERSION = JSON.parse(readFileSync(here('../packages/widget/package.json'), 'utf8')).version;
+
+/**
+ * The series the copied script tag loads from unpkg: 0.5 for 0.5.0. A fix
+ * release (0.5.1) reaches the apps by itself; a new minor version (0.6),
+ * which may change how the board looks, only when the app's developer
+ * changes the number. The server's "paste into your app" line does the same.
+ */
+export const SERIES = VERSION.split('.').slice(0, 2).join('.');
 
 /**
  * The board on the home page: PleaseNoBugs' own, where visitors say what they
@@ -46,7 +54,7 @@ export function board(published) {
 }
 
 /**
- * `%VERSION%`, `%BOARD_SERVER%` and `%BOARD_PROJECT%` in the site's own pages
+ * `%VERSION%`, `%SERIES%`, `%BOARD_SERVER%` and `%BOARD_PROJECT%` in the site's own pages
  * and scripts, filled in as they are served or built. So the code on the site
  * always names the version that is released with it, never one somebody
  * forgot to change.
@@ -57,6 +65,7 @@ export function fill(path, body, where) {
     body
       .toString('utf8')
       .replaceAll('%VERSION%', VERSION)
+      .replaceAll('%SERIES%', SERIES)
       .replaceAll('%BOARD_SERVER%', where.server)
       .replaceAll('%BOARD_PROJECT%', where.project),
   );

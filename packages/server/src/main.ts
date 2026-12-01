@@ -160,12 +160,17 @@ if (command === 'create-project') {
     console.info(`[pleasenobugs] ${made} project "${p.name}". Project id: ${p.id}. ${describeRules(p.rules)}`);
   }
   // On Railway the server knows its own address, so the whole line to paste
-  // can be printed and nobody has to put an id and a URL together.
+  // can be printed and nobody has to put an id and a URL together. The
+  // script loads this version's series (0.5 for 0.5.0), as the website's
+  // code does: a fix release reaches the app by itself, a new minor version,
+  // which may change how the board looks, only when its developer changes
+  // the number. The widget shares the server's version number.
   const domain = process.env.RAILWAY_PUBLIC_DOMAIN;
   if (domain && projects.length === 1) {
+    const series = VERSION.split('.').slice(0, 2).join('.');
     console.info(
       `[pleasenobugs] paste into your app:\n` +
-        `  <script src="https://unpkg.com/pleasenobugs"></script>\n` +
+        `  <script src="https://unpkg.com/pleasenobugs@${series}"></script>\n` +
         `  <please-no-bugs project="${projects[0].id}" server="https://${domain}" mode="floating"></please-no-bugs>`,
     );
   }

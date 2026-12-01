@@ -30,6 +30,12 @@ minor version may break things, and says so here.
 - The line under "Put it on the board" no longer counts down every post. It
   stays empty until one post is left ("1 post left today"), and once none are
   left it says "You’ve sent your maximum for today. Come back tomorrow."
+- Every script tag we hand out loads the same thing: the current minor
+  version, such as `pleasenobugs@0.5`. The server's "paste into your app" line
+  loaded the newest version, so a new minor version could change an app's
+  board by itself; the website's code named one exact version, so even a fix
+  never reached the app. Fix releases now reach apps by themselves, a new
+  minor version only when the developer changes the number.
 
 ## [0.5.0] - 2026-11-28
 

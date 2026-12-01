@@ -17,7 +17,9 @@ With a script tag, no build step:
 <please-no-bugs project="YOUR_PROJECT_ID" server="https://YOUR_SERVER" mode="floating"></please-no-bugs>
 ```
 
-That puts a round button in the corner. With a bundler:
+That puts a round button in the corner. `@0.5` brings the fixes for 0.5 by
+itself; a new minor version, which may change how the board looks, only when
+you change the number. With a bundler:
 
 ```bash
 npm install pleasenobugs

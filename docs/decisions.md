@@ -128,6 +128,15 @@ never from a push to `main`: `docker compose pull` on somebody's server should
 bring a release, not whatever was merged last. See
 [releasing.md](releasing.md).
 
+### The script tag follows fixes, not new versions
+
+Every script tag we hand out (the server's "paste into your app" line, the
+website, the READMEs) loads the current minor version, such as
+`pleasenobugs@0.5`. A fix release reaches every app by itself, minutes after
+it is published. A new minor version, which may change how the board looks
+in somebody's app, only arrives when that app's developer changes the number.
+The cost: a fix must really be only a fix, because nobody chose to take it.
+
 ## The board
 
 ### Bugs, ideas and reviews, picked before typing
