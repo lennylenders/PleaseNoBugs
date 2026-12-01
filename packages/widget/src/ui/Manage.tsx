@@ -96,6 +96,8 @@ export function Manage({
   appName,
   locale,
   replyMax,
+  logo,
+  faceUrl,
   loadShot,
   onSave,
   onHideMessage,
@@ -106,6 +108,10 @@ export function Manage({
   appName: string;
   locale: string;
   replyMax: number;
+  /** The board's logo, before the app's messages. */
+  logo?: string | null;
+  /** Where the server draws an identicon, before the author's messages. */
+  faceUrl?: (code: string) => string;
   /** Fetches the screenshot, for a post that has one. */
   loadShot: () => Promise<Blob | null>;
   onSave: (change: ManageChange) => void;
@@ -262,6 +268,8 @@ export function Manage({
               thread={thread}
               appName={appName}
               t={t}
+              logo={logo}
+              faceUrl={faceUrl}
               actions={(m) =>
                 m.from === 'author' ? (
                   <button type="button" class="link-btn" onClick={() => onHideMessage(m, !m.hidden)}>

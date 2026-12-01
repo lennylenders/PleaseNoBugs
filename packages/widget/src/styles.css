@@ -2107,10 +2107,32 @@ button.card__talk:active {
   opacity: 0.55;
 }
 
+/* Who said it: their picture (the app's logo, the author's identicon), then the name. */
 .msg__who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   font-weight: 700;
   color: var(--pnb-text-quiet);
+}
+
+.msg__who > svg,
+.msg__logo {
+  flex-shrink: 0;
+  display: block;
+}
+
+.msg__logo {
+  height: 18px;
+  width: auto;
+  max-width: 48px;
+  object-fit: contain;
+}
+
+.msg__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .msg__text {

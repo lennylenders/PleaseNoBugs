@@ -34,7 +34,7 @@ export const TAG = 'please-no-bugs';
  * Attributes: `project` and `server` (both required, unless `demo`), `mode`,
  * `start` (`tiles` or `board`), `theme` (`light`, the default, or another of `THEMES`: `dark`, `pleasenobugs`, `nimiq`, `nimiq-dark`),
  * `lang` (the language of your `strings`, for dates; English by default), `app-name`, `name` (a display name to suggest),
- * `logo` (the image before the board's title: a URL for your app's own, `none` for none; PleaseNoBugs' own when absent), `kinds` (which
+ * `logo` (the image before the board's title and the app's messages: a URL for your app's own, `none` for none; PleaseNoBugs' own when absent), `kinds` (which
  * of `bug,idea,review` to offer), `screenshots` (`owners` to keep them off
  * the board, for the app's owners only; `off` to leave them out), `names`
  * (`off` leaves the name and "Post anonymously" out of Settings, so every post

@@ -65,8 +65,9 @@ export interface AppProps {
   /** Whether a writer may show a name. Off for a board on a public page, where nobody should leave one. */
   names?: boolean;
   /**
-   * The logo before the board's title: PleaseNoBugs' own when absent, none
-   * for `null` or `'none'`, or the image at a URL, an app's own.
+   * The logo before the board's title, and before the app's messages in a
+   * conversation: PleaseNoBugs' own when absent, none for `null` or
+   * `'none'`, or the image at a URL, an app's own.
    */
   logo?: string | null;
   /** Present when the board is an overlay: draws the X. */
@@ -700,6 +701,8 @@ export function App({
           appName={name}
           locale={locale}
           replyMax={rules.replyMax}
+          logo={logo}
+          faceUrl={client.faceUrl}
           loadShot={async () => {
             const res = await client.shot(managed.id);
             return res.ok ? res.data : null;
@@ -723,6 +726,8 @@ export function App({
           t={t}
           locale={locale}
           replyMax={rules.replyMax}
+          logo={logo}
+          faceUrl={client.faceUrl}
           onBack={toBoard}
           onSay={(text) => sayUnder(talkingTo, text)}
           onEdit={(m, text) => editUnder(talkingTo, m, text)}

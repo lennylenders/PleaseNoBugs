@@ -18,6 +18,10 @@ minor version may break things, and says so here.
   ([docs/themes.md](docs/themes.md)).
 - Continuous integration: every pull request is built, type-checked and
   tested.
+- In a conversation, each message shows who said it as a picture before the
+  name: the app's logo before the app's (the same one as the board's title,
+  from `logo`), and the author's identicon before the author's. An anonymous
+  author has no identicon, so nothing stands there.
 
 ### Changed
 
