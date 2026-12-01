@@ -584,10 +584,10 @@ button {
   color: var(--pnb-on-vote-on);
 }
 
-/* ---- Send feedback, floating over the foot of the list ---------------- */
+/* ---- Send feedback, floating at the foot of the list ------------------ */
 
-/* Over a fade of the board's own ground, so the last post fades out under
-   the button instead of being cut off by it. */
+/* In the middle, 16px up. A crisp shadow sets it off rather than a fade: the
+   list has room at its end, so the last post scrolls clear of it. */
 .foot {
   position: absolute;
   left: 0;
@@ -595,33 +595,54 @@ button {
   bottom: 0;
   display: flex;
   justify-content: center;
-  padding: 40px 16px calc(20px + var(--_bottom));
-  background: linear-gradient(to bottom, transparent, var(--pnb-bg) 55%);
+  padding: 0 16px calc(16px + var(--_bottom));
   pointer-events: none;
-  transition: transform 220ms ease, opacity 160ms ease;
-}
-
-.foot--away {
-  transform: translateY(100%);
-  opacity: 0;
 }
 
 .send-fab {
   pointer-events: auto;
-  height: 40px;
-  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 20px 0 18px;
   border-radius: var(--pnb-radius-pill);
   background: var(--pnb-fab);
   color: var(--pnb-on-fab);
-  box-shadow: var(--pnb-fab-shadow);
+  box-shadow: var(--pnb-fab-edge), var(--pnb-fab-shadow);
   font-size: 14px;
   font-weight: 700;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  white-space: nowrap;
+  transition: transform 120ms ease, box-shadow 120ms ease, padding 240ms var(--_fold);
+  /* Quick to start, slow to settle: the words go before the width is felt. */
+  --_fold: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.send-fab > svg {
+  flex-shrink: 0;
+}
+
+.send-fab__label {
+  max-width: 18em;
+  margin-left: 6px;
+  overflow: hidden;
+  transition: max-width 240ms var(--_fold), margin-left 240ms var(--_fold), opacity 160ms ease;
+}
+
+/* Scrolling down folds it into a round +, so it covers less. The words only
+   go out of sight: they stay its name for a screen reader. */
+.send-fab--folded {
+  padding: 0 14px;
+}
+
+.send-fab--folded .send-fab__label {
+  max-width: 0;
+  margin-left: 0;
+  opacity: 0;
 }
 
 .send-fab:active:not(:disabled) {
   transform: scale(var(--pnb-fab-squeeze));
-  box-shadow: var(--pnb-fab-shadow-pressed);
+  box-shadow: var(--pnb-fab-edge), var(--pnb-fab-shadow-pressed);
 }
 
 .send-fab:disabled {
@@ -1842,11 +1863,9 @@ button {
   .fab {
     transition: none;
   }
-  .foot {
-    transition: opacity 160ms ease;
-  }
-  .foot--away {
-    transform: none;
+  .send-fab,
+  .send-fab__label {
+    transition: none;
   }
   .spinner {
     animation-duration: 1.6s;

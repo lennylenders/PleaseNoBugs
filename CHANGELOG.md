@@ -22,9 +22,15 @@ minor version may break things, and says so here.
   name: the app's logo before the app's (the same one as the board's title,
   from `logo`), and the author's identicon before the author's. An anonymous
   author has no identicon, so nothing stands there.
+- `--pnb-fab-edge`, the crisp edge of the shadow under Send feedback.
 
 ### Changed
 
+- Send feedback is 48 high with a plus before the words, and a crisp shadow
+  sets it off instead of a fade at the foot of the board. Scrolling down folds
+  it into a round + rather than hiding it; scrolling up, or stopping, brings
+  the words back.
+- Your identicon top right is a little smaller (26px).
 - Each widget theme is its own CSS file in `packages/widget/src/themes/`. The
   look is unchanged; a test checks every theme against the tokens it may set.
 - The line under "Put it on the board" no longer counts down every post. It

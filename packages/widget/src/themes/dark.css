@@ -16,6 +16,7 @@
   --pnb-filter-btn: #1c1c1e;
   --pnb-filter-btn-line: #3a3a3e;
   --pnb-on-fab: #111111;
+  --pnb-fab-edge: 0 2px 6px rgba(0, 0, 0, 0.45);
   --pnb-fab-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   --pnb-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   --pnb-scrim: rgba(0, 0, 0, 0.6);

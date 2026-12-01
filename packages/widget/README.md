@@ -238,6 +238,7 @@ please-no-bugs {
   --pnb-fab: var(--pnb-accent-fill);     /* the round floating button, and Send feedback at the foot of the board */
   --pnb-on-fab: #fff;                   /* its glyph */
   --pnb-fab-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); /* its shadow, */
+  --pnb-fab-edge: 0 2px 6px rgba(0, 0, 0, 0.12); /* the crisp edge Send feedback adds to it, */
   --pnb-fab-shadow-pressed: var(--pnb-fab-shadow); /* pressed, */
   --pnb-fab-squeeze: 0.94;              /* and how small it gets pressed */
   --pnb-radius-panel: 16px;              /* the panel on a wide screen */
