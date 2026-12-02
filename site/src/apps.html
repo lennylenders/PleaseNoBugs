@@ -83,11 +83,13 @@
           <p class="ap__state" data-state role="status">Loading the apps…</p>
 
           <div data-ranked hidden>
-            <div class="ap__head">
-              <h2>The top three</h2>
-              <p>Ranked by the share of bugs fixed</p>
+            <div data-podium-wrap>
+              <div class="ap__head">
+                <h2>The top three</h2>
+                <p>Ranked by the share of bugs fixed</p>
+              </div>
+              <ol class="podium" data-podium></ol>
             </div>
-            <ol class="podium" data-podium></ol>
 
             <div class="ap__head">
               <h2>All apps</h2>
@@ -99,7 +101,7 @@
               </div>
               <ol class="ranking__list" data-rows></ol>
             </div>
-            <p class="ap__note">Numbers come from each app’s own server, once a day. Share fixed is the fixed bugs out of all its bugs; on a tie, the app that fixed more goes first, and an app without bugs stands at the end. An app whose server has not reported for 30 days leaves the list. Stars and links come with version 0.6: apps on an older version show – and no link.</p>
+            <p class="ap__note">Numbers come from each app’s own server, once a day. Share fixed is the fixed bugs out of all its bugs; on a tie, the app that fixed more goes first, and an app without bugs stands at the end. The podium is for apps that fixed at least one bug. An app reported from several servers counts once, with its latest numbers, and an app whose server has not reported for 30 days leaves the list. Stars and links come with version 0.6: apps on an older version show – and no link.</p>
           </div>
         </div>
       </section>
