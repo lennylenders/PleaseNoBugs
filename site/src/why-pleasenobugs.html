@@ -18,6 +18,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
     <script src="assets/mode.js"></script>
+    <script src="assets/menu.js" defer></script>
     <link rel="stylesheet" href="assets/site.css" />
     <script src="assets/how.js" type="module"></script>
     <script src="widget/pleasenobugs.iife.js" defer></script>
@@ -47,10 +48,16 @@
           <img src="assets/logo.svg" alt="" width="32" height="36" />
           <span>PleaseNoBugs</span>
         </a>
-        <nav class="nav" aria-label="Main">
+        <nav class="nav" id="site-nav" aria-label="Main">
           <a href="why-pleasenobugs.html" aria-current="page">Why PleaseNoBugs</a>
           <a href="make-it-yours.html">Make it yours</a>
+          <a href="apps.html">Apps</a>
+          <a href="releases.html">Releases</a>
         </nav>
+        <button type="button" class="menu-btn" data-menu aria-expanded="false" aria-controls="site-nav" aria-label="Open the menu">
+          <svg class="menu-btn__open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="menu-btn__close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
         <button type="button" class="mode-switch" data-mode-switch aria-pressed="false" aria-label="Switch to dark mode">
           <svg class="mode-switch__moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a.75.75 0 0 0-1-.9A10 10 0 1 0 21.4 15.6a.75.75 0 0 0-.9-1z"/></svg>
           <svg class="mode-switch__sun" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5a1 1 0 0 1 1 1V4a1 1 0 1 1-2 0V2.5a1 1 0 0 1 1-1zm0 17.5a1 1 0 0 1 1 1v1.5a1 1 0 1 1-2 0V20a1 1 0 0 1 1-1zM22.5 12a1 1 0 0 1-1 1H20a1 1 0 1 1 0-2h1.5a1 1 0 0 1 1 1zM5 12a1 1 0 0 1-1 1H2.5a1 1 0 1 1 0-2H4a1 1 0 0 1 1 1zm14.4-7.4a1 1 0 0 1 0 1.4l-1 1.1a1 1 0 1 1-1.5-1.5l1.1-1a1 1 0 0 1 1.4 0zM7.1 16.9a1 1 0 0 1 0 1.4l-1.1 1.1a1 1 0 1 1-1.4-1.4l1.1-1.1a1 1 0 0 1 1.4 0zm12.3 2.5a1 1 0 0 1-1.4 0l-1.1-1.1a1 1 0 1 1 1.5-1.4l1 1.1a1 1 0 0 1 0 1.4zM7.1 7.1a1 1 0 0 1-1.4 0l-1.1-1a1 1 0 0 1 1.4-1.5l1.1 1.1a1 1 0 0 1 0 1.4z"/></svg>
@@ -167,7 +174,7 @@
             <li>
               <h3>Paste the script and the tag</h3>
               <p>With a bundler: <code>npm install pleasenobugs</code>, then <code>import 'pleasenobugs'</code> once.</p>
-              <pre class="code"><code><span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"https://unpkg.com/pleasenobugs@%VERSION%"</span><span class="t">&gt;</span><span class="t">&lt;/script</span><span class="t">&gt;</span>
+              <pre class="code"><code><span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"https://unpkg.com/pleasenobugs@%SERIES%"</span><span class="t">&gt;</span><span class="t">&lt;/script</span><span class="t">&gt;</span>
 <span class="t">&lt;please-no-bugs</span>
   <span class="a">project</span>=<span class="s">"YOUR_PROJECT_ID"</span>
   <span class="a">server</span>=<span class="s">"https://YOUR_SERVER"</span>

@@ -74,7 +74,7 @@ project id and address filled in.
 ```
 [pleasenobugs] created project "My app". Project id: k3v9q2xw7m
 [pleasenobugs] paste into your app:
-  <script src="https://unpkg.com/pleasenobugs"></script>
+  <script src="https://unpkg.com/pleasenobugs@0.5"></script>
   <please-no-bugs project="k3v9q2xw7m" server="https://pleasenobugs-production-1234.up.railway.app" mode="floating"></please-no-bugs>
 ```
 
@@ -145,11 +145,15 @@ Every setting the server reads is listed in
 
 ## Telemetry
 
-Once a day, your server sends each project's **name** and **four numbers**:
-how many bugs and ideas it has, and how many of each are done. That is how we
-know the tool is useful. It never sends post text, wallet addresses, names or
+Once a day, your server sends each project's **name** and a few **numbers**:
+how many bugs and ideas it has, how many of each are done, and how many
+reviews it has with their average stars. Set `PNB_PROJECT_URL` to your app's
+https address and that goes along too. **They are public**: the
+[Apps page](https://pleasenobugs.com/apps.html) lists every app that reported
+in the last 30 days, ranked by the share of bugs fixed, with a link when you
+gave one. It never sends post text, wallet addresses, names of people or
 votes. The server prints exactly this when it starts, and `PNB_TELEMETRY=off`
-switches it off.
+switches it off, which also keeps your app off the list.
 
 ## Packages
 

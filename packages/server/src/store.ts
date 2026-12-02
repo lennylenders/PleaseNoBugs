@@ -109,14 +109,27 @@ export interface ProjectStats {
   bugsDone: number;
   /** Ideas an owner has marked done: built. */
   ideasDone: number;
+  /** Reviews on the board. */
+  reviews: number;
+  /** Their average, 1 to 5 to one decimal; null without reviews. */
+  stars: number | null;
 }
 
 /** The latest telemetry one installation sent about one of its projects. */
-export interface TelemetryRow extends ProjectStats {
+export interface TelemetryRow {
   instance: string;
   project: string;
   version: string;
   receivedAt: number;
+  bugs: number;
+  ideas: number;
+  bugsDone: number;
+  ideasDone: number;
+  /** Null from a server older than 0.6, which did not send reviews. */
+  reviews: number | null;
+  stars: number | null;
+  /** The app's address, when its maker set `PNB_PROJECT_URL`. */
+  url: string | null;
 }
 
 export interface Store {

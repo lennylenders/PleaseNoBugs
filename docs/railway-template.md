@@ -50,6 +50,7 @@ Asked too, but **marked as optional** (since 2026-11-25), so it can be left empt
 | Variable | Description |
 |---|---|
 | `PNB_PROJECT_LOGIN_MESSAGE` | Optional. Your app's own wallet login sentence, so its users never sign twice. If it changes every time (a date, a code), its fixed start followed by *. |
+| `PNB_PROJECT_URL` | Optional. Your app's https address, shown as a link beside its name on pleasenobugs.com/apps.html. (To add with 0.6, in the template editor.) |
 
 Set, not asked:
 

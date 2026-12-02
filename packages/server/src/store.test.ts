@@ -291,7 +291,7 @@ describe.each(STORES)('%s', (_name, make) => {
 
   it('counts a board for telemetry: done is fixed or built, hidden or waiting is not counted', async () => {
     const s = make();
-    expect(await s.projectStats('p1')).toEqual({ bugs: 0, ideas: 0, bugsDone: 0, ideasDone: 0 });
+    expect(await s.projectStats('p1')).toEqual({ bugs: 0, ideas: 0, bugsDone: 0, ideasDone: 0, reviews: 0, stars: null });
     await s.createPost(row({ id: 'b1', kind: 'bug', status: 'done' }));
     await s.createPost(row({ id: 'b2', kind: 'bug', status: 'planned' }));
     await s.createPost(row({ id: 'b3', kind: 'bug', status: 'done', hidden: true }));
@@ -299,9 +299,12 @@ describe.each(STORES)('%s', (_name, make) => {
     await s.createPost(row({ id: 'i1', kind: 'idea', status: 'done' }));
     await s.createPost(row({ id: 'i2', kind: 'idea', status: 'declined' }));
     await s.createPost(row({ id: 'other', projectId: 'p2', kind: 'bug' }));
-    // Reviews are neither, and the telemetry promises four numbers.
+    // Reviews count apart, with their average to one decimal; hidden ones do not.
     await s.createPost(row({ id: 'r1', kind: 'review', rating: 5 }));
-    expect(await s.projectStats('p1')).toEqual({ bugs: 2, ideas: 2, bugsDone: 1, ideasDone: 1 });
+    await s.createPost(row({ id: 'r2', kind: 'review', rating: 4 }));
+    await s.createPost(row({ id: 'r3', kind: 'review', rating: 4 }));
+    await s.createPost(row({ id: 'r4', kind: 'review', rating: 1, hidden: true }));
+    expect(await s.projectStats('p1')).toEqual({ bugs: 2, ideas: 2, bugsDone: 1, ideasDone: 1, reviews: 3, stars: 4.3 });
   });
 
   it('keeps a little metadata', async () => {
@@ -314,13 +317,14 @@ describe.each(STORES)('%s', (_name, make) => {
 
   it('keeps the latest telemetry per installation and project', async () => {
     const s = make();
-    const t = { instance: 'i1', project: 'My app', version: '0.1.0', bugs: 1, ideas: 2, bugsDone: 0, ideasDone: 1, receivedAt: 10 };
+    const t = { instance: 'i1', project: 'My app', version: '0.1.0', bugs: 1, ideas: 2, bugsDone: 0, ideasDone: 1, reviews: null, stars: null, url: null, receivedAt: 10 };
     await s.putTelemetry(t);
-    await s.putTelemetry({ ...t, bugs: 5, receivedAt: 20 });
+    await s.putTelemetry({ ...t, bugs: 5, reviews: 2, stars: 4.5, url: 'https://my.app/', receivedAt: 20 });
     await s.putTelemetry({ ...t, project: 'Other' });
     const rows = await s.telemetry();
     expect(rows).toHaveLength(2);
-    expect(rows.find((r) => r.project === 'My app')).toMatchObject({ bugs: 5, receivedAt: 20 });
+    expect(rows.find((r) => r.project === 'My app')).toMatchObject({ bugs: 5, reviews: 2, stars: 4.5, url: 'https://my.app/', receivedAt: 20 });
+    expect(rows.find((r) => r.project === 'Other')).toMatchObject({ reviews: null, stars: null, url: null });
   });
 
   it('remembers what each owner has seen', async () => {
@@ -362,7 +366,7 @@ describe('SqliteStore, opening a file an older version wrote', () => {
     try {
       expect((await s.getProject('p1'))?.rules.kinds).toEqual(['bug', 'idea', 'review']);
       expect((await s.getProject('p2'))?.rules.kinds).toEqual(['bug']);
-      expect(await s.getMeta('schema')).toBe('6');
+      expect(await s.getMeta('schema')).toBe('7');
       expect((await s.posts('p1', null))[0]).toMatchObject({ id: 'old' });
       // Shown before anybody could ask for approval, so it stays shown.
       expect((await s.posts('p1', null))[0].pending).toBeUndefined();
@@ -406,7 +410,7 @@ describe('SqliteStore, opening a file an older version wrote', () => {
 
     const s = new SqliteStore(file);
     try {
-      expect(await s.getMeta('schema')).toBe('6');
+      expect(await s.getMeta('schema')).toBe('7');
       expect((await s.posts('p1', null))[0].shot).toBe('owners');
       await s.setShotOff('p1', 'b1', false);
       expect((await s.getShot('p1', 'b1'))?.for).toBe('owners');
@@ -435,7 +439,7 @@ describe('SqliteStore, opening a file an older version wrote', () => {
 
     const s = new SqliteStore(file);
     try {
-      expect(await s.getMeta('schema')).toBe('6');
+      expect(await s.getMeta('schema')).toBe('7');
       expect((await s.getPost('p1', 'r1'))?.thread).toEqual([{ id: 'reply', from: 'app', text: 'Soon', at: 50 }]);
       expect((await s.getPost('p1', 'r2'))?.thread).toBeUndefined();
     } finally {

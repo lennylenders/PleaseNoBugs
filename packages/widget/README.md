@@ -17,7 +17,9 @@ With a script tag, no build step:
 <please-no-bugs project="YOUR_PROJECT_ID" server="https://YOUR_SERVER" mode="floating"></please-no-bugs>
 ```
 
-That puts a round button in the corner. With a bundler:
+That puts a round button in the corner. `@0.5` brings the fixes for 0.5 by
+itself; a new minor version, which may change how the board looks, only when
+you change the number. With a bundler:
 
 ```bash
 npm install pleasenobugs
@@ -66,7 +68,7 @@ menuItem.onclick = () => open({ project: 'YOUR_PROJECT_ID', server: 'https://YOU
 | `lang` | The language of your `strings`, so dates follow it: `nl` writes "14 sep". English by default. |
 | `app-name` | What answers are signed with ("My app says"). Defaults to the project's name. |
 | `name` | A display name you already know, filled in when a user who has not chosen one on this board is asked for one on their first post. |
-| `logo` | The image before the board's title. PleaseNoBugs' own little bug when absent; a URL for your app's own logo (about 22px high is how it shows); `none` for no logo. |
+| `logo` | The image before the board's title, and before your app's messages in a conversation. PleaseNoBugs' own little bug when absent; a URL for your app's own logo (about 22px high is how it shows on the title, 18px in a conversation); `none` for no logo. |
 | `kinds` | Which kinds to offer, of the ones your project takes: `bug,idea,review` by default. `kinds="bug,idea"` leaves reviews off the tiles and out of the list. |
 | `screenshots` | Who sees screenshots on bugs and ideas. On the board for everyone by default, each one only after its author ticks that everyone may see it. `owners` keeps them for your eyes only; `off` leaves the "Add a screenshot" button out. An unknown value counts as `owners`. The project's own rule (`PNB_PROJECT_SCREENSHOTS` on the server) wins when it is stricter. |
 | `names` | `off` leaves the name and "Post anonymously" out of Settings and never asks for a name: every post is anonymous, with no name and no identicon. |
@@ -236,6 +238,7 @@ please-no-bugs {
   --pnb-fab: var(--pnb-accent-fill);     /* the round floating button, and Send feedback at the foot of the board */
   --pnb-on-fab: #fff;                   /* its glyph */
   --pnb-fab-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); /* its shadow, */
+  --pnb-fab-edge: 0 2px 6px rgba(0, 0, 0, 0.12); /* the crisp edge Send feedback adds to it, */
   --pnb-fab-shadow-pressed: var(--pnb-fab-shadow); /* pressed, */
   --pnb-fab-squeeze: 0.94;              /* and how small it gets pressed */
   --pnb-radius-panel: 16px;              /* the panel on a wide screen */

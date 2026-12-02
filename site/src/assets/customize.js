@@ -13,10 +13,14 @@
  * `localStorage`: the copied code is the only place a choice ends up.
  */
 
-/** The npm version the copied code loads, filled in from the widget's
- *  package.json by `site/files.mjs`. Pinned, so a later release never changes
- *  somebody's app without them choosing to. */
+/** The npm version released with the site, filled in from the widget's
+ *  package.json by `site/files.mjs`; `npm install` names it. */
 const VERSION = '%VERSION%';
+
+/** The series the copied script tag loads (0.5 for 0.5.0): fix releases
+ *  reach somebody's app by themselves, a new minor version only when they
+ *  change the number. */
+const SERIES = '%SERIES%';
 
 const REPO = 'https://github.com/lennylenders/PleaseNoBugs';
 
@@ -251,7 +255,7 @@ const attr = (v) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</
 function html() {
   const attrs = [['project', 'YOUR_PROJECT_ID'], ['server', 'https://YOUR_SERVER'], state.mode !== 'inline' && ['mode', state.mode], ['theme', theme()]].filter(Boolean);
   return [
-    `<script src="https://unpkg.com/pleasenobugs@${VERSION}"></script>`,
+    `<script src="https://unpkg.com/pleasenobugs@${SERIES}"></script>`,
     `<please-no-bugs`,
     ...attrs.map(([k, v]) => `  ${k}="${attr(v)}"`),
     `></please-no-bugs>`,
@@ -392,7 +396,7 @@ function prompt() {
     `- The code above opens it as a round button in the corner (mode="floating"). First ask me how it should open, and adjust the code to what I pick:\n  - floating: ${PLACE.floating}\n  - inline: ${PLACE.inline}\n  - overlay: ${PLACE.overlay}`,
     `- Ask me where this app runs. Inside Nimiq Pay the wallet signs by itself. Anywhere else, such as a web app in a desktop browser, users sign with their Nimiq wallet through the Nimiq Hub: add this as well (npm install @nimiq/hub-api), with 'Your app' as this app's name; inside Nimiq Pay the check skips it. Without a signer or an app login, the board can only be read outside Nimiq Pay.\n\n${npmSignerOnly()}\n\n${APP_LOGIN}`,
     '- If it runs inside Nimiq Pay: Pay draws its own bar over the page and the widget cannot see it. If this app already measures that bar, pass it on: please-no-bugs { --pnb-inset-top: ...; --pnb-inset-bottom: ...; }',
-    '- Keep the version pinned.',
+    `- Keep the version as written: @${SERIES} brings the ${SERIES} fixes by itself, never a newer version that could change how the board looks.`,
     '',
     '3. Check it',
     'Start the app, open the widget and make sure the board loads. With the app login wired, a signed-in user posts and votes without signing again. Without it, the first vote or post asks the wallet to sign once: inside Nimiq Pay a short confirmation, in a browser the Nimiq Hub, which the board also offers on top as "Sign in with Nimiq". To answer posts, I sign in with the owner wallet.',

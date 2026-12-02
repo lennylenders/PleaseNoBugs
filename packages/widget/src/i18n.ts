@@ -160,8 +160,11 @@ const COPY = {
   'board.shotGone': 'The screenshot could not be loaded.',
 
   'board.send': 'Put it on the board',
-  'board.left': '{n} of {max} left today',
-  'board.noneLeft': 'That is today’s {max}. Back tomorrow.',
+  // Under the button only once one post is left: a count from the first post
+  // on reads as a quota. Still given {n} and {max}, for a translation that
+  // says them.
+  'board.left': '1 post left today',
+  'board.noneLeft': 'You’ve sent your maximum for today. Come back tomorrow.',
   'board.likeThis': 'Already on the board?',
   'board.likeThisNote': 'Vote instead of sending it again.',
   // Seconding a lookalike instead of writing it again, which closes the form.
@@ -171,7 +174,7 @@ const COPY = {
   // Two ways a post can be refused, because the answer to one is "go again"
   // and the answer to the other is "come back tomorrow".
   'board.failed': 'That did not go through. Try again.',
-  'board.failedFull': 'Not posted: that was today’s {max}. Back tomorrow.',
+  'board.failedFull': 'Not posted: you’ve sent your maximum for today. Come back tomorrow.',
   'board.reviewed': 'You reviewed {app} already. Throw yours away to write a new one.',
   'board.sent': 'Feedback sent!',
   'board.sentNote': 'Thank you. It is on the board now.',

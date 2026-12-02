@@ -40,6 +40,8 @@ const PER_PAGE = 15;
 const onBoard = (p: Post) => !!p.shot && (p.shotFor ?? 'board') === 'board' && !p.hidden;
 /** How long a toast stays up, and the "Feedback sent!" screen. */
 const TOAST_MS = 2600;
+/** How long the list rests before Send feedback unfolds again. */
+const UNFOLD_MS = 700;
 
 export interface AppProps {
   client: Client;
@@ -65,8 +67,9 @@ export interface AppProps {
   /** Whether a writer may show a name. Off for a board on a public page, where nobody should leave one. */
   names?: boolean;
   /**
-   * The logo before the board's title: PleaseNoBugs' own when absent, none
-   * for `null` or `'none'`, or the image at a URL, an app's own.
+   * The logo before the board's title, and before the app's messages in a
+   * conversation: PleaseNoBugs' own when absent, none for `null` or
+   * `'none'`, or the image at a URL, an app's own.
    */
   logo?: string | null;
   /** Present when the board is an overlay: draws the X. */
@@ -150,7 +153,7 @@ export function App({
   const [page, setPage] = useState(1);
   const [over, setOver] = useState<Over>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [away, setAway] = useState(false);
+  const [folded, setFolded] = useState(false);
   // Whether the last post landed on a board that approves first.
   const [waiting, setWaiting] = useState(false);
   // Posting anonymously, set once in Settings rather than on every post.
@@ -209,10 +212,15 @@ export function App({
   }, [view, screen]);
 
   /**
-   * The Send feedback button steps aside going down and comes straight back going up.
-   * Wanting it back is deliberate, so it answers sooner (8px) than it leaves
-   * (24px), and it never hides near the top where there is nothing under it.
+   * The Send feedback button folds into a round + going down, so it covers
+   * less of what you are reading, and gets its words back going up or once
+   * you stop. Wanting it back is deliberate, so it answers sooner (8px) than
+   * it folds (24px), and it never folds near the top. The rest timer outlives
+   * the listener, which a fresh read of the board renews, so a rest that began
+   * before it still ends with the words back.
    */
+  const still = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(still.current), []);
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
@@ -222,14 +230,19 @@ export function App({
       const y = el.scrollTop;
       const d = y - last;
       last = y;
+      clearTimeout(still.current);
       if (y < 48) {
         travel = 0;
-        setAway(false);
+        setFolded(false);
         return;
       }
       travel = Math.sign(d) === Math.sign(travel) ? travel + d : d;
-      if (travel > 24) setAway(true);
-      else if (travel < -8) setAway(false);
+      if (travel > 24) setFolded(true);
+      else if (travel < -8) setFolded(false);
+      still.current = setTimeout(() => {
+        travel = 0;
+        setFolded(false);
+      }, UNFOLD_MS);
     };
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
@@ -700,6 +713,8 @@ export function App({
           appName={name}
           locale={locale}
           replyMax={rules.replyMax}
+          logo={logo}
+          faceUrl={client.faceUrl}
           loadShot={async () => {
             const res = await client.shot(managed.id);
             return res.ok ? res.data : null;
@@ -723,6 +738,8 @@ export function App({
           t={t}
           locale={locale}
           replyMax={rules.replyMax}
+          logo={logo}
+          faceUrl={client.faceUrl}
           onBack={toBoard}
           onSay={(text) => sayUnder(talkingTo, text)}
           onEdit={(m, text) => editUnder(talkingTo, m, text)}
@@ -880,7 +897,7 @@ export function App({
         ) : signedIn ? (
           // Your identicon is the way to your settings: who you are here.
           <button type="button" class="icon-btn me-btn" aria-label={t('settings.open')} onClick={() => setView('settings')}>
-            <Face code={read?.me?.face} src={read?.me?.face ? client.faceUrl(read.me.face) : undefined} size={30} />
+            <Face code={read?.me?.face} src={read?.me?.face ? client.faceUrl(read.me.face) : undefined} size={26} />
           </button>
         ) : read && client.canSign ? (
           <button type="button" class="signin-btn" onClick={() => void signIn()}>
@@ -1106,18 +1123,20 @@ export function App({
 
       </div>
 
-      {/* Floating over the foot of the list: the one thing to do here that is
-          not reading. It steps aside while you scroll down, comes back going
-          up, and the list fades out under it rather than being cut off. */}
+      {/* Floating at the foot of the list, in the middle: the one thing to do
+          here that is not reading. It folds into a round + while you scroll
+          down and unfolds going up or when you stop; the list has room at its
+          end, so the last post scrolls clear of it. */}
       {!readonly && (
-        <div class={`foot${away ? ' foot--away' : ''}`}>
+        <div class="foot">
           <button
             type="button"
-            class="send-fab"
+            class={`send-fab${folded ? ' send-fab--folded' : ''}`}
             disabled={!rules || !kinds.length}
             onClick={() => write()}
           >
-            {t('board.sendFeedback')}
+            <Icon.Plus size={20} />
+            <span class="send-fab__label">{t('board.sendFeedback')}</span>
           </button>
         </div>
       )}

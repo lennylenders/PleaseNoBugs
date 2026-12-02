@@ -128,6 +128,15 @@ never from a push to `main`: `docker compose pull` on somebody's server should
 bring a release, not whatever was merged last. See
 [releasing.md](releasing.md).
 
+### The script tag follows fixes, not new versions
+
+Every script tag we hand out (the server's "paste into your app" line, the
+website, the READMEs) loads the current minor version, such as
+`pleasenobugs@0.5`. A fix release reaches every app by itself, minutes after
+it is published. A new minor version, which may change how the board looks
+in somebody's app, only arrives when that app's developer changes the number.
+The cost: a fix must really be only a fix, because nobody chose to take it.
+
 ## The board
 
 ### Bugs, ideas and reviews, picked before typing
@@ -174,3 +183,18 @@ this when it starts, and `PNB_TELEMETRY=off` switches it off. Opt-in would
 produce almost no numbers; never-off would read as hidden collection in an
 open-source tool. Anybody can send a report, so the totals are a rough
 measure, and nothing depends on them.
+
+### Since 0.6: the apps are public, by name
+
+The Apps page on pleasenobugs.com lists every app whose server reported in
+the last 30 days, by project name, with its open and fixed bugs and its
+reviews' average stars, ranked by the share of bugs fixed (on a tie, more
+fixed first; apps without bugs last). The owner chose to list every app at
+once, with no separate opt-out: `PNB_TELEMETRY=off` is the way off the list,
+and the start-up line says the names are shown. A link appears only when the
+app's maker sets `PNB_PROJECT_URL`, https only. Nothing filters made-up
+reports; one that misleads is removed by hand. The page reads the collector's
+`GET /telemetry/apps` live in the visitor's browser, so the numbers are
+today's and the site stays plain files. Before 0.6 the code promised names
+would not be published; that promise ends with 0.6, and the changelog says so
+in bold.

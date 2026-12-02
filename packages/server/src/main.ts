@@ -8,7 +8,7 @@ import { addLoginMessage, applyRules, bootstrapProject, describeBootstrapProblem
 import { importBoard, ImportError } from './importer.js';
 import { cleanLoginMessages, cleanName, cleanOrigins, mergeRules, newProject } from './projects.js';
 import { SqliteStore } from './sqlite-store.js';
-import { DEFAULT_TELEMETRY_URL, startTelemetry, summarize, telemetryNotice } from './telemetry.js';
+import { cleanAppUrl, DEFAULT_TELEMETRY_URL, startTelemetry, summarize, telemetryNotice } from './telemetry.js';
 
 const VERSION = (createRequire(import.meta.url)('../package.json') as { version: string }).version;
 
@@ -32,6 +32,8 @@ const VERSION = (createRequire(import.meta.url)('../package.json') as { version:
  *   PNB_COLLECT             `on` receives other servers' counts (off)
  *   PNB_POSTS_PER_IP_DAY    posts one IP address may send a day, all boards (no limit)
  *   PNB_PROJECT_*           make the first project on an empty server (see bootstrap.ts)
+ *   PNB_PROJECT_URL         your app's https address, sent with its daily counts and
+ *                           shown on pleasenobugs.com's Apps page (one-project servers)
  *
  *   pleasenobugs-server telemetry   what a collecting server has heard, per project
  *
@@ -108,9 +110,8 @@ if (command === 'create-project') {
     store.close();
   }
 } else if (command === 'telemetry') {
-  // What a collecting server has heard, per installation and project. Read
-  // here rather than served, because these are the names of other people's
-  // apps and the public route answers totals only.
+  // What a collecting server has heard, per installation and project: the
+  // public list (`GET /telemetry/apps`) plus quiet servers and installations.
   const store = new SqliteStore(db);
   const rows = (await store.telemetry()).sort((a, b) => b.receivedAt - a.receivedAt);
   console.table(
@@ -118,6 +119,8 @@ if (command === 'create-project') {
       project: r.project,
       bugs: `${r.bugsDone}/${r.bugs} fixed`,
       ideas: `${r.ideasDone}/${r.ideas} built`,
+      stars: r.stars === null ? (r.reviews === null ? '-' : 'none') : `${r.stars} (${r.reviews})`,
+      link: r.url ?? '',
       version: r.version,
       seen: new Date(r.receivedAt).toISOString().slice(0, 10),
       installation: r.instance.slice(0, 8),
@@ -160,12 +163,17 @@ if (command === 'create-project') {
     console.info(`[pleasenobugs] ${made} project "${p.name}". Project id: ${p.id}. ${describeRules(p.rules)}`);
   }
   // On Railway the server knows its own address, so the whole line to paste
-  // can be printed and nobody has to put an id and a URL together.
+  // can be printed and nobody has to put an id and a URL together. The
+  // script loads this version's series (0.5 for 0.5.0), as the website's
+  // code does: a fix release reaches the app by itself, a new minor version,
+  // which may change how the board looks, only when its developer changes
+  // the number. The widget shares the server's version number.
   const domain = process.env.RAILWAY_PUBLIC_DOMAIN;
   if (domain && projects.length === 1) {
+    const series = VERSION.split('.').slice(0, 2).join('.');
     console.info(
       `[pleasenobugs] paste into your app:\n` +
-        `  <script src="https://unpkg.com/pleasenobugs"></script>\n` +
+        `  <script src="https://unpkg.com/pleasenobugs@${series}"></script>\n` +
         `  <please-no-bugs project="${projects[0].id}" server="https://${domain}" mode="floating"></please-no-bugs>`,
     );
   }
@@ -183,8 +191,18 @@ if (command === 'create-project') {
 
   const telemetryUrl = process.env.PNB_TELEMETRY_URL || DEFAULT_TELEMETRY_URL;
   if (process.env.PNB_TELEMETRY !== 'off' && telemetryUrl) {
-    console.info(telemetryNotice(telemetryUrl));
-    startTelemetry({ store, url: telemetryUrl, version: VERSION });
+    // The app's own address, for the Apps page. Only on a server with one
+    // project, where it cannot belong to another.
+    const rawAppUrl = process.env.PNB_PROJECT_URL;
+    let appUrl = rawAppUrl ? cleanAppUrl(rawAppUrl) : null;
+    if (rawAppUrl && !appUrl) {
+      console.error(`[pleasenobugs] PNB_PROJECT_URL not used: expected your app's https address, got ${JSON.stringify(rawAppUrl.slice(0, 120))}.`);
+    } else if (appUrl && projects.length !== 1) {
+      console.error('[pleasenobugs] PNB_PROJECT_URL not used: it only applies to a server with exactly one project.');
+      appUrl = null;
+    }
+    console.info(telemetryNotice(telemetryUrl, appUrl));
+    startTelemetry({ store, url: telemetryUrl, version: VERSION, appUrl });
   }
 } else {
   console.error(`Unknown command "${command}". Try: serve, create-project, import, telemetry`);

@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { authorMayAnswer, isClosed, lastWord, type Message, type Post } from '@pleasenobugs/core';
 import type { Translate } from '../i18n.js';
+import { Face } from './Face.js';
 import { PostCard } from './PostCard.js';
 import * as Icon from './icons.js';
 
@@ -12,9 +13,34 @@ function speaker(m: Message, post: Post, appName: string, t: Translate): string 
 }
 
 /**
+ * Who said it, as a picture before the name: the app's logo, the same one
+ * the board's title has (PleaseNoBugs' own when the element sets none, none
+ * for `logo="none"`), or the identicon of the post's author, as their posts
+ * show it. An anonymous author has no identicon, so nothing stands there.
+ */
+function Picture({
+  m,
+  post,
+  logo,
+  faceUrl,
+}: {
+  m: Message;
+  post: Post;
+  logo?: string | null;
+  faceUrl?: (code: string) => string;
+}) {
+  if (m.from === 'app') {
+    if (logo === undefined) return <Icon.Logo size={16} />;
+    return logo && logo !== 'none' ? <img class="msg__logo" src={logo} alt="" height={18} /> : null;
+  }
+  return post.face ? <Face code={post.face} src={faceUrl?.(post.face) || undefined} size={18} /> : null;
+}
+
+/**
  * The messages under a post, oldest first. The app's carry the accent line
  * that its answer always had on a card; an author's sit on the surface
  * colour, so who said what reads at a glance without reading the names.
+ * Before each name its picture: the app's logo or the author's identicon.
  *
  * `actions` puts buttons under a message: changing your own last one, or an
  * owner hiding an author's.
@@ -24,12 +50,18 @@ export function Thread({
   thread,
   appName,
   t,
+  logo,
+  faceUrl,
   actions,
 }: {
   post: Post;
   thread: Message[];
   appName: string;
   t: Translate;
+  /** The board's logo, as the element's `logo` attribute gives it. */
+  logo?: string | null;
+  /** Where the server draws an identicon. */
+  faceUrl?: (code: string) => string;
   actions?: (m: Message) => preact.ComponentChildren;
 }) {
   return (
@@ -39,9 +71,12 @@ export function Thread({
         return (
           <li key={m.id} class={`msg msg--${m.from}${m.hidden ? ' msg--hidden' : ''}`}>
             <span class="msg__who">
-              {speaker(m, post, appName, t)}
-              {m.edited ? ` · ${t('talk.edited')}` : ''}
-              {m.hidden ? <span class="card__off"> · {t('board.hidden')}</span> : null}
+              <Picture m={m} post={post} logo={logo} faceUrl={faceUrl} />
+              <span class="msg__name">
+                {speaker(m, post, appName, t)}
+                {m.edited ? ` · ${t('talk.edited')}` : ''}
+                {m.hidden ? <span class="card__off"> · {t('board.hidden')}</span> : null}
+              </span>
             </span>
             <p class="msg__text">{m.text}</p>
             {extra && <div class="msg__actions">{extra}</div>}
@@ -134,6 +169,8 @@ export function Talk({
   t,
   locale,
   replyMax,
+  logo,
+  faceUrl,
   onBack,
   onSay,
   onEdit,
@@ -144,6 +181,10 @@ export function Talk({
   t: Translate;
   locale: string;
   replyMax: number;
+  /** The board's logo, before the app's messages. */
+  logo?: string | null;
+  /** Where the server draws an identicon, before the author's messages. */
+  faceUrl?: (code: string) => string;
   onBack: () => void;
   /** Each resolves whether it landed. */
   onSay: (text: string) => Promise<boolean>;
@@ -177,6 +218,8 @@ export function Talk({
             thread={thread}
             appName={appName}
             t={t}
+            logo={logo}
+            faceUrl={faceUrl}
             actions={(m) =>
               m === yours && !editing ? (
                 <>

@@ -4,13 +4,20 @@ import { rateLimit } from './limit.js';
 import type { ProjectStats, Store, TelemetryRow } from './store.js';
 
 /**
- * How many bugs and ideas PleaseNoBugs has carried, and how many were fixed or
- * built. That is the whole of what leaves a server, once a day.
+ * Which apps run PleaseNoBugs, how many bugs and ideas they carry, and how
+ * many they fixed or built. That is the whole of what leaves a server, once a
+ * day.
  *
- * **What is sent**, per project: its name, how many bugs and ideas it has, and
- * how many of each an owner marked done. Plus a random id for the installation,
- * so a server is not counted twice, and the version. **Never** a post's text,
- * a wallet address, a display name, a vote or an origin.
+ * **What is sent**, per project: its name, how many bugs and ideas it has, how
+ * many of each an owner marked done, how many reviews it has and their average
+ * stars, and the app's address when its maker set `PNB_PROJECT_URL`. Plus a
+ * random id for the installation, so a server is not counted twice, and the
+ * version. **Never** a post's text, a wallet address, a display name, a vote
+ * or an origin.
+ *
+ * **Public**: the collector lists every app it heard from in the last 30 days,
+ * by name and with these numbers, and pleasenobugs.com shows that list on its
+ * Apps page (`GET /telemetry/apps`). Before 0.6 only totals were shown.
  *
  * **On unless switched off** (`PNB_TELEMETRY=off`), and said out loud at start
  * so nobody has to read the source to find out. Hidden posts are not counted:
@@ -19,6 +26,9 @@ import type { ProjectStats, Store, TelemetryRow } from './store.js';
  * The counts are cumulative, so the collector keeps only the latest report per
  * installation and project, and a report sent twice changes nothing.
  */
+
+/** Where the list of apps is shown, for the line a server prints at start. */
+export const APPS_PAGE = 'https://pleasenobugs.com/apps.html';
 
 /**
  * Where reports go unless `PNB_TELEMETRY_URL` says otherwise: the makers'
@@ -35,7 +45,27 @@ const FIRST_AFTER_MS = 60_000;
 export interface TelemetryReport {
   instance: string;
   version: string;
-  projects: (ProjectStats & { name: string })[];
+  /** `reviews`, `stars` and `url` are absent in reports from servers before 0.6. */
+  projects: (Omit<ProjectStats, 'reviews' | 'stars'> & Partial<Pick<ProjectStats, 'reviews' | 'stars'>> & { name: string; url?: string })[];
+}
+
+const APP_URL_MAX = 200;
+
+/**
+ * The app's address as `PNB_PROJECT_URL` gives it, or null: https only, so a
+ * link on the Apps page never opens anything but a web page.
+ */
+export function cleanAppUrl(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  const raw = v.trim();
+  if (!raw || raw.length > APP_URL_MAX) return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' || u.username || u.password) return null;
+    return u.href.length <= APP_URL_MAX ? u.href : null;
+  } catch {
+    return null;
+  }
 }
 
 /** This installation's id, made on first use and kept in the database. */
@@ -47,21 +77,33 @@ export async function instanceId(store: Store): Promise<string> {
   return id;
 }
 
-/** Everything a report would say, so it can be logged before it is sent. */
-export async function buildReport(store: Store, version: string): Promise<TelemetryReport> {
+/**
+ * Everything a report would say, so it can be logged before it is sent.
+ * `appUrl` is the cleaned `PNB_PROJECT_URL`; it goes with the project only on
+ * a server with exactly one, where it cannot mean another.
+ */
+export async function buildReport(store: Store, version: string, appUrl: string | null = null): Promise<TelemetryReport> {
   const projects = await store.projects();
   return {
     instance: await instanceId(store),
     version,
-    projects: await Promise.all(projects.map(async (p) => ({ name: p.name, ...(await store.projectStats(p.id)) }))),
+    projects: await Promise.all(
+      projects.map(async (p) => ({
+        name: p.name,
+        ...(await store.projectStats(p.id)),
+        ...(appUrl && projects.length === 1 ? { url: appUrl } : {}),
+      })),
+    ),
   };
 }
 
-/** The line a server prints at start, saying exactly what it sends and how to stop it. */
-export function telemetryNotice(url: string): string {
+/** The line a server prints at start, saying exactly what it sends, where it is shown and how to stop it. */
+export function telemetryNotice(url: string, appUrl: string | null = null): string {
   return (
-    `[pleasenobugs] telemetry: once a day this server sends ${url} each project's name and how many ` +
-    'bugs and ideas it has, and how many of each are done. Never post text, wallets or names of people. ' +
+    `[pleasenobugs] telemetry: once a day this server sends ${url} each project's name, how many ` +
+    'bugs and ideas it has, how many of each are done, and its reviews’ average stars' +
+    (appUrl ? `, with the link ${appUrl}` : '') +
+    `. They are shown publicly at ${APPS_PAGE}. Never post text, wallets or names of people. ` +
     'Set PNB_TELEMETRY=off to stop.'
   );
 }
@@ -86,9 +128,9 @@ export async function sendReport(url: string, report: TelemetryReport, doFetch: 
  * Answers a function that stops it. The timers are `unref`'d so they never
  * keep a process alive that is otherwise done.
  */
-export function startTelemetry(options: { store: Store; url: string; version: string }): () => void {
+export function startTelemetry(options: { store: Store; url: string; version: string; appUrl?: string | null }): () => void {
   const tick = async () => {
-    const report = await buildReport(options.store, options.version);
+    const report = await buildReport(options.store, options.version, options.appUrl ?? null);
     await sendReport(options.url, report);
   };
   const first = setTimeout(() => void tick(), FIRST_AFTER_MS);
@@ -109,7 +151,9 @@ const MAX_COUNT = 10_000_000;
 /**
  * A report as received, or null. Strict, because anybody can post one: these
  * are vanity numbers, and the most a liar can do is inflate them, but nothing
- * odd gets stored.
+ * odd gets stored. Since the list is public, a link must be an https address
+ * as `cleanAppUrl` leaves it. Reviews, stars and the link are optional: a
+ * server older than 0.6 does not send them.
  */
 export function readReport(body: unknown): TelemetryReport | null {
   if (!body || typeof body !== 'object') return null;
@@ -131,7 +175,21 @@ export function readReport(body: unknown): TelemetryReport | null {
       return null;
     }
     if (bugsDone > bugs || ideasDone > ideas) return null;
-    projects.push({ name, bugs, ideas, bugsDone, ideasDone });
+    const out: TelemetryReport['projects'][number] = { name, bugs, ideas, bugsDone, ideasDone };
+    if (p.reviews !== undefined) {
+      const reviews = count(p.reviews);
+      if (reviews === null) return null;
+      const stars = p.stars;
+      if (reviews === 0 ? stars !== null && stars !== undefined : typeof stars !== 'number' || !(stars >= 1 && stars <= 5)) return null;
+      out.reviews = reviews;
+      out.stars = reviews ? Math.round((stars as number) * 10) / 10 : null;
+    }
+    if (p.url !== undefined) {
+      const url = cleanAppUrl(p.url);
+      if (!url || url !== p.url) return null;
+      out.url = url;
+    }
+    projects.push(out);
   }
   return { instance: b.instance, version: b.version, projects };
 }
@@ -156,7 +214,7 @@ const ACTIVE_MS = 30 * 24 * 60 * 60 * 1000;
  */
 export function summarize(rows: TelemetryRow[], now: number): TelemetrySummary {
   const active = new Set(rows.filter((r) => now - r.receivedAt <= ACTIVE_MS).map((r) => r.instance));
-  const sum = (k: keyof ProjectStats) => rows.reduce((n, r) => n + r[k], 0);
+  const sum = (k: 'bugs' | 'ideas' | 'bugsDone' | 'ideasDone') => rows.reduce((n, r) => n + r[k], 0);
   return {
     installations: active.size,
     projects: rows.length,
@@ -167,13 +225,60 @@ export function summarize(rows: TelemetryRow[], now: number): TelemetrySummary {
   };
 }
 
+/** One app on the public list. */
+export interface AppListing {
+  name: string;
+  bugs: number;
+  bugsDone: number;
+  /** Bugs not done: open, planned or not doing. */
+  open: number;
+  /** `bugsDone / bugs`, 0 to 1; null for an app without bugs. */
+  share: number | null;
+  /** Null when the app's server is older than 0.6 and did not say. */
+  reviews: number | null;
+  stars: number | null;
+  url: string | null;
+  version: string;
+  /** When its server last reported. */
+  seen: number;
+}
+
 /**
- * The two routes of a collecting server (`PNB_COLLECT=on`).
+ * The public list: every app heard from in the last 30 days, best first.
+ *
+ * Ranked by the share of its bugs fixed; on a tie the app that fixed more
+ * goes first, then by name. An app without bugs has no share and stands at
+ * the end. A server that went quiet drops off the list (its numbers stay in
+ * the totals of `summarize`).
+ */
+export function listApps(rows: TelemetryRow[], now: number): AppListing[] {
+  return rows
+    .filter((r) => now - r.receivedAt <= ACTIVE_MS)
+    .map((r) => ({
+      name: r.project,
+      bugs: r.bugs,
+      bugsDone: r.bugsDone,
+      open: r.bugs - r.bugsDone,
+      share: r.bugs ? r.bugsDone / r.bugs : null,
+      reviews: r.reviews,
+      stars: r.stars,
+      url: r.url,
+      version: r.version,
+      seen: r.receivedAt,
+    }))
+    .sort(
+      (a, b) =>
+        (b.share ?? -1) - (a.share ?? -1) || b.bugsDone - a.bugsDone || a.name.localeCompare(b.name, 'en'),
+    );
+}
+
+/**
+ * The routes of a collecting server (`PNB_COLLECT=on`).
  *
  * `POST /telemetry` takes a report. `GET /telemetry/summary` answers the
- * totals and nothing per project: the names of other people's apps are not
- * published here. They are read on the server itself with
- * `pleasenobugs-server telemetry`.
+ * totals. `GET /telemetry/apps` answers the list of apps by name, which the
+ * Apps page on pleasenobugs.com reads from the visitor's browser: so any
+ * origin may read it, and a browser may keep it five minutes.
  */
 export function telemetryRouter(store: Store, now: () => number = Date.now): express.Router {
   const router = express.Router();
@@ -191,7 +296,19 @@ export function telemetryRouter(store: Store, now: () => number = Date.now): exp
       const at = now();
       Promise.all(
         report.projects.map((p) =>
-          store.putTelemetry({ ...p, project: p.name, instance: report.instance, version: report.version, receivedAt: at }),
+          store.putTelemetry({
+            instance: report.instance,
+            project: p.name,
+            version: report.version,
+            receivedAt: at,
+            bugs: p.bugs,
+            ideas: p.ideas,
+            bugsDone: p.bugsDone,
+            ideasDone: p.ideasDone,
+            reviews: p.reviews ?? null,
+            stars: p.stars ?? null,
+            url: p.url ?? null,
+          }),
         ),
       )
         .then(() => res.json({ ok: true }))
@@ -203,6 +320,17 @@ export function telemetryRouter(store: Store, now: () => number = Date.now): exp
     store
       .telemetry()
       .then((rows) => res.json(summarize(rows, now())))
+      .catch(next);
+  });
+
+  router.get('/telemetry/apps', rateLimit({ windowMs: 60_000, max: 300, name: 'telemetry-apps' }), (_req, res, next) => {
+    store
+      .telemetry()
+      .then((rows) => {
+        res.set('Access-Control-Allow-Origin', '*');
+        res.set('Cache-Control', 'public, max-age=300');
+        res.json({ apps: listApps(rows, now()) });
+      })
       .catch(next);
   });
 

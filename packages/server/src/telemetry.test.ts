@@ -4,7 +4,7 @@ import { createApp } from './app.js';
 import { addLoginMessage, applyRules, bootstrapProject, describeBootstrapProblem, type BootstrapProblem } from './bootstrap.js';
 import { MemoryStore } from './memory-store.js';
 import { newProject } from './projects.js';
-import { buildReport, readReport, sendReport, summarize, telemetryNotice } from './telemetry.js';
+import { APPS_PAGE, buildReport, cleanAppUrl, listApps, readReport, sendReport, summarize, telemetryNotice } from './telemetry.js';
 import { wallet } from './test-helpers.js';
 
 const OWNER = wallet('c3');
@@ -23,6 +23,8 @@ async function boardWithPosts() {
   await post('b', 'bug', 'open');
   await post('c', 'idea', 'done');
   await post('spam', 'idea', 'open', { hidden: true });
+  await store.createPost({ projectId: 'p', id: 'r1', author: 'NQSECRETWALLET', anon: false, kind: 'review', text: 'secret review', at: 1, status: 'open', rating: 5 });
+  await store.createPost({ projectId: 'p', id: 'r2', author: 'NQOTHERWALLET', anon: false, kind: 'review', text: 'secret review', at: 1, status: 'open', rating: 4 });
   await store.setName('p', 'NQSECRETWALLET', 'Secret Name');
   return store;
 }
@@ -31,13 +33,22 @@ describe('the report a server sends', () => {
   it('is names and numbers, and nothing that identifies a person', async () => {
     const store = await boardWithPosts();
     const report = await buildReport(store, '0.1.0');
-    expect(report.projects).toEqual([{ name: 'My app', bugs: 2, ideas: 1, bugsDone: 1, ideasDone: 1 }]);
+    expect(report.projects).toEqual([{ name: 'My app', bugs: 2, ideas: 1, bugsDone: 1, ideasDone: 1, reviews: 2, stars: 4.5 }]);
     const wire = JSON.stringify(report);
     expect(wire).not.toContain('secret');
     expect(wire).not.toContain('NQSECRETWALLET');
     expect(wire).not.toContain('Secret Name');
     expect(wire).not.toContain('my.app');
     expect(wire).not.toContain(OWNER.key);
+  });
+
+  it('carries the app\u2019s link only on a server with one project', async () => {
+    const store = await boardWithPosts();
+    expect((await buildReport(store, 'x', 'https://my.app/')).projects[0].url).toBe('https://my.app/');
+    expect((await buildReport(store, 'x')).projects[0]).not.toHaveProperty('url');
+    await store.putProject(newProject({ id: 'q', name: 'Second', origins: ['https://second.app'], owner: OWNER.address }));
+    const two = await buildReport(store, 'x', 'https://my.app/');
+    expect(two.projects.map((p) => p.url)).toEqual([undefined, undefined]);
   });
 
   it('keeps one installation id for good', async () => {
@@ -49,6 +60,8 @@ describe('the report a server sends', () => {
     const notice = telemetryNotice('https://collector.example/telemetry');
     expect(notice).toContain('https://collector.example/telemetry');
     expect(notice).toContain('PNB_TELEMETRY=off');
+    expect(notice).toContain(APPS_PAGE);
+    expect(telemetryNotice('https://c.example/t', 'https://my.app/')).toContain('https://my.app/');
   });
 });
 
@@ -61,18 +74,32 @@ describe('the collector', () => {
     return { store, url: `http://127.0.0.1:${(srv.address() as AddressInfo).port}` };
   }
 
-  it('takes a report and answers totals, never names', async () => {
+  it('takes a report and answers totals, and the apps by name for anybody to read', async () => {
     const { url, store } = await collector();
-    const report = await buildReport(await boardWithPosts(), '0.1.0');
+    const report = await buildReport(await boardWithPosts(), '0.6.0', 'https://my.app/');
     expect(await sendReport(`${url}/telemetry`, report)).toBe(true);
     // Sent again tomorrow, the same numbers do not count twice.
     expect(await sendReport(`${url}/telemetry`, report)).toBe(true);
     const res = await fetch(`${url}/telemetry/summary`);
-    const raw = await res.text();
-    expect(JSON.parse(raw)).toEqual({ installations: 1, projects: 1, bugs: 2, ideas: 1, bugsDone: 1, ideasDone: 1 });
-    expect(raw).not.toContain('My app');
-    // The names are on the server, for the CLI.
+    expect(await res.json()).toEqual({ installations: 1, projects: 1, bugs: 2, ideas: 1, bugsDone: 1, ideasDone: 1 });
+    const apps = await fetch(`${url}/telemetry/apps`, { headers: { origin: 'https://pleasenobugs.com' } });
+    expect(apps.headers.get('access-control-allow-origin')).toBe('*');
+    const raw = await apps.text();
+    expect(JSON.parse(raw).apps).toEqual([
+      expect.objectContaining({ name: 'My app', bugs: 2, bugsDone: 1, open: 1, share: 0.5, reviews: 2, stars: 4.5, url: 'https://my.app/', version: '0.6.0' }),
+    ]);
+    expect(raw).not.toContain('secret');
+    expect(raw).not.toContain('NQSECRETWALLET');
+    expect(raw).not.toContain(report.instance);
     expect((await store.telemetry())[0].project).toBe('My app');
+  });
+
+  it('lists a server older than 0.6 without stars or link', async () => {
+    const { url } = await collector();
+    const old = { instance: '0f3c9a2e-1111-4222-8333-944455556666', version: '0.5.0', projects: [{ name: 'Old', bugs: 4, ideas: 0, bugsDone: 3, ideasDone: 0 }] };
+    expect(await sendReport(`${url}/telemetry`, old)).toBe(true);
+    const { apps } = await (await fetch(`${url}/telemetry/apps`)).json();
+    expect(apps[0]).toMatchObject({ name: 'Old', open: 1, share: 0.75, reviews: null, stars: null, url: null });
   });
 
   it('refuses nonsense', async () => {
@@ -93,8 +120,28 @@ describe('the collector', () => {
 
 describe('readReport', () => {
   const ok = { instance: '0f3c9a2e-1111-4222-8333-944455556666', version: '0.1.0', projects: [{ name: 'A', bugs: 3, ideas: 2, bugsDone: 1, ideasDone: 2 }] };
-  it('takes a well-formed report', () => {
+  it('takes a well-formed report, from before 0.6 and from 0.6 on', () => {
     expect(readReport(ok)).toEqual(ok);
+    const six = { ...ok, projects: [{ ...ok.projects[0], reviews: 3, stars: 4.33, url: 'https://a.app/' }] };
+    expect(readReport(six)?.projects[0]).toEqual({ ...six.projects[0], stars: 4.3 });
+    const none = { ...ok, projects: [{ ...ok.projects[0], reviews: 0, stars: null }] };
+    expect(readReport(none)?.projects[0]).toMatchObject({ reviews: 0, stars: null });
+  });
+  it('refuses stars that do not add up and links that are not a plain https address', () => {
+    const p = ok.projects[0];
+    for (const bad of [
+      { ...p, reviews: 2, stars: 6 },
+      { ...p, reviews: 2, stars: null },
+      { ...p, reviews: 0, stars: 3 },
+      { ...p, reviews: -1, stars: null },
+      { ...p, url: 'http://a.app/' },
+      { ...p, url: 'javascript:alert(1)' },
+      { ...p, url: 'https://a.app' },
+      { ...p, url: 'https://user:pw@a.app/' },
+      { ...p, url: 'https://a.app/' + 'x'.repeat(300) },
+    ]) {
+      expect(readReport({ ...ok, projects: [bad] })).toBeNull();
+    }
   });
   it('refuses more done than there is, negative numbers and too many projects', () => {
     expect(readReport({ ...ok, projects: [{ ...ok.projects[0], bugsDone: 4 }] })).toBeNull();
@@ -104,10 +151,36 @@ describe('readReport', () => {
   });
 });
 
+describe('cleanAppUrl', () => {
+  it('keeps an https address and nothing else', () => {
+    expect(cleanAppUrl(' https://My.App/pay ')).toBe('https://my.app/pay');
+    expect(cleanAppUrl('https://my.app')).toBe('https://my.app/');
+    expect(cleanAppUrl('http://my.app')).toBeNull();
+    expect(cleanAppUrl('my.app')).toBeNull();
+    expect(cleanAppUrl('')).toBeNull();
+    expect(cleanAppUrl(undefined)).toBeNull();
+  });
+});
+
+describe('listApps', () => {
+  const day = 86_400_000;
+  const row = (project: string, bugs: number, bugsDone: number, receivedAt = 100 * day) => ({
+    instance: 'i-' + project, project, version: '0.6.0', bugs, ideas: 0, bugsDone, ideasDone: 0, reviews: null, stars: null, url: null, receivedAt,
+  });
+  it('ranks by share fixed, then by how many, puts apps without bugs last and drops quiet servers', () => {
+    const list = listApps(
+      [row('Half', 4, 2), row('None', 0, 0), row('All, few', 1, 1), row('All, many', 14, 14), row('Gone', 5, 5, 10 * day), row('Also half', 2, 1)],
+      100 * day,
+    );
+    expect(list.map((a) => a.name)).toEqual(['All, many', 'All, few', 'Half', 'Also half', 'None']);
+    expect(list.at(-1)).toMatchObject({ share: null, open: 0 });
+  });
+});
+
 describe('summarize', () => {
   it('keeps a quiet server’s numbers in the totals but stops counting it as an installation', () => {
     const day = 86_400_000;
-    const row = { project: 'A', version: '1', bugs: 1, ideas: 1, bugsDone: 1, ideasDone: 0 };
+    const row = { project: 'A', version: '1', bugs: 1, ideas: 1, bugsDone: 1, ideasDone: 0, reviews: null, stars: null, url: null };
     const s = summarize(
       [
         { ...row, instance: 'live', receivedAt: 100 * day },

@@ -9,10 +9,13 @@ export { importBoard, ImportError, type ImportFile, type ImportReport } from './
 export { bootstrapProject, describeBootstrapProblem, type BootstrapProblem } from './bootstrap.js';
 export {
   buildReport,
+  cleanAppUrl,
+  listApps,
   readReport,
   sendReport,
   summarize,
   telemetryRouter,
+  type AppListing,
   type TelemetryReport,
   type TelemetrySummary,
 } from './telemetry.js';
