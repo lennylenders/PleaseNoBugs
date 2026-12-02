@@ -198,3 +198,11 @@ reports; one that misleads is removed by hand. The page reads the collector's
 today's and the site stays plain files. Before 0.6 the code promised names
 would not be published; that promise ends with 0.6, and the changelog says so
 in bold.
+
+Seen live on the first day, the page tidies the list before it draws it:
+one row per app name, its latest report (a server that does not keep its
+database comes back as a new installation after every restart, and one app
+stood on the list seven times); the podium only for apps that fixed at least
+one bug, so a 0% app is never first; and Shitti, the makers' own stopped app
+whose board still runs on the collector, left out. The collector's list
+itself stays as it is.

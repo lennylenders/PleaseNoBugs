@@ -3,13 +3,20 @@
  * public list (`GET /telemetry/apps`, see packages/server/src/telemetry.ts)
  * in the visitor's browser, so the numbers are today's.
  *
- * The collector already ranks them: share of bugs fixed, then how many, apps
- * without bugs at the end. This draws the totals, the top three on a podium
- * and the whole ranking. Names come from other people's servers, so they only
- * ever go in as text, and a link only as an https address that opens apart.
+ * The page tidies the list before drawing it (`tidy`), then draws the
+ * totals, the podium and the whole ranking. Names come from other people's
+ * servers, so they only ever go in as text, and a link only as an https
+ * address that opens apart.
  */
 
-const root = document.querySelector('[data-apps]');
+/**
+ * Apps the page leaves out, by name. Shitti was the makers' own first app;
+ * it stopped, but its board still runs on the collector and reports.
+ */
+const HIDDEN = new Set(['shitti']);
+
+// Guarded so a test can import `tidy` without a page.
+const root = typeof document === 'undefined' ? null : document.querySelector('[data-apps]');
 if (root) void start(root);
 
 async function start(root) {
@@ -24,16 +31,41 @@ async function start(root) {
     state.textContent = 'The list could not be loaded just now. Try again in a minute.';
     return;
   }
+  apps = tidy(apps);
   totals(root, apps);
   if (!apps.length) {
     state.textContent = 'No app has reported yet.';
     return;
   }
   state.hidden = true;
-  root.querySelector('[data-podium]').append(...apps.slice(0, 3).map(podiumPlace));
+  // The podium is for apps that fixed something: never a 0% "winner".
+  const top = apps.filter((a) => a.bugsDone > 0).slice(0, 3);
+  if (top.length) root.querySelector('[data-podium]').append(...top.map(podiumPlace));
+  else root.querySelector('[data-podium-wrap]').hidden = true;
   root.querySelector('[data-rows]').append(...apps.map(row));
   root.querySelector('[data-count]').textContent = `${apps.length} ${apps.length === 1 ? 'app' : 'apps'} · sorted by share fixed`;
   root.querySelector('[data-ranked]').hidden = false;
+}
+
+/**
+ * One row per app, ranked. A server that does not keep its database comes
+ * back as a new installation after every restart, so one app can be on the
+ * list several times under the same name: only its latest report counts.
+ * Then the order the collector uses: share of bugs fixed, then how many were
+ * fixed, apps without bugs at the end, then by name.
+ */
+export function tidy(apps) {
+  const latest = new Map();
+  for (const a of apps) {
+    if (!a || typeof a.name !== 'string') continue;
+    const key = a.name.trim().toLowerCase();
+    if (!key || HIDDEN.has(key)) continue;
+    const had = latest.get(key);
+    if (!had || (Number(a.seen) || 0) > (Number(had.seen) || 0)) latest.set(key, a);
+  }
+  return [...latest.values()].sort(
+    (a, b) => (b.share ?? -1) - (a.share ?? -1) || b.bugsDone - a.bugsDone || a.name.localeCompare(b.name, 'en'),
+  );
 }
 
 function totals(root, apps) {

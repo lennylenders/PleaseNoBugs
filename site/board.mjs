@@ -64,6 +64,11 @@ const sampleApps = [
   ['Quiz Night', 8, 5, null, null, null],
   ['Lotto Hexa', 13, 7, 6, 3.8, 'https://example.com/lotto-hexa'],
   ['Swap Corner', 0, 0, 0, null, null],
+  // As on the real collector: one app from several servers (only the
+  // latest counts on the page) and the makers' old app, left out.
+  ['Hexa Run', 9, 2, null, null, null],
+  ['hexa run', 3, 0, null, null, null],
+  ['Shitti', 2, 0, null, null, null],
 ];
 for (const [i, [project, bugs, bugsDone, reviews, stars, url]] of sampleApps.entries()) {
   await store.putTelemetry({
