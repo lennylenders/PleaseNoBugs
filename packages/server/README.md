@@ -25,9 +25,10 @@ starts the API on port 8787 with its data in `./pleasenobugs.db`.
 | `PNB_PROJECT_SCREENSHOTS` | `board` | With the variables above: `owners` keeps every screenshot for the owners, `off` refuses them. The server enforces it, whatever a widget sends. On a server with one project, also applied on every later start. |
 | `PNB_PROJECT_APPROVE` | `off` | With the variables above: `on` makes new posts wait until an owner approves them. For a board on a public page. On a server with one project, also applied on every later start. |
 | `PNB_POSTS_PER_IP_DAY` | none | How many posts one IP address may send a day, over every board. Counted in memory, as a hash, never stored or logged. Off by default: on a phone network many people share one address. |
-| `PNB_TELEMETRY` | on | `off` stops the daily counts (see the main README). |
+| `PNB_PROJECT_URL` | none | Your app's https address. Sent with the daily counts and shown as a link on the [Apps page](https://pleasenobugs.com/apps.html). Only on a server with one project. |
+| `PNB_TELEMETRY` | on | `off` stops the daily counts, and keeps your app off the public Apps page (see the main README). |
 | `PNB_TELEMETRY_URL` | the PleaseNoBugs collector | Where the daily counts go. |
-| `PNB_COLLECT` | off | `on` receives other servers' counts. Only the makers' server needs it. |
+| `PNB_COLLECT` | off | `on` receives other servers' counts and answers `GET /telemetry/summary` and the public list `GET /telemetry/apps`. Only the makers' server needs it. |
 
 Node prints one `ExperimentalWarning` about SQLite at start. That is Node's
 label for `node:sqlite`, which ships inside Node; nothing is wrong.

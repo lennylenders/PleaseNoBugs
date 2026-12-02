@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderReleases } from './changelog.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -54,19 +55,36 @@ export function board(published) {
 }
 
 /**
- * `%VERSION%`, `%SERIES%`, `%BOARD_SERVER%` and `%BOARD_PROJECT%` in the site's own pages
- * and scripts, filled in as they are served or built. So the code on the site
- * always names the version that is released with it, never one somebody
- * forgot to change.
+ * The server that collects every installation's daily counts, whose public
+ * list of apps the Apps page reads (`GET /telemetry/apps`). Published, it is
+ * the makers' collector, the one every server reports to
+ * (`DEFAULT_TELEMETRY_URL` in packages/server/src/telemetry.ts). On this
+ * machine it is the local board from `board.mjs`, which collects too and
+ * carries sample apps; `PNB_SITE_COLLECTOR` points it elsewhere.
+ */
+export function collector(published) {
+  if (!published) return process.env.PNB_SITE_COLLECTOR || 'http://localhost:8790';
+  return 'https://pleasenobugs-production.up.railway.app';
+}
+
+/**
+ * `%VERSION%`, `%SERIES%`, `%BOARD_SERVER%`, `%BOARD_PROJECT%` and
+ * `%COLLECTOR%` in the site's own pages and scripts, filled in as they are
+ * served or built. So the code on the site always names the version that is
+ * released with it, never one somebody forgot to change. The Releases page
+ * gets its versions from CHANGELOG.md the same way (see changelog.mjs).
  */
 export function fill(path, body, where) {
   if (!['.html', '.js'].includes(extname(path)) || path.includes('pleasenobugs.iife')) return body;
-  return Buffer.from(
-    body
-      .toString('utf8')
-      .replaceAll('%VERSION%', VERSION)
-      .replaceAll('%SERIES%', SERIES)
-      .replaceAll('%BOARD_SERVER%', where.server)
-      .replaceAll('%BOARD_PROJECT%', where.project),
-  );
+  let text = body
+    .toString('utf8')
+    .replaceAll('%VERSION%', VERSION)
+    .replaceAll('%SERIES%', SERIES)
+    .replaceAll('%BOARD_SERVER%', where.server)
+    .replaceAll('%BOARD_PROJECT%', where.project)
+    .replaceAll('%COLLECTOR%', where.collector);
+  if (text.includes('<!--RELEASES-->')) {
+    text = text.replace('<!--RELEASES-->', renderReleases(readFileSync(here('../CHANGELOG.md'), 'utf8')));
+  }
+  return Buffer.from(text);
 }

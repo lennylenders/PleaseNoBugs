@@ -6,10 +6,10 @@
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { board, fill, ONLY, ROUTES, VERSION } from './files.mjs';
+import { board, collector, fill, ONLY, ROUTES, VERSION } from './files.mjs';
 
 // The home page's board is real, so a site without one must not go out.
-const where = board(true);
+const where = { ...board(true), collector: collector(true) };
 if (!where.server || !where.project) {
   console.error('site/board.json names no board yet: fill in its server and project id first.');
   process.exit(1);

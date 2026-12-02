@@ -50,7 +50,38 @@ for (const [i, p] of seeded.entries()) {
   if (names[i]) await store.setName('site', author, names[i]);
 }
 
-createApp({ store, postsPerIpDay: 20 }).listen(PORT, () => {
+// The Apps page reads its list from a collecting server: locally this one,
+// with made-up apps, so the page has something to show without the real
+// collector. The same sample as the Figma design.
+const sampleApps = [
+  ['Coffee Tab', 14, 14, 22, 4.8, 'https://example.com/coffee-tab'],
+  ['Tip Jar', 1, 1, 3, 5.0, null],
+  ['Hexa Run', 25, 24, 40, 4.5, 'https://example.com/hexa-run'],
+  ['Hex Garden', 20, 19, 31, 4.6, 'https://example.com/hex-garden'],
+  ['Wallet Watch', 18, 16, null, null, null],
+  ['Shop Lane', 15, 12, 9, 4.2, 'https://example.com/shop-lane'],
+  ['Pixel Pets', 15, 11, 54, 4.9, 'https://example.com/pixel-pets'],
+  ['Quiz Night', 8, 5, null, null, null],
+  ['Lotto Hexa', 13, 7, 6, 3.8, 'https://example.com/lotto-hexa'],
+  ['Swap Corner', 0, 0, 0, null, null],
+];
+for (const [i, [project, bugs, bugsDone, reviews, stars, url]] of sampleApps.entries()) {
+  await store.putTelemetry({
+    instance: `sample-${i}`,
+    project,
+    version: reviews === null ? '0.5.0' : '0.6.0',
+    receivedAt: Date.now() - i * 3_600_000,
+    bugs,
+    ideas: 0,
+    bugsDone,
+    ideasDone: 0,
+    reviews,
+    stars,
+    url,
+  });
+}
+
+createApp({ store, postsPerIpDay: 20, collect: true }).listen(PORT, () => {
   console.log(`Local board on http://localhost:${PORT}, project "site": screenshots off, posts show at once`);
   console.log('To sign as its owner without a wallet, run this in the site\'s console and reload:');
   // The proof remembered for the old key goes too, or the board would go on

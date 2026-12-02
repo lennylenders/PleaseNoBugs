@@ -12,10 +12,10 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { board, fill, ONLY, ROUTES } from './files.mjs';
+import { board, collector, fill, ONLY, ROUTES } from './files.mjs';
 
 const PORT = Number(process.env.PORT) || 5190;
-const where = board(false);
+const where = { ...board(false), collector: collector(false) };
 // Here only, never in the published site: the test key (see dev/testkey.js).
 const routes = [['dev/', fileURLToPath(new URL('./dev/', import.meta.url))], ...ROUTES];
 const TYPES = {

@@ -35,7 +35,8 @@ export class MemoryStore implements Store {
   }
 
   async projectStats(projectId: string): Promise<ProjectStats> {
-    const out: ProjectStats = { bugs: 0, ideas: 0, bugsDone: 0, ideasDone: 0 };
+    const out: ProjectStats = { bugs: 0, ideas: 0, bugsDone: 0, ideasDone: 0, reviews: 0, stars: null };
+    let starSum = 0;
     for (const row of this.board(projectId).values()) {
       if (row.hidden || row.pending) continue;
       const done = row.status === 'done';
@@ -45,8 +46,12 @@ export class MemoryStore implements Store {
       } else if (row.kind === 'idea') {
         out.ideas++;
         if (done) out.ideasDone++;
+      } else if (row.kind === 'review' && row.rating != null) {
+        out.reviews++;
+        starSum += row.rating;
       }
     }
+    if (out.reviews) out.stars = Math.round((starSum / out.reviews) * 10) / 10;
     return out;
   }
 

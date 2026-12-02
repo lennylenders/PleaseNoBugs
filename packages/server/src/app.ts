@@ -12,8 +12,9 @@ export interface AppOptions extends RouterOptions {
   trustProxy?: number | boolean;
   /**
    * Receive other installations' telemetry (`POST /telemetry`) and answer the
-   * totals (`GET /telemetry/summary`). Off everywhere but the one server the
-   * reports are sent to.
+   * totals (`GET /telemetry/summary`) and the public list of apps
+   * (`GET /telemetry/apps`). Off everywhere but the one server the reports
+   * are sent to.
    */
   collect?: boolean;
 }

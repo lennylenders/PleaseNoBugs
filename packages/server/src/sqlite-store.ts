@@ -196,6 +196,16 @@ export class SqliteStore implements Store {
       }
       this.run("UPDATE meta SET value = '6' WHERE key = 'schema'");
     }
+
+    // 7: telemetry with reviews and the app's link. Rows already received came
+    // from servers that did not send them, so they stay unknown: NULL.
+    if (schema() < 7) {
+      const cols = this.all('PRAGMA table_info(telemetry)').map((c) => String(c.name));
+      if (!cols.includes('reviews')) this.db.exec('ALTER TABLE telemetry ADD COLUMN reviews INTEGER');
+      if (!cols.includes('stars')) this.db.exec('ALTER TABLE telemetry ADD COLUMN stars REAL');
+      if (!cols.includes('url')) this.db.exec('ALTER TABLE telemetry ADD COLUMN url TEXT');
+      this.run("UPDATE meta SET value = '7' WHERE key = 'schema'");
+    }
   }
 
   /** Close the file. Tests use it; a server normally runs until it is killed. */
@@ -252,15 +262,20 @@ export class SqliteStore implements Store {
          SUM(kind = 'bug') AS bugs,
          SUM(kind = 'idea') AS ideas,
          SUM(kind = 'bug' AND status = 'done') AS bugs_done,
-         SUM(kind = 'idea' AND status = 'done') AS ideas_done
+         SUM(kind = 'idea' AND status = 'done') AS ideas_done,
+         SUM(kind = 'review' AND rating IS NOT NULL) AS reviews,
+         AVG(CASE WHEN kind = 'review' THEN rating END) AS stars
        FROM posts WHERE project_id = ? AND hidden = 0 AND pending = 0`,
       projectId,
     );
+    const reviews = Number(row?.reviews ?? 0);
     return {
       bugs: Number(row?.bugs ?? 0),
       ideas: Number(row?.ideas ?? 0),
       bugsDone: Number(row?.bugs_done ?? 0),
       ideasDone: Number(row?.ideas_done ?? 0),
+      reviews,
+      stars: reviews && row?.stars != null ? Math.round(Number(row.stars) * 10) / 10 : null,
     };
   }
 
@@ -283,11 +298,12 @@ export class SqliteStore implements Store {
 
   async putTelemetry(r: TelemetryRow) {
     this.run(
-      `INSERT INTO telemetry (instance, project, version, bugs, ideas, bugs_done, ideas_done, received_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO telemetry (instance, project, version, bugs, ideas, bugs_done, ideas_done, reviews, stars, url, received_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(instance, project) DO UPDATE SET
          version = excluded.version, bugs = excluded.bugs, ideas = excluded.ideas,
-         bugs_done = excluded.bugs_done, ideas_done = excluded.ideas_done, received_at = excluded.received_at`,
+         bugs_done = excluded.bugs_done, ideas_done = excluded.ideas_done,
+         reviews = excluded.reviews, stars = excluded.stars, url = excluded.url, received_at = excluded.received_at`,
       r.instance,
       r.project,
       r.version,
@@ -295,6 +311,9 @@ export class SqliteStore implements Store {
       r.ideas,
       r.bugsDone,
       r.ideasDone,
+      r.reviews,
+      r.stars,
+      r.url,
       r.receivedAt,
     );
   }
@@ -308,6 +327,9 @@ export class SqliteStore implements Store {
       ideas: Number(r.ideas),
       bugsDone: Number(r.bugs_done),
       ideasDone: Number(r.ideas_done),
+      reviews: r.reviews == null ? null : Number(r.reviews),
+      stars: r.stars == null ? null : Number(r.stars),
+      url: r.url == null ? null : String(r.url),
       receivedAt: Number(r.received_at),
     }));
   }

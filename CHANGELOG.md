@@ -4,7 +4,9 @@ All notable changes to the three packages (`pleasenobugs`,
 `@pleasenobugs/server` and `@pleasenobugs/core`), which share one version
 number. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/); before 1.0, a
-minor version may break things, and says so here.
+minor version may break things, and says so here. Each version starts with
+one sentence on what it brings, which the Releases page on pleasenobugs.com
+shows above the list.
 
 ## [Unreleased]
 
@@ -23,8 +25,19 @@ minor version may break things, and says so here.
   from `logo`), and the author's identicon before the author's. An anonymous
   author has no identicon, so nothing stands there.
 - `--pnb-fab-edge`, the crisp edge of the shadow under Send feedback.
+- The daily telemetry also sends each project's number of reviews and their
+  average stars, and the app's https address when `PNB_PROJECT_URL` is set
+  (on a server with one project).
+- A collecting server answers `GET /telemetry/apps`: every app heard from in
+  the last 30 days, by name, with its open and fixed bugs, share fixed, stars
+  and link, ranked by share fixed. Any origin may read it; the Apps page on
+  pleasenobugs.com does.
 
 ### Changed
+
+- **The names of apps that send telemetry are now public**, with their
+  numbers, on pleasenobugs.com's Apps page. The line a server prints at start
+  says so. `PNB_TELEMETRY=off` keeps an app off the list.
 
 - Send feedback is 48 high with a plus before the words, and a crisp shadow
   sets it off instead of a fade at the foot of the board. Scrolling down folds
@@ -44,6 +57,9 @@ minor version may break things, and says so here.
   minor version only when the developer changes the number.
 
 ## [0.5.0] - 2026-11-28
+
+A calmer board in light and dark, your settings behind your identicon, and a
+sheet on phones.
 
 ### Added
 
@@ -73,6 +89,9 @@ minor version may break things, and says so here.
 
 ## [0.4.0] - 2026-11-24
 
+Posts show who wrote them, with an identicon and a name, unless they post
+anonymously.
+
 ### Added
 
 - Posts show the author's identicon and name by default, drawn by the server;
@@ -90,6 +109,9 @@ minor version may break things, and says so here.
   post and vote."
 
 ## [0.3.0] - 2026-11-20
+
+Mark a bug fixed with a version and a link, write Updates, and talk under a
+post.
 
 ### Added
 
@@ -113,6 +135,8 @@ minor version may break things, and says so here.
 
 ## [0.2.0] - 2026-10-29
 
+Reviews with stars, screenshots on bugs, and three tiles to start with.
+
 ### Added
 
 - Reviews with one to five stars, one per wallet, and the average on the
@@ -129,6 +153,8 @@ minor version may break things, and says so here.
 
 ## [0.1.1] - 2026-10-26
 
+A clearer message when a server setting is missing or wrong.
+
 ### Changed
 
 - A clearer log line when a `PNB_PROJECT_*` variable is missing, misspelled or
@@ -136,7 +162,7 @@ minor version may break things, and says so here.
 
 ## [0.1.0] - 2026-10-23
 
-First release.
+The first release: a board of bugs and ideas with votes, on your own server.
 
 - `<please-no-bugs>`: a board of bugs and ideas with votes, inline, floating
   or as an overlay, in a shadow root and themed with `--pnb-*` properties.
