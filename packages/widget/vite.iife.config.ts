@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
  * The one-file build for a `<script>` tag, which is how most mini apps will
  * meet this: no bundler, no npm, paste two lines.
  *
- *   <script src="https://unpkg.com/pleasenobugs@0.5"></script>
+ *   <script src="https://unpkg.com/pleasenobugs@0.6"></script>
  *   <please-no-bugs project="..." server="..." floating></please-no-bugs>
  *
  * Registers the element on load and puts `PleaseNoBugs` on `window`.
