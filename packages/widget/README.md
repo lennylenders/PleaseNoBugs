@@ -13,11 +13,11 @@ You need a PleaseNoBugs server for it to talk to: see
 With a script tag, no build step:
 
 ```html
-<script src="https://unpkg.com/pleasenobugs@0.5"></script>
+<script src="https://unpkg.com/pleasenobugs@0.6"></script>
 <please-no-bugs project="YOUR_PROJECT_ID" server="https://YOUR_SERVER" mode="floating"></please-no-bugs>
 ```
 
-That puts a round button in the corner. `@0.5` brings the fixes for 0.5 by
+That puts a round button in the corner. `@0.6` brings the fixes for 0.6 by
 itself; a new minor version, which may change how the board looks, only when
 you change the number. With a bundler:
 

@@ -23,7 +23,7 @@ address: they sign in with the Nimiq wallet they already have.
   <img src="docs/images/tiles.png" width="250" alt="The three tiles behind Send feedback: report a bug, share an idea, write a review">
 </p>
 
-> **Status: 0.5.0, early.** It runs the board on its own website. This is a
+> **Status: 0.6.0, early.** It runs the board on its own website. This is a
 > community project, not an official Nimiq product.
 
 ## Features
@@ -74,7 +74,7 @@ project id and address filled in.
 ```
 [pleasenobugs] created project "My app". Project id: k3v9q2xw7m
 [pleasenobugs] paste into your app:
-  <script src="https://unpkg.com/pleasenobugs@0.5"></script>
+  <script src="https://unpkg.com/pleasenobugs@0.6"></script>
   <please-no-bugs project="k3v9q2xw7m" server="https://pleasenobugs-production-1234.up.railway.app" mode="floating"></please-no-bugs>
 ```
 
