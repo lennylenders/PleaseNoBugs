@@ -45,12 +45,13 @@ description.
 | `PNB_PROJECT_ORIGINS` | Where your app runs, like https://my.app. Several separated by commas. |
 | `PNB_PROJECT_OWNER` | Your Nimiq wallet address (NQ..). Signing in with it makes you the owner of the board. |
 
-Asked too, but **marked as optional** (since 2026-11-25), so it can be left empty:
+Asked too, but **marked as optional**, so they can be left empty (the login
+message since 2026-11-25, the app's address since 2026-12-02, with 0.6.0):
 
 | Variable | Description |
 |---|---|
 | `PNB_PROJECT_LOGIN_MESSAGE` | Optional. Your app's own wallet login sentence, so its users never sign twice. If it changes every time (a date, a code), its fixed start followed by *. |
-| `PNB_PROJECT_URL` | Optional. Your app's https address, shown as a link beside its name on pleasenobugs.com/apps.html. (To add with 0.6, in the template editor.) |
+| `PNB_PROJECT_URL` | Optional. Your app's https address, shown as a link beside its name on pleasenobugs.com/apps.html. |
 
 Set, not asked:
 
