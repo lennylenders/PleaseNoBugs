@@ -586,15 +586,18 @@ button {
 
 /* ---- Send feedback, floating at the foot of the list ------------------ */
 
-/* In the middle, 16px up. A crisp shadow sets it off rather than a fade: the
-   list has room at its end, so the last post scrolls clear of it. */
+/* Bottom right, like a floating button, 16px in from the edge and up from the
+   foot: lined up with the cards, so it never sits over the middle of a post
+   or reads like a toast. Folded into a round +, it stays in the same corner.
+   A crisp shadow sets it off rather than a fade: the list has room at its
+   end, so the last post scrolls clear of it. */
 .foot {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   padding: 0 16px calc(16px + var(--_bottom));
   pointer-events: none;
 }

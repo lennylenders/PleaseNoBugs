@@ -10,6 +10,12 @@ shows above the list.
 
 ## [Unreleased]
 
+### Changed
+
+- Send feedback floats bottom right, 16px in from the edge and lined up with
+  the cards, instead of in the middle; folded into a round + while you
+  scroll, it stays in that corner.
+
 ## [0.6.0] - 2026-12-02
 
 Apps that report show up on pleasenobugs.com with their stars and link,

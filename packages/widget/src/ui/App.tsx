@@ -1123,7 +1123,7 @@ export function App({
 
       </div>
 
-      {/* Floating at the foot of the list, in the middle: the one thing to do
+      {/* Floating at the foot of the list, bottom right: the one thing to do
           here that is not reading. It folds into a round + while you scroll
           down and unfolds going up or when you stop; the list has room at its
           end, so the last post scrolls clear of it. */}
