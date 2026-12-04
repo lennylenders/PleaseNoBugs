@@ -14,6 +14,7 @@ import {
 } from '@pleasenobugs/core';
 import type { Client } from '../client.js';
 import { NO_FILTER, filtersOn, findIn, matchesFilter, type BoardFilter, type Found, type OwnFilter } from '../filter.js';
+import { fixedNotes } from '../fixed.js';
 import { readAnon, readAsked, readUpdatesSeen, writeAnon, writeAsked, writeUpdatesSeen } from '../prefs.js';
 import { forReaders } from '../readonly.js';
 import { insideNimiqPay } from '../signer.js';
@@ -21,7 +22,8 @@ import { freshCount } from '../updates.js';
 import type { CopyKey, Translate } from '../i18n.js';
 import { Choose, Sent } from './Choose.js';
 import { Compose, type Draft, type Screenshots } from './Compose.js';
-import { Badge, CodeLink, PostCard, Stars, doneLabel } from './PostCard.js';
+import { PostCard, Stars } from './PostCard.js';
+import { FixedNote } from './FixedNote.js';
 import { Manage, type ManageChange } from './Manage.js';
 import { DeleteSheet, FilterSheet, LogOutSheet, NameSheet, ShotSheet, SignInSheet, filterLabel } from './Sheets.js';
 import { Face } from './Face.js';
@@ -311,28 +313,20 @@ export function App({
     const stars = posts.filter((p) => p.kind === 'review' && !p.hidden && p.rating).map((p) => p.rating as number);
     return stars.length ? { avg: stars.reduce((a, b) => a + b, 0) / stars.length, n: stars.length } : null;
   }, [posts]);
-  /**
-   * One of your own bugs or ideas that is done, which you have not closed
-   * the note for yet: the newest. Worked out from the board, which already
-   * says which posts are yours, so it costs no request and tells the server
-   * nothing.
-   */
-  const news = useMemo(
-    () =>
-      posts
-        .filter((p) => p.mine && p.status === 'done' && (p.kind === 'bug' || p.kind === 'idea') && !seen.includes(p.id))
-        .sort((a, b) => b.at - a.at)[0],
-    [posts, seen],
-  );
-  const closeNews = (id: string) => {
-    const next = [...seen, id].slice(-SEEN_MAX);
+  /** Your own bugs that are fixed and ideas that are built, which you have not seen yet: a note each. */
+  const fixed = useMemo(() => fixedNotes(posts, seen), [posts, seen]);
+  /** You saw these: their note goes, or the next one under it comes up. */
+  const sawFixed = (ids: string[]) => {
+    const fresh = ids.filter((id) => !seen.includes(id));
+    if (!fresh.length) return;
+    const next = [...seen, ...fresh].slice(-SEEN_MAX);
     setSeen(next);
     writeSeen(client.project, 'fixed', next);
   };
 
   /**
    * One of your own posts the app said something under that you have not
-   * read: the newest. A done one tells you with the note above instead.
+   * read: the newest. A done one tells you with the "fixed" note instead.
    */
   const answered = useMemo(() => {
     const unread = posts
@@ -357,6 +351,8 @@ export function App({
   };
   const openTalk = (post: Post) => {
     hear(post);
+    // Opening your own done post is seeing that it is done, whichever way you came.
+    if (post.mine && post.status === 'done') sawFixed([post.id]);
     setTalking(post.id);
     setView('talk');
   };
@@ -982,25 +978,23 @@ export function App({
       )}
 
       <div class="scroll" ref={scroller}>
-        {/* Yours, and only yours: the bug you reported is fixed. Once, until
-            you close it, whichever filter is on. */}
-        {news && (
-          <div class="news" role="status">
-            <Badge tone="done" icon={() => <Icon.Done />} label={t(doneLabel([news.kind]))} />
-            <div class="news__text">
-              <strong class="news__title">
-                {news.fix?.version
-                  ? t(news.kind === 'idea' ? 'news.ideaIn' : 'news.bugIn', { version: news.fix.version })
-                  : t(news.kind === 'idea' ? 'news.idea' : 'news.bug')}
-              </strong>
-              <span class="news__post">{news.text}</span>
-              {news.fix?.link && <CodeLink href={news.fix.link} t={t} label="news.see" />}
-            </div>
-            <button type="button" class="icon-btn news__close" aria-label={t('board.close')} onClick={() => closeNews(news.id)}>
-              <Icon.Close size={18} />
-            </button>
-          </div>
-        )}
+        {/* Yours, and only yours: the bug you reported is fixed, the idea you
+            had is built. Until you have seen it, whichever filter is on. One
+            opens your post; several open Updates, where they all are, or
+            your newest where there are no updates to open. */}
+        {fixed.map((note) => (
+          <FixedNote
+            key={note.kind}
+            note={note}
+            t={t}
+            onOpen={() => {
+              if (note.posts.length > 1 && hasUpdates) {
+                sawFixed(note.posts.map((p) => p.id));
+                openUpdates();
+              } else openTalk(note.newest);
+            }}
+          />
+        ))}
 
         {/* Yours too: the app said something under one of your posts. Once,
             until you read it or close this. */}

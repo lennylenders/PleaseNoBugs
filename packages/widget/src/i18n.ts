@@ -251,10 +251,14 @@ const COPY = {
 
   // ---- The note for whoever reported it ----
   'news.bug': 'Your bug is fixed',
-  'news.bugIn': 'Your bug is fixed in {version}',
   'news.idea': 'Your idea is built',
-  'news.ideaIn': 'Your idea is in {version}',
-  'news.see': 'See the fix',
+  // The chip beside it: the version it shipped in.
+  'news.version': 'v{version}',
+  // When more than one is fixed: how many more lie under the newest.
+  'news.more': '+{n} more',
+  // What a tap on the note does, for screen readers.
+  'news.toPost': 'Open your post',
+  'news.toUpdates': 'See the updates',
 
   // ---- The conversation under a post ----
   'talk.title': 'Conversation',

@@ -23,6 +23,8 @@ const svg = (size: number, children: preact.ComponentChildren, fill = false) => 
 );
 
 export const Back = ({ size = 22 }: P) => svg(size, <path d="M15 5l-7 7 7 7" />);
+/** Back's mirror: this opens something, as on the "Your bug is fixed" note. */
+export const Forward = ({ size = 22 }: P) => svg(size, <path d="M9 5l7 7-7 7" />);
 export const Close = ({ size = 22 }: P) => svg(size, <path d="M6 6l12 12M18 6L6 18" />);
 export const Plus = ({ size = 20 }: P) => svg(size, <path d="M12 5v14M5 12h14" />);
 /** A padlock: a post for the owners alone. */

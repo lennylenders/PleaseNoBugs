@@ -495,19 +495,155 @@ button {
   font-size: 14px;
 }
 
-.news__post {
-  font-size: 12px;
-  color: var(--pnb-news-quiet);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .news__close {
   flex: none;
   width: 36px;
   height: 36px;
   color: var(--pnb-news-quiet);
+}
+
+/* "Your bug is fixed", for whoever reported it: a card tinted in the kind's
+   colour with a glow behind its disc, a title and the version. The whole
+   card opens it. With more than one, the others peek out from under it. */
+.fixed {
+  --_k: var(--pnb-done);
+  --_on-k: var(--pnb-on-done);
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.fixed--idea {
+  --_k: var(--pnb-idea);
+  --_on-k: var(--pnb-on-idea);
+}
+
+/* Room under the card for the edges peeking out: 8px each. */
+.fixed--under1 {
+  padding-bottom: 8px;
+}
+
+.fixed--under2 {
+  padding-bottom: 16px;
+}
+
+.fixed__card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--_k) 35%, transparent);
+  border-radius: var(--pnb-radius-panel);
+  /* Solid, so the edges under it never show through. */
+  background: color-mix(in srgb, var(--_k) 12%, var(--pnb-bg));
+  color: var(--pnb-text);
+  text-align: left;
+}
+
+.fixed__card:active {
+  transform: scale(0.99);
+}
+
+.fixed__glow {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: var(--_k);
+  opacity: 0.35;
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+.fixed__check {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--pnb-radius-pill);
+  background: var(--_k);
+  color: var(--_on-k);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--_k) 22%, transparent);
+}
+
+.fixed__text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.fixed__title {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.fixed__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.fixed__version {
+  padding: 2px 8px;
+  border-radius: var(--pnb-radius-pill);
+  background: color-mix(in srgb, var(--pnb-bg) 55%, transparent);
+}
+
+.fixed__more {
+  color: var(--pnb-text-quiet);
+}
+
+/* Read out, never shown: the chevron says it. */
+.fixed__go {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fixed__open {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--pnb-radius-pill);
+  background: color-mix(in srgb, var(--pnb-bg) 55%, transparent);
+}
+
+.fixed__peek {
+  position: absolute;
+  inset: 8px 10px 0;
+  border: 1px solid color-mix(in srgb, var(--_k) 28%, transparent);
+  border-radius: var(--pnb-radius-panel);
+  background: color-mix(in srgb, var(--_k) 8%, var(--pnb-bg));
+}
+
+.fixed--under2 .fixed__peek:not(.fixed__peek--2) {
+  bottom: 8px;
+}
+
+.fixed__peek--2 {
+  inset: 16px 20px 0;
+  border-color: color-mix(in srgb, var(--_k) 18%, transparent);
+  background: color-mix(in srgb, var(--_k) 5%, var(--pnb-bg));
 }
 
 .card__foot {
