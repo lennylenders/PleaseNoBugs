@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { NAME_MAX, type BoardSort, type PostKind, type PostStatus } from '@pleasenobugs/core';
 import { NO_FILTER, type BoardFilter, type OwnFilter } from '../filter.js';
 import type { CopyKey, Translate } from '../i18n.js';
-import { Face } from './Face.js';
+import { Crowd, Face } from './Face.js';
 import { KIND, doneLabel } from './PostCard.js';
 import * as Icon from './icons.js';
 
@@ -75,6 +75,62 @@ export function SignInSheet({
         <button type="button" class="text-btn" onClick={onClose}>
           {t(canSign ? 'board.notNow' : 'board.close')}
         </button>
+      </div>
+    </Sheet>
+  );
+}
+
+/**
+ * Who sees a bug or an idea: everyone, on the board, or only the app, as a
+ * private post. Two big choices that each say what they mean, picked with one
+ * tap, which also closes the sheet. Nothing is sent from here: the choice
+ * holds until Send.
+ */
+export function AudienceSheet({
+  t,
+  appName,
+  priv,
+  onPick,
+  onClose,
+}: {
+  t: Translate;
+  appName: string;
+  /** What is chosen now. */
+  priv: boolean;
+  onPick: (priv: boolean) => void;
+  onClose: () => void;
+}) {
+  const only = t('private.only', { app: appName });
+  const option = (value: boolean, picture: preact.JSX.Element, title: string, note: string) => (
+    <button
+      type="button"
+      role="radio"
+      class="who-option"
+      aria-checked={priv === value}
+      onClick={() => onPick(value)}
+    >
+      <span class="who-option__picture">{picture}</span>
+      <span class="who-option__text">
+        <strong>{title}</strong>
+        <span>{note}</span>
+      </span>
+      <span class="who-option__radio" aria-hidden="true" />
+    </button>
+  );
+  return (
+    <Sheet label={t('private.sheetTitle')} onClose={onClose}>
+      <h2 class="sheet__title">{t('private.sheetTitle')}</h2>
+      <p class="sheet__quote">{t('private.sheetNote')}</p>
+      <div class="who-options" role="radiogroup" aria-label={t('private.sheetTitle')}>
+        {option(false, <Crowd size={22} />, t('private.everyone'), t('private.everyoneNote', { app: appName }))}
+        {option(
+          true,
+          <span class="who-option__lock">
+            <Icon.Lock size={20} />
+          </span>,
+          only,
+          t('private.onlyNote', { app: appName }),
+        )}
       </div>
     </Sheet>
   );

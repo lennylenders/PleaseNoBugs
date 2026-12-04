@@ -138,9 +138,11 @@ for the version it shipped in and a link to the fix, a commit, a pull request
 or a release. Both are optional; only github.com and gitlab.com links are
 accepted. The card then says "Fixed in 1.4.2 · View on GitHub" (or GitLab)
 for everybody,
-and whoever reported it gets a note on top of their board, "Your bug is fixed
-in 1.4.2", until they close it. Which notes were closed is remembered in the
-browser, as post ids and nothing else.
+and whoever reported it gets a note on top of their board, "Your bug is fixed"
+with "v1.4.2" beside it, until they have seen it: a tap opens their post. With
+more than one fixed, the newest lies on top with the others peeking out under
+it, and a tap opens Updates; a built idea gets a note of its own. Which notes
+were seen is remembered in the browser, as post ids and nothing else.
 
 **Updates.** The megaphone at the top of the board opens the Updates page:
 what changed in your app, newest first, each one opening its page on GitHub

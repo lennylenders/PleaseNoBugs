@@ -83,8 +83,10 @@
             };
 
       function apply() {
-        // A different wallet is a different person: forget the stored proof.
-        for (const k of Object.keys(localStorage)) if (k.startsWith('pleasenobugs.proof.')) localStorage.removeItem(k);
+        // A different wallet is a different person: forget the stored proof,
+        // which a desktop browser keeps for the tab.
+        for (const s of [localStorage, sessionStorage])
+          for (const k of Object.keys(s)) if (k.startsWith('pleasenobugs.proof.')) s.removeItem(k);
         board.signer = signerFor($('who').value);
         board.setAttribute('theme', $('theme').value);
         board.setAttribute('mode', $('mode').value);

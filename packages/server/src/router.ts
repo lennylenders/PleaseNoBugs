@@ -23,6 +23,7 @@ import {
   lastWord,
   latestReply,
   takesAnswers,
+  takesPrivate,
   takesShot,
   normalizeAddress,
   normalizeOrigin,
@@ -35,7 +36,7 @@ import {
   type Update,
 } from '@pleasenobugs/core';
 import { checkProof } from './auth.js';
-import { publicProject, toVisible } from './board.js';
+import { mayRead, publicProject, toVisible } from './board.js';
 import { identiconSvg } from './identicon.js';
 import { rateLimit } from './limit.js';
 import {
@@ -214,8 +215,8 @@ export function createRouter(options: RouterOptions): express.Router {
       // Hidden posts reach owners, marked, so hiding can be undone. Everybody
       // else gets a board without them, their authors included. A post waiting
       // for approval reaches owners and its own author, who would otherwise
-      // think it had been lost.
-      const shown = owner ? rows : rows.filter((row) => !row.hidden && (!row.pending || row.author === address));
+      // think it had been lost; a private one reaches the same two, always.
+      const shown = owner ? rows : rows.filter((row) => mayRead(row, address));
       // One lookup for every author who let their name show, rather than one
       // per post: a board is mostly a handful of people saying several things.
       const named = [...new Set(shown.filter((row) => !row.anon).map((row) => row.author))];
@@ -239,9 +240,10 @@ export function createRouter(options: RouterOptions): express.Router {
       const r = await reader(req, p);
       if (r.kind === 'refused') return fail(res, r.status, r.error);
       // Public like the board, so the posts an update names are only those
-      // anybody can see there: never a hidden one, nor one still waiting.
+      // anybody can see there: never a hidden one, one still waiting, or a
+      // private one.
       const visible = new Set(
-        (await store.posts(p.id, null)).filter((row) => !row.hidden && !row.pending).map((row) => row.id),
+        (await store.posts(p.id, null)).filter((row) => mayRead(row, null)).map((row) => row.id),
       );
       const updates = await store.updates(p.id);
       res.json({ updates: updates.map((u) => ({ ...u, posts: u.posts.filter((id) => visible.has(id)) })) });
@@ -280,11 +282,11 @@ export function createRouter(options: RouterOptions): express.Router {
       // On the board it is anybody's, like the post it belongs to, and needs
       // no proof, so the widget can show it as a plain image. Anything else,
       // a screenshot its author kept for the owners, one an owner took off,
-      // or one under a hidden post, is the owners' alone. Everybody else hears
-      // there is nothing here, rather than that there is something they may
-      // not see.
+      // or one under a hidden, waiting or private post, is the owners' alone.
+      // Everybody else hears there is nothing here, rather than that there is
+      // something they may not see.
       const owner = r.kind === 'wallet' && r.owner;
-      if (!post || !shot || (!owner && (shot.for !== 'board' || post.hidden || post.pending))) {
+      if (!post || !shot || (!owner && (shot.for !== 'board' || !mayRead(post, null)))) {
         return fail(res, 404, 'no_post');
       }
       res.set({
@@ -359,9 +361,13 @@ export function createRouter(options: RouterOptions): express.Router {
       const context = body.context === undefined ? {} : cleanContext(body.context);
       const shotRule = p.rules.screenshots ?? 'board';
       const sent = body.shot === undefined ? undefined : readShot(body.shot);
+      // Sent to the owners alone, or on the board like everything else. Only
+      // a bug or an idea can be private: a review is a public word on the app.
+      const priv = body.private === true;
       // What the board allows beats what the widget asked: none at all, or
-      // the owners' alone whatever the author ticked.
-      const shot = sent && shotRule === 'owners' ? { ...sent, board: false } : sent;
+      // the owners' alone whatever the author ticked. A private post's
+      // screenshot is the owners' too, like the post.
+      const shot = sent && (shotRule === 'owners' || priv) ? { ...sent, board: false } : sent;
       if (
         typeof body.id !== 'string' ||
         !body.id ||
@@ -374,7 +380,9 @@ export function createRouter(options: RouterOptions): express.Router {
         // Stars on a review and on nothing else.
         (body.kind === 'review' ? !isRating(body.rating) : body.rating !== undefined) ||
         shot === null ||
-        (shot && (!takesShot(body.kind) || shotRule === 'off'))
+        (shot && (!takesShot(body.kind) || shotRule === 'off')) ||
+        (body.private !== undefined && typeof body.private !== 'boolean') ||
+        (priv && !takesPrivate(body.kind))
       ) {
         return fail(res, 400, 'bad_request');
       }
@@ -386,8 +394,9 @@ export function createRouter(options: RouterOptions): express.Router {
       }
 
       const at = now();
-      // An owner's own post needs nobody's approval.
-      const pending = !!p.rules.approve && !w.owner;
+      // An owner's own post needs nobody's approval, and neither does a
+      // private one: approving is about what goes on the board.
+      const pending = !!p.rules.approve && !w.owner && !priv;
       const used = await store.countByAuthorSince(p.id, w.address, at - DAY_MS);
       if (used >= p.rules.perDay) {
         console.warn(`[post] ${p.id} too_many ${tag(w.address)} today=${used}`);
@@ -410,12 +419,13 @@ export function createRouter(options: RouterOptions): express.Router {
           ...(Object.keys(context).length ? { context } : {}),
           ...(body.kind === 'review' ? { rating: body.rating as number } : {}),
           ...(pending ? { pending: true } : {}),
+          ...(priv ? { private: true } : {}),
         },
         shot,
       );
       if (!created) return fail(res, 409, 'duplicate');
       const with_ = shot ? ` with a ${shot.data.length} byte screenshot` : '';
-      console.info(`[post] ${p.id} ${tag(w.address)} posted ${body.kind} ${body.id}${with_}${pending ? ', waiting' : ''}`);
+      console.info(`[post] ${p.id} ${tag(w.address)} posted ${body.kind} ${body.id}${with_}${pending ? ', waiting' : ''}${priv ? ', private' : ''}`);
       res.json({ ok: true, left: Math.max(0, p.rules.perDay - used - 1), ...(pending ? { pending: true } : {}) });
     }),
   );
@@ -428,7 +438,7 @@ export function createRouter(options: RouterOptions): express.Router {
       const w = await wallet(req, res, p);
       if (!w) return;
       const post = await store.getPost(p.id, String(req.params.id));
-      if (!post || (!w.owner && (post.hidden || (post.pending && post.author !== w.address)))) {
+      if (!post || (!w.owner && !mayRead(post, w.address))) {
         return fail(res, 404, 'no_post');
       }
       // Stated rather than toggled, so a retry lands where the tap meant it to.
@@ -466,7 +476,7 @@ export function createRouter(options: RouterOptions): express.Router {
   /** The post in the URL if this wallet may see it, or a 404 already sent. */
   async function readablePost(res: express.Response, p: Project, w: { address: string; owner: boolean }, id: string) {
     const post = await store.getPost(p.id, id);
-    if (!post || (!w.owner && (post.hidden || (post.pending && post.author !== w.address)))) {
+    if (!post || (!w.owner && !mayRead(post, w.address))) {
       fail(res, 404, 'no_post');
       return null;
     }

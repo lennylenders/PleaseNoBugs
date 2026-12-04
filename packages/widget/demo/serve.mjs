@@ -60,6 +60,10 @@ const seed = [
   { id: 's8', author: 'bob', kind: 'review', rating: 4, text: 'Great app, but the first load is slow on my old phone.', at: ago(70), votes: [], status: 'open', reply: 'Thank you! Working on the load time.' },
   { id: 's9', author: 'owner', kind: 'bug', text: 'My balance shows 0 after switching accounts.', at: ago(1), votes: [], status: 'open', shot: 'board', context: { version: '1.4.0', host: 'browser' } },
   { id: 's10', author: 'alice', kind: 'idea', text: 'Show the fee before I confirm, like in this screenshot.', at: ago(8), votes: [], status: 'open', shot: 'owners' },
+  // Two of Bob's bugs, fixed in the last two updates: with the idea above, his
+  // board shows the stack of fixed bugs and the purple "built" note.
+  { id: 's11', author: 'bob', kind: 'bug', text: 'The keyboard covers the amount field.', at: ago(120), votes: ['alice'], status: 'done', fix: { version: '1.4.2', link: 'https://github.com/lennylenders/PleaseNoBugs/releases' } },
+  { id: 's12', author: 'bob', kind: 'bug', text: 'The QR scanner stays dark after a phone call.', at: ago(40), votes: [], status: 'done', fix: { version: '1.5.0', link: 'https://github.com/lennylenders/PleaseNoBugs/releases' } },
 ];
 await store.setName('demo', key(WALLETS.alice), 'Alice');
 for (const p of seed) {
@@ -108,6 +112,24 @@ await store.createUpdate('demo', {
   link: 'https://gitlab.com/gitlab-org/gitlab/-/releases',
   at: ago(60),
   posts: [],
+});
+await store.createUpdate('demo', {
+  id: 'u3',
+  title: 'Room for the keyboard',
+  text: 'The amount field moves up when the keyboard opens.',
+  version: '1.4.2',
+  link: 'https://github.com/lennylenders/PleaseNoBugs/releases',
+  at: ago(30),
+  posts: ['s11'],
+});
+await store.createUpdate('demo', {
+  id: 'u4',
+  title: 'Scanner after a call',
+  text: 'The QR scanner wakes up again after a phone call.',
+  version: '1.5.0',
+  link: 'https://github.com/lennylenders/PleaseNoBugs/releases',
+  at: ago(10),
+  posts: ['s12'],
 });
 
 /**

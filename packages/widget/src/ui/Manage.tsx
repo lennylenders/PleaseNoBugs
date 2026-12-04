@@ -11,7 +11,7 @@ import {
   type PostStatus,
 } from '@pleasenobugs/core';
 import type { CopyKey, Translate } from '../i18n.js';
-import { PostCard, statusLabel } from './PostCard.js';
+import { PostCard, PrivateNote, statusLabel } from './PostCard.js';
 import { Thread } from './Talk.js';
 import * as Icon from './icons.js';
 
@@ -158,6 +158,7 @@ export function Manage({
         <ul class="list">
           <PostCard post={post} appName={appName} t={t} locale={locale} bare />
         </ul>
+        {post.private && <PrivateNote text={t('private.manageNote', { who })} />}
 
         {post.shot && (
           <figure class="sheet__shot">
@@ -306,7 +307,12 @@ export function Manage({
           aria-label={t('board.replyLabel')}
           onInput={(e) => setMessage((e.target as HTMLTextAreaElement).value)}
         />
-        {post.kind !== 'review' && !post.mine && <p class="note">{t('talk.gets', { who: post.who ?? post.short ?? t('board.anon') })}</p>}
+        {post.private ? (
+          !post.mine && <p class="note">{t('private.answerHint', { who })}</p>
+        ) : (
+          post.kind !== 'review' &&
+          !post.mine && <p class="note">{t('talk.gets', { who: post.who ?? post.short ?? t('board.anon') })}</p>
+        )}
 
         {/* Approving comes first on a waiting post: it is what the post is waiting for. */}
         {post.pending && (
@@ -315,9 +321,12 @@ export function Manage({
           </button>
         )}
 
-        <button type="button" class="hide-btn" aria-pressed={hidden} onClick={() => setHidden(!hidden)}>
-          {t(hidden ? 'board.unhide' : 'board.hide')}
-        </button>
+        {/* A private post never was on the board, so there is nothing to take off. */}
+        {!post.private && (
+          <button type="button" class="hide-btn" aria-pressed={hidden} onClick={() => setHidden(!hidden)}>
+            {t(hidden ? 'board.unhide' : 'board.hide')}
+          </button>
+        )}
 
         <div class="manage__actions">
           <button

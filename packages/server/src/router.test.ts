@@ -1098,6 +1098,76 @@ describe('approving posts first', () => {
   });
 });
 
+describe('private posts', () => {
+  const png = () => {
+    const bytes = new Uint8Array(64);
+    bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    return { type: 'image/png', data: Buffer.from(bytes).toString('base64'), board: true };
+  };
+
+  it('reach their author and the owners, and nobody else, by any route', async () => {
+    const { as, call, post } = await setup();
+    const sent = await post(A, { id: 's1', kind: 'bug', text: 'My order 123456 never arrived', private: true });
+    expect(sent.status).toBe(200);
+    expect(sent.data.pending).toBeUndefined();
+
+    expect((await call('GET', '/v1/projects/board1/posts')).data.posts).toEqual([]);
+    expect((await as(B, 'GET', '/posts')).data.posts).toEqual([]);
+    expect((await as(A, 'GET', '/posts')).data.posts[0]).toMatchObject({ id: 's1', mine: true, private: true });
+    expect((await as(OWNER, 'GET', '/posts')).data.posts[0]).toMatchObject({ id: 's1', private: true });
+    // Nobody else can find it by its id either: no vote, no word under it.
+    expect((await as(B, 'POST', '/posts/s1/vote', { up: true })).status).toBe(404);
+    expect((await as(B, 'POST', '/posts/s1/messages', { id: 'm1', text: 'Me too' })).status).toBe(404);
+  });
+
+  it('keep a conversation between the two', async () => {
+    const { as, post } = await setup();
+    await post(A, { id: 's1', kind: 'idea', private: true });
+    expect((await as(OWNER, 'POST', '/posts/s1/messages', { id: 'm1', text: 'Which account?' })).status).toBe(200);
+    expect((await as(A, 'POST', '/posts/s1/messages', { id: 'm2', text: 'The second one' })).status).toBe(200);
+    const mine = (await as(A, 'GET', '/posts')).data.posts[0];
+    expect(mine.thread.map((m: { text: string }) => m.text)).toEqual(['Which account?', 'The second one']);
+    expect((await as(B, 'GET', '/posts')).data.posts).toEqual([]);
+  });
+
+  it('keep their screenshot for the owners, whatever the author ticked', async () => {
+    const { as, call, post } = await setup();
+    expect((await post(A, { id: 's1', kind: 'bug', private: true, shot: png() })).status).toBe(200);
+    expect((await as(OWNER, 'GET', '/posts')).data.posts[0]).toMatchObject({ shot: true, shotFor: 'owners' });
+    expect((await call('GET', '/v1/projects/board1/posts/s1/shot')).status).toBe(404);
+    expect((await as(OWNER, 'GET', '/posts/s1/shot')).status).toBe(200);
+  });
+
+  it('never wait for approval, since they never go on the board', async () => {
+    const { as, post } = await setup({ rules: { approve: true } });
+    const sent = await post(A, { id: 's1', kind: 'bug', private: true });
+    expect(sent.data.pending).toBeUndefined();
+    expect((await as(OWNER, 'GET', '/posts')).data.posts[0].pending).toBeUndefined();
+  });
+
+  it('are bugs and ideas only, and private is yes or no', async () => {
+    const { post } = await setup();
+    expect((await post(A, { kind: 'review', rating: 4, private: true })).status).toBe(400);
+    expect((await post(A, { kind: 'bug', private: 'yes' })).status).toBe(400);
+    expect((await post(A, { kind: 'bug', private: false })).status).toBe(200);
+  });
+
+  it('count against the daily allowance like any other post', async () => {
+    const { post } = await setup({ rules: { perDay: 2 } });
+    await post(A, { kind: 'bug', private: true });
+    await post(A, { kind: 'bug' });
+    expect((await post(A, { kind: 'bug', private: true })).data.error).toBe('too_many');
+  });
+
+  it('are never named by an update', async () => {
+    const { as, call, post } = await setup();
+    await post(A, { kind: 'bug' });
+    await post(B, { kind: 'bug', private: true });
+    await as(OWNER, 'POST', '/updates', { id: 'u1', title: 'Fixed', link: 'https://github.com/me/app/releases/tag/v1', posts: ['p1', 'p2'] });
+    expect((await call('GET', '/v1/projects/board1/updates')).data.updates[0].posts).toEqual(['p1']);
+  });
+});
+
 describe('posts per IP address', () => {
   it('stops one address after its daily number, over every wallet, when the server sets one', async () => {
     const { post } = await setup({ postsPerIpDay: 2 });

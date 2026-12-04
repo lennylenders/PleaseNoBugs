@@ -10,6 +10,48 @@ shows above the list.
 
 ## [Unreleased]
 
+### Added
+
+- Private posts: a bug or an idea can go to the app's owners alone instead
+  of the board, for what is nobody else's business (an order number, an
+  email address). Beside the send button sits who will see it, "Everyone" or
+  "Only {app}"; tap it to choose. Typing something that looks personal brings
+  a nudge to make it private. Only the author and the owners see a private
+  post, its conversation and its screenshot, and it is marked Private for
+  both. The API takes `private: true` on a new post and says `private: true`
+  on one; SQLite files move to schema 8 by themselves.
+
+### Changed
+
+- The send button says "Post to board" (was "Put it on the board"). On a
+  bug or an idea, the line "Everyone using {app} can see this." above the
+  field gives way to the Everyone chip beside the button; a review, always
+  public, keeps the line.
+- Send feedback floats bottom right, 16px in from the edge and lined up with
+  the cards, instead of in the middle; folded into a round + while you
+  scroll, it stays in that corner.
+- The Updates page is a calm list instead of a stack of cards: version and
+  date on the left, the title beside them, and one update open at a time
+  (the newest, when the page opens). Tap a row for what changed, the link to
+  it, and, when it fixed or built one of yours, "Your bug is fixed" or "Your
+  idea is built" with your post. Updates that came since you last looked say
+  New. The counts of bugs and ideas from the board are gone.
+- **Breaking** for an app that sets `strings`: the keys `updates.intro`,
+  `updates.bugOne`, `updates.bugMany`, `updates.ideaOne`, `updates.ideaMany`
+  and `updates.fromBoard` are gone; `updates.newOne` ("New") and
+  `updates.yourPost` (your post's words in quotes) are new.
+- The "Your bug is fixed" note is a calm card in the kind's colour: a big
+  tick, the title and the version ("v1.4.2"), and no close or link of its
+  own. The whole card opens your post, and it goes away once you have seen
+  it, also when you opened that post from the list. With more than one bug
+  fixed, the newest lies on top, "+2 more" beside its version and the others
+  peeking out under it, and a tap opens Updates. A built idea gets its own
+  purple note, "Your idea is built".
+- **Breaking** for an app that sets `strings`: the keys `news.bugIn`,
+  `news.ideaIn` and `news.see` are gone; `news.version` ("v{version}"),
+  `news.more` ("+{n} more"), `news.toPost` and `news.toUpdates` (what a tap
+  does, for screen readers) are new.
+
 ## [0.6.0] - 2026-12-02
 
 Apps that report show up on pleasenobugs.com with their stars and link,

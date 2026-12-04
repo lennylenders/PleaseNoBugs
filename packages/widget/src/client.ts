@@ -284,6 +284,8 @@ export function createClient(options: ClientOptions) {
       anon?: boolean;
       context?: PostContext;
       rating?: number;
+      /** For the owners alone, never on the board. Bugs and ideas only. */
+      private?: boolean;
       shot?: { type: ShotType; data: string; board?: boolean };
     }) => request<{ ok: true; left: number; pending?: boolean }>('POST', at('/posts'), { body: p, auth: 'required' }),
     /** A post's screenshot: anybody's for one on the board, owners' for any. */

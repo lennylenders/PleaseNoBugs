@@ -47,6 +47,8 @@ export interface PostRow {
   hidden?: boolean;
   /** Waiting for an owner's approval: its author and the owners see it, nobody else. */
   pending?: boolean;
+  /** Sent to the owners alone: its author and the owners see it, nobody else, ever. */
+  private?: boolean;
   context?: PostContext;
   /** Reviews only. */
   rating?: number;
@@ -101,7 +103,7 @@ export interface PostPatch {
   answeredAt?: number;
 }
 
-/** How much one board has had, for telemetry. Hidden posts, and those still waiting for approval, are not counted. */
+/** How much one board has had, for telemetry. Hidden posts, those still waiting for approval and private ones are not counted. */
 export interface ProjectStats {
   bugs: number;
   ideas: number;

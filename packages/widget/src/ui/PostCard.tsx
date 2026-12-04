@@ -108,6 +108,20 @@ export function Badge({ tone, icon, label }: { tone: string; icon: () => preact.
   );
 }
 
+/**
+ * The line that says a post, or what is written under it, is between two
+ * only: on the compose screen once it is private, and above a private post's
+ * conversation on both sides of it.
+ */
+export function PrivateNote({ text }: { text: string }) {
+  return (
+    <p class="private-note">
+      <Icon.Lock size={18} />
+      <span>{text}</span>
+    </p>
+  );
+}
+
 /** The mark of the site a link goes to. */
 export function SiteMark({ site, size = 14 }: { site: 'GitHub' | 'GitLab'; size?: number }) {
   return site === 'GitLab' ? <Icon.GitLab size={size} /> : <Icon.GitHub size={size} />;
@@ -220,6 +234,7 @@ function VoteButton({
  */
 export function PostCard({
   post,
+  appName,
   t,
   locale,
   onVote,
@@ -235,7 +250,7 @@ export function PostCard({
   bare,
 }: {
   post: Post;
-  /** What the board calls the app. Unused since the card stopped quoting it; kept so callers need not change. */
+  /** What the board calls the app: who else sees your own private post. */
   appName?: string;
   t: Translate;
   locale: string;
@@ -296,6 +311,7 @@ export function PostCard({
             <Icon.Image size={16} />
           </span>
         )}
+        {post.private && <Badge tone="private" icon={() => <Icon.Lock size={12} />} label={t('private.badge')} />}
         {post.hidden && <span class="card__off">{t('board.hidden')}</span>}
         {post.pending && <span class="card__wait">{t('board.waiting')}</span>}
         {fresh && <span class="card__new">{t('owner.newAnswer')}</span>}
@@ -372,7 +388,14 @@ export function PostCard({
               <span>{talk}</span>
             </span>
           ))}
-        {onVote ? (
+        {post.private ? (
+          // Nobody else can see it, so nobody can want it too: no vote, but
+          // who it is between.
+          <span class="card__seen">
+            <Icon.Lock size={14} />
+            {t('private.seenBy', { who: post.mine ? (appName ?? '') : (post.who ?? post.short ?? t('talk.author')) })}
+          </span>
+        ) : onVote ? (
           <VoteButton
             votes={post.votes}
             voted={post.voted}

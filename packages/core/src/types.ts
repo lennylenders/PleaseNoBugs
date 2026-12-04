@@ -161,6 +161,10 @@ export interface Post {
   /** Waiting for an owner to approve it, on a board with `rules.approve`.
    *  Only its author and the owners see it until then. */
   pending?: boolean;
+  /** Sent to the owners alone, never to the board: only its author and the
+   *  owners ever receive it, its conversation and its screenshot. Bugs and
+   *  ideas only, and decided when it is sent. */
+  private?: boolean;
 }
 
 /** A project's limits. Defaults in `DEFAULT_RULES`. */

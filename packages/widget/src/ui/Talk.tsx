@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { authorMayAnswer, isClosed, lastWord, type Message, type Post } from '@pleasenobugs/core';
 import type { Translate } from '../i18n.js';
 import { Face } from './Face.js';
-import { PostCard } from './PostCard.js';
+import { PostCard, PrivateNote } from './PostCard.js';
 import * as Icon from './icons.js';
 
 /** Who said it, as the conversation names them: the app, you, a name, or nobody in particular. */
@@ -211,6 +211,7 @@ export function Talk({
         <ul class="list">
           <PostCard post={post} appName={appName} t={t} locale={locale} bare />
         </ul>
+        {post.private && <PrivateNote text={t('private.talkNote', { app: appName })} />}
 
         {thread.length > 0 && (
           <Thread

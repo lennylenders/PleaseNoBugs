@@ -166,6 +166,12 @@ The owner writes what changed in the app, each update linked to its release or
 pull request. Ticking the bugs and ideas an update fixes marks them Done in
 one go.
 
+Readers see the updates as a plain list, one open at a time: a title is
+enough to scan, and the rest is a tap away. Colour goes only where it means
+something: New on what came since the last visit, and a tick on the reader's
+own post that the update fixed. Counts of other people's posts were dropped;
+they made every update look busy and said little.
+
 ### Moderation stays simple
 
 Owners can hide a post or a message and put it back. A board may approve

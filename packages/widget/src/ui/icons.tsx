@@ -23,8 +23,15 @@ const svg = (size: number, children: preact.ComponentChildren, fill = false) => 
 );
 
 export const Back = ({ size = 22 }: P) => svg(size, <path d="M15 5l-7 7 7 7" />);
+/** Back's mirror: this opens something, as on the "Your bug is fixed" note. */
+export const Forward = ({ size = 22 }: P) => svg(size, <path d="M9 5l7 7-7 7" />);
 export const Close = ({ size = 22 }: P) => svg(size, <path d="M6 6l12 12M18 6L6 18" />);
 export const Plus = ({ size = 20 }: P) => svg(size, <path d="M12 5v14M5 12h14" />);
+/** A padlock: a post for the owners alone. */
+export const Lock = ({ size = 18 }: P) =>
+  svg(size, <path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3M6.5 11h11a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z" />);
+/** The small caret on a chip that opens a choice. */
+export const Down = ({ size = 16 }: P) => svg(size, <path d="M7 10l5 5 5-5" />);
 export const Trash = ({ size = 18 }: P) =>
   svg(size, <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5" />);
 

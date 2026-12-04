@@ -313,6 +313,8 @@ button {
 .badge__dot--planned { background: var(--pnb-planned); color: var(--pnb-on-planned); }
 .badge__dot--done { background: var(--pnb-done); color: var(--pnb-on-done); }
 .badge__dot--declined { background: var(--pnb-declined); color: var(--pnb-on-declined); }
+/* Private: the text colour itself, so it reads as a fact, not a status. */
+.badge__dot--private { background: var(--pnb-text); color: var(--pnb-bg); }
 
 .card__shot {
   display: grid;
@@ -493,19 +495,155 @@ button {
   font-size: 14px;
 }
 
-.news__post {
-  font-size: 12px;
-  color: var(--pnb-news-quiet);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .news__close {
   flex: none;
   width: 36px;
   height: 36px;
   color: var(--pnb-news-quiet);
+}
+
+/* "Your bug is fixed", for whoever reported it: a card tinted in the kind's
+   colour with a glow behind its disc, a title and the version. The whole
+   card opens it. With more than one, the others peek out from under it. */
+.fixed {
+  --_k: var(--pnb-done);
+  --_on-k: var(--pnb-on-done);
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.fixed--idea {
+  --_k: var(--pnb-idea);
+  --_on-k: var(--pnb-on-idea);
+}
+
+/* Room under the card for the edges peeking out: 8px each. */
+.fixed--under1 {
+  padding-bottom: 8px;
+}
+
+.fixed--under2 {
+  padding-bottom: 16px;
+}
+
+.fixed__card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--_k) 35%, transparent);
+  border-radius: var(--pnb-radius-panel);
+  /* Solid, so the edges under it never show through. */
+  background: color-mix(in srgb, var(--_k) 12%, var(--pnb-bg));
+  color: var(--pnb-text);
+  text-align: left;
+}
+
+.fixed__card:active {
+  transform: scale(0.99);
+}
+
+.fixed__glow {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: var(--_k);
+  opacity: 0.35;
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+.fixed__check {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--pnb-radius-pill);
+  background: var(--_k);
+  color: var(--_on-k);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--_k) 22%, transparent);
+}
+
+.fixed__text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.fixed__title {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.fixed__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.fixed__version {
+  padding: 2px 8px;
+  border-radius: var(--pnb-radius-pill);
+  background: color-mix(in srgb, var(--pnb-bg) 55%, transparent);
+}
+
+.fixed__more {
+  color: var(--pnb-text-quiet);
+}
+
+/* Read out, never shown: the chevron says it. */
+.fixed__go {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fixed__open {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--pnb-radius-pill);
+  background: color-mix(in srgb, var(--pnb-bg) 55%, transparent);
+}
+
+.fixed__peek {
+  position: absolute;
+  inset: 8px 10px 0;
+  border: 1px solid color-mix(in srgb, var(--_k) 28%, transparent);
+  border-radius: var(--pnb-radius-panel);
+  background: color-mix(in srgb, var(--_k) 8%, var(--pnb-bg));
+}
+
+.fixed--under2 .fixed__peek:not(.fixed__peek--2) {
+  bottom: 8px;
+}
+
+.fixed__peek--2 {
+  inset: 16px 20px 0;
+  border-color: color-mix(in srgb, var(--_k) 18%, transparent);
+  background: color-mix(in srgb, var(--_k) 5%, var(--pnb-bg));
 }
 
 .card__foot {
@@ -586,15 +724,18 @@ button {
 
 /* ---- Send feedback, floating at the foot of the list ------------------ */
 
-/* In the middle, 16px up. A crisp shadow sets it off rather than a fade: the
-   list has room at its end, so the last post scrolls clear of it. */
+/* Bottom right, like a floating button, 16px in from the edge and up from the
+   foot: lined up with the cards, so it never sits over the middle of a post
+   or reads like a toast. Folded into a round +, it stays in the same corner.
+   A crisp shadow sets it off rather than a fade: the list has room at its
+   end, so the last post scrolls clear of it. */
 .foot {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   padding: 0 16px calc(16px + var(--_bottom));
   pointer-events: none;
 }
@@ -1212,81 +1353,243 @@ button {
 
 /* ---- Updates ------------------------------------------------------------ */
 
-.updates__intro {
-  margin: 0 0 12px;
-  font-size: 13px;
-  color: var(--pnb-text-quiet);
+/* A plain list with thin lines between its rows, and the open one a card
+   lifted off it. Every row keeps a 1px border, coloured only where it is a
+   line, so opening one moves nothing. Colour only where it means something:
+   New, and the tick on the reader's own post. */
+.ledger {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.update {
-  position: relative;
+.ledger__row {
+  --_quiet: var(--pnb-text-quiet);
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 16px;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-top-color: var(--pnb-line);
 }
 
-/* The whole card is the link: one target for the one thing to do with it. */
-.update__link {
+.ledger__row:first-child:not(.ledger__row--open),
+.ledger__row--open + .ledger__row {
+  border-top-color: transparent;
+}
+
+.ledger__row--open {
+  --_quiet: var(--pnb-card-quiet);
+  row-gap: 8px;
+  background: var(--pnb-card);
+  color: var(--pnb-card-text);
+  border-color: var(--pnb-line);
+  border-radius: var(--pnb-radius-panel);
+  box-shadow: var(--pnb-shadow);
+}
+
+/* Version, date and New: a column of their own, so every title starts at the
+   same place. */
+.ledger__when {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  border-radius: var(--pnb-radius);
-  background: var(--pnb-surface);
-  border: 1px solid var(--pnb-line);
-  color: inherit;
-  text-decoration: none;
+  align-items: flex-start;
+  gap: 2px;
+  padding-top: 1px;
+  min-width: 0;
 }
 
-.update__head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.ledger__row--open .ledger__when {
+  grid-row: 1 / span 2;
 }
 
-.update__version {
-  padding: 4px 10px;
+.ledger__version {
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.ledger__date {
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--_quiet);
+}
+
+.ledger__new {
+  margin-top: 6px;
+  padding: 2px 7px;
   border-radius: var(--pnb-radius-pill);
-  background: var(--pnb-surface-2);
+  background: var(--pnb-accent-fill);
+  color: var(--pnb-on-accent);
   font-size: 12px;
   font-weight: 800;
+  line-height: 1.25;
 }
 
-.update__title {
-  margin: 0;
+/* The title line is the button. Its ::before stretches the tap over the
+   whole head of the row, the version and date included, but never over an
+   open card's link or bin. */
+.ledger__head {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+
+.ledger__head::before {
+  content: '';
+  position: absolute;
+  top: -16px;
+  bottom: -16px;
+  left: -72px;
+  right: -16px;
+  border-radius: var(--pnb-radius-panel);
+}
+
+.ledger__row--open .ledger__head::before {
+  bottom: -4px;
+}
+
+.ledger__head:focus-visible {
+  outline: none;
+}
+
+.ledger__head:focus-visible::before {
+  outline: 2px solid var(--pnb-accent);
+  outline-offset: -2px;
+}
+
+.ledger__title {
+  flex: 1;
+  min-width: 0;
   font-size: 16px;
   font-weight: 800;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.update__text {
+.ledger__chevron {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 22px;
+  color: var(--_quiet);
+  transition: rotate 150ms ease;
+}
+
+.ledger__row--open .ledger__chevron {
+  rotate: 180deg;
+}
+
+.ledger__body {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ledger__text {
   margin: 0;
   font-size: 14px;
   line-height: 1.45;
-  color: var(--pnb-text-quiet);
+  color: var(--_quiet);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
-.update__fixed {
+/* The reader's own post it fixed: outlined, not filled, like the rest. */
+.ledger__yours {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px 10px 10px;
+  border: 1px solid var(--pnb-line);
+  border-radius: var(--pnb-radius);
+}
+
+.ledger__check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--pnb-done);
+  color: var(--pnb-on-done);
+}
+
+.ledger__yours-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.ledger__yours-text strong {
+  font-weight: 800;
+}
+
+.ledger__post {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--_quiet);
+  overflow-wrap: anywhere;
+}
+
+.ledger__actions {
+  align-self: stretch;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+}
+
+/* The way to the change: a small filled button, the one thing to do here. */
+.ledger__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: var(--pnb-radius-pill);
+  background: var(--pnb-accent-fill);
+  color: var(--pnb-on-accent);
+  box-shadow: var(--pnb-raise);
+  font-size: 13px;
   font-weight: 800;
-  color: var(--pnb-text-quiet);
+  line-height: 1.2;
+  text-decoration: none;
+  transition: translate 120ms ease, box-shadow 120ms ease;
 }
 
-.update__link .code-link {
-  margin-top: 4px;
+.ledger__link:active {
+  translate: 0 var(--pnb-raise-sink);
+  box-shadow: var(--pnb-raise-pressed);
 }
 
-/* An owner's bin, beside the link rather than in it. */
-.update__bin {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
+/* An owner's bin, at the end of the link's line. */
+.ledger__bin {
   width: 36px;
   height: 36px;
-  color: var(--pnb-text-quiet);
+  margin-right: -8px;
+  color: var(--_quiet);
 }
 
 /* Picking what an update fixed. */
@@ -1393,6 +1696,272 @@ button {
    in; only the gap above it goes. */
 .left:empty {
   margin-top: -8px;
+}
+
+/* ---- Who sees it: everyone, or only the app ---------------------------- */
+
+/* Who sees it beside the button that sends it. The button takes the rest. */
+.send__row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.send__row .btn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  padding: 0 16px;
+}
+
+.audience {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  max-width: 55%;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: var(--pnb-radius-pill);
+  background: var(--pnb-surface);
+  color: var(--pnb-text);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.audience > svg {
+  flex: none;
+  color: var(--pnb-text-quiet);
+}
+
+.audience__who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Going private: the lock lands with a small bounce. */
+.audience__lock {
+  display: inline-flex;
+  flex: none;
+  animation: lock-pop 320ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes lock-pop {
+  from { transform: scale(0.4); opacity: 0; }
+}
+
+/* Three identicons, overlapping, each with a ring of whatever is behind it. */
+.crowd {
+  display: inline-flex;
+  flex: none;
+  --_ring: var(--pnb-surface);
+}
+
+.crowd__face + .crowd__face {
+  margin-left: -6px;
+}
+
+.crowd__ring {
+  fill: var(--_ring);
+  stroke: var(--_ring);
+  stroke-width: 28;
+  stroke-linejoin: round;
+}
+
+/* Text that looks personal: an offer to go private, rising out of the field. */
+.nudge {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: max(16px, var(--pnb-radius));
+  background: var(--pnb-card);
+  border: 1px solid var(--pnb-line);
+  color: var(--pnb-card-text);
+  animation: rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.nudge__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--pnb-surface-2);
+  color: var(--pnb-text);
+}
+
+.nudge__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nudge__title {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.nudge__text {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--pnb-card-quiet);
+}
+
+.nudge__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 6px;
+}
+
+.nudge__make {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px 7px 10px;
+  border-radius: var(--pnb-radius-pill);
+  background: var(--pnb-accent-fill);
+  color: var(--pnb-on-accent);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.nudge__keep {
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pnb-card-quiet);
+}
+
+/* "Private. Only you and … see this." */
+.private-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--pnb-radius);
+  background: var(--pnb-surface-2);
+  color: var(--pnb-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.private-note > svg {
+  flex: none;
+}
+
+.talk .private-note {
+  margin: 12px 0;
+}
+
+/* On a private post's card, where the vote would be: who it is between. */
+.card__seen {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  max-width: 60%;
+  min-height: 36px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pnb-card-quiet);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card__seen > svg {
+  flex: none;
+}
+
+/* The sheet that asks: two big choices, each saying what it means. */
+.who-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.who-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px 14px 14px;
+  border-radius: max(16px, var(--pnb-radius));
+  border: 1px solid var(--pnb-line);
+  background: var(--pnb-surface-2);
+  color: var(--pnb-text);
+  text-align: left;
+}
+
+.who-option[aria-checked='true'] {
+  border-color: var(--pnb-accent);
+  box-shadow: inset 0 0 0 1px var(--pnb-accent);
+}
+
+.who-option__picture {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+}
+
+.who-option .crowd {
+  --_ring: var(--pnb-surface-2);
+}
+
+.who-option .crowd__face + .crowd__face {
+  margin-left: -7px;
+}
+
+.who-option__lock {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--pnb-accent-fill);
+  color: var(--pnb-on-accent);
+}
+
+.who-option__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.who-option__text strong {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.who-option__text span {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+.who-option__radio {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--pnb-text-quiet);
+}
+
+.who-option[aria-checked='true'] .who-option__radio {
+  border-color: var(--pnb-accent);
+  background: var(--pnb-on-accent);
+  box-shadow: inset 0 0 0 5px var(--pnb-accent);
 }
 
 /* ---- Sheets ------------------------------------------------------------- */
@@ -1855,7 +2424,9 @@ button {
   .toast,
   .sent,
   .sent__check,
-  .backdrop {
+  .backdrop,
+  .nudge,
+  .audience__lock {
     animation: none;
   }
   .tile,

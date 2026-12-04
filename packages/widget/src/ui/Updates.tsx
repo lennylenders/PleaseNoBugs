@@ -11,9 +11,10 @@ import {
   type Update,
 } from '@pleasenobugs/core';
 import type { Client } from '../client.js';
-import type { CopyKey, Translate } from '../i18n.js';
+import type { Translate } from '../i18n.js';
+import { yoursIn } from '../updates.js';
 import { whenLabel } from '../when.js';
-import { Badge, KIND, SiteMark, doneLabel } from './PostCard.js';
+import { Badge, KIND, SiteMark } from './PostCard.js';
 import { DeleteSheet } from './Sheets.js';
 import * as Icon from './icons.js';
 
@@ -27,13 +28,15 @@ export interface UpdateDraft {
 }
 
 /**
- * The Updates page: what changed in the app, newest first, each one a tap
- * away from where it is on GitHub or GitLab. Anybody's to read, like the board.
+ * The Updates page: what changed in the app, newest first. Anybody's to read,
+ * like the board.
  *
- * **The whole card is the link**, because that is the one thing to do with
- * an update; a link-shaped corner of it would be a smaller target for the
- * same tap. An owner gets a bin beside it, outside the link, and a + to write
- * one.
+ * **A list you open one row of.** Each row says only its version, its date
+ * and its title; a tap opens it in place into a card with the few lines, the
+ * reader's own post if it fixed one, and the way to GitHub or GitLab. One is
+ * open at a time, the newest when the page opens: that is the one a reader
+ * came for. Updates since the reader last looked say New. An owner gets a bin
+ * in an open one, beside its link, and a + to write one.
  *
  * Read when it opens, and not before: the board already said how many there
  * are, which is all the button needed.
@@ -45,6 +48,7 @@ export function Updates({
   appName,
   owner,
   posts,
+  fresh,
   onBack,
   onPublish,
   onFail,
@@ -54,8 +58,10 @@ export function Updates({
   locale: string;
   appName: string;
   owner: boolean;
-  /** The board's posts: what an update fixed is counted from these, and picked from them. */
+  /** The board's posts: the reader's own an update fixed are found in these, and an owner picks from them. */
   posts: Post[];
+  /** How many of the newest updates this reader had not seen yet. */
+  fresh: number;
   onBack: () => void;
   /** Answers whether it went through. */
   onPublish: (draft: UpdateDraft) => Promise<boolean>;
@@ -65,6 +71,9 @@ export function Updates({
   const [failed, setFailed] = useState(false);
   const [writing, setWriting] = useState(false);
   const [removing, setRemoving] = useState<Update | null>(null);
+  // Which one is open: the newest until the reader taps another, or closes it.
+  const [opened, setOpened] = useState<string | null | undefined>(undefined);
+  const openId = opened === undefined ? list?.[0]?.id : opened;
 
   const load = async () => {
     const res = await client.updates();
@@ -137,21 +146,21 @@ export function Updates({
         ) : list.length === 0 ? (
           <p class="empty">{t(owner ? 'updates.emptyOwner' : 'updates.empty')}</p>
         ) : (
-          <>
-            <p class="updates__intro">{t('updates.intro', { app: appName })}</p>
-            <ul class="list">
-              {list.map((u) => (
-                <UpdateCard
-                  key={u.id}
-                  update={u}
-                  posts={posts}
-                  t={t}
-                  locale={locale}
-                  onDelete={owner ? () => setRemoving(u) : undefined}
-                />
-              ))}
-            </ul>
-          </>
+          <ul class="ledger">
+            {list.map((u, i) => (
+              <UpdateRow
+                key={u.id}
+                update={u}
+                yours={yoursIn(u, posts)}
+                fresh={i < fresh}
+                open={u.id === openId}
+                t={t}
+                locale={locale}
+                onToggle={() => setOpened(u.id === openId ? null : u.id)}
+                onDelete={owner ? () => setRemoving(u) : undefined}
+              />
+            ))}
+          </ul>
         )}
       </div>
 
@@ -169,84 +178,86 @@ export function Updates({
   );
 }
 
-/** "2 bugs, 1 idea from this board", from the posts the board still has. */
-function fixedLabel(update: Update, posts: Post[], t: Translate): string | null {
-  const named = new Set(update.posts);
-  const of = (kind: 'bug' | 'idea') => posts.filter((p) => p.kind === kind && named.has(p.id)).length;
-  const parts: string[] = [];
-  const count = (n: number, one: CopyKey, many: CopyKey) => {
-    if (n) parts.push(n === 1 ? t(one) : t(many, { n }));
-  };
-  count(of('bug'), 'updates.bugOne', 'updates.bugMany');
-  count(of('idea'), 'updates.ideaOne', 'updates.ideaMany');
-  return parts.length ? t('updates.fromBoard', { list: parts.join(', ') }) : null;
-}
-
 /**
- * What the posts an update closed are called: Fixed when they are bugs, Done
- * when they are ideas, "Fixed & done" when it closed some of each.
+ * One update in the list. Closed, a row: its version, date and New on the
+ * left, its title on the right, and the whole row the button that opens it.
+ * Open, a card lifted off the list, the rest of it under the title.
+ *
+ * The button is only the title line, so what is in an open card (its link, an
+ * owner's bin) is not inside it; its hit area is stretched over the row's
+ * head in CSS, so a tap on the version opens it just the same.
  */
-function closedLabel(update: Update, posts: Post[]): CopyKey {
-  const named = new Set(update.posts);
-  const kinds = new Set(posts.filter((p) => named.has(p.id)).map((p) => p.kind));
-  return kinds.has('bug') && kinds.has('idea') ? 'board.statusFixedAndDone' : doneLabel([...kinds]);
-}
-
-function UpdateCard({
+function UpdateRow({
   update,
-  posts,
+  yours,
+  fresh,
+  open,
   t,
   locale,
+  onToggle,
   onDelete,
 }: {
   update: Update;
-  posts: Post[];
+  /** The reader's own bugs and ideas it fixed. */
+  yours: Post[];
+  /** Whether the reader had not seen it yet. */
+  fresh: boolean;
+  open: boolean;
   t: Translate;
   locale: string;
+  onToggle: () => void;
   onDelete?: () => void;
 }) {
   const when = whenLabel(update.at, locale);
-  const fixed = fixedLabel(update, posts, t);
-  const closed = closedLabel(update, posts);
-  // Checked again here, whatever the server sent: a card that is a link has
-  // to go where it says.
+  // Checked again here, whatever the server sent: a link has to go where it says.
   const href = cleanCodeLink(update.link);
   const site = codeSite(update.link);
-  const body = (
-    <>
-      <div class="update__head">
-        {update.version && <span class="update__version">{update.version}</span>}
-        <span class="card__when">{'date' in when ? when.date : t(when.key, when.vars)}</span>
-      </div>
-      <h3 class="update__title">{update.title}</h3>
-      {update.text && <p class="update__text">{update.text}</p>}
-      {fixed && (
-        <div class="update__fixed">
-          <Badge tone="done" icon={() => <Icon.Done />} label={t(closed)} />
-          <span>{fixed}</span>
-        </div>
-      )}
-    </>
-  );
+  const body = `pnb-update-${update.id}`;
 
   return (
-    <li class="update">
-      {href && site ? (
-        <a class="update__link" href={href} target="_blank" rel="noopener noreferrer">
-          {body}
-          <span class="code-link">
-            <SiteMark site={site} />
-            <span>{t('fix.view', { site })}</span>
-            <Icon.Out size={12} />
-          </span>
-        </a>
-      ) : (
-        <div class="update__link">{body}</div>
-      )}
-      {onDelete && (
-        <button type="button" class="icon-btn update__bin" aria-label={t('updates.delete')} onClick={onDelete}>
-          <Icon.Trash />
-        </button>
+    <li class={`ledger__row${open ? ' ledger__row--open' : ''}`}>
+      <div class="ledger__when">
+        {update.version && <span class="ledger__version">{update.version}</span>}
+        <span class="ledger__date">{'date' in when ? when.date : t(when.key, when.vars)}</span>
+        {fresh && <span class="ledger__new">{t('updates.newOne')}</span>}
+      </div>
+      <button type="button" class="ledger__head" aria-expanded={open} aria-controls={body} onClick={onToggle}>
+        <span class="ledger__title">{update.title}</span>
+        <span class="ledger__chevron" aria-hidden="true">
+          <Icon.Down />
+        </span>
+      </button>
+      {open && (
+        <div class="ledger__body" id={body}>
+          {update.text && <p class="ledger__text">{update.text}</p>}
+          {yours.map((p) => (
+            <div key={p.id} class="ledger__yours">
+              <span class="ledger__check" aria-hidden="true">
+                <Icon.Done />
+              </span>
+              <span class="ledger__yours-text">
+                <strong>{t(p.kind === 'idea' ? 'news.idea' : 'news.bug')}</strong>
+                <span class="ledger__post">{t('updates.yourPost', { text: p.text })}</span>
+              </span>
+            </div>
+          ))}
+          {((href && site) || onDelete) && (
+            <div class="ledger__actions">
+              {href && site && (
+                <a class="ledger__link" href={href} target="_blank" rel="noopener noreferrer">
+                  <SiteMark site={site} />
+                  <span>{t('fix.view', { site })}</span>
+                  <Icon.Out size={12} />
+                </a>
+              )}
+              {onDelete && (
+                <button type="button" class="icon-btn ledger__bin" aria-label={t('updates.delete')} onClick={onDelete}>
+                  <Icon.Trash />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       )}
     </li>
   );
@@ -283,10 +294,10 @@ function WriteUpdate({
   const cleanVer = cleanVersion(version);
   const cleanLink = cleanCodeLink(link);
   // What an update can fix: a bug or an idea that is not done yet, and that
-  // anybody can see. The most wanted first.
+  // anybody can see, so never a private one. The most wanted first.
   const open = posts
     .filter((p) => (p.kind === 'bug' || p.kind === 'idea') && (p.status === 'open' || p.status === 'planned'))
-    .filter((p) => !p.hidden && !p.pending)
+    .filter((p) => !p.hidden && !p.pending && !p.private)
     .sort((a, b) => b.votes - a.votes);
   const ready = !!title.trim() && cleanVer !== null && !!cleanLink && !sending;
 
