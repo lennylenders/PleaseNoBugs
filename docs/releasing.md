@@ -9,10 +9,10 @@ For maintainers. The three packages always share one version number.
    (and, for the widget, `@pleasenobugs/server`) dependency with it. Then run
    `npm install` so `package-lock.json` follows.
 
-   The script tag everybody pastes loads the minor version (`@0.6`), so a
-   fix release (0.6.1) reaches every app by itself. Anything that changes
-   how the board looks or behaves is a new minor version (0.7.0). On a new
-   minor version, change `@0.6` in `README.md`, `packages/widget/README.md`
+   The script tag everybody pastes loads the minor version (`@0.7`), so a
+   fix release (0.7.1) reaches every app by itself. Anything that changes
+   how the board looks or behaves is a new minor version (0.8.0). On a new
+   minor version, change `@0.7` in `README.md`, `packages/widget/README.md`
    and `packages/widget/vite.iife.config.ts`; the server and the website
    work it out from `version` themselves.
 2. Move the entries under **Unreleased** in [CHANGELOG.md](../CHANGELOG.md)
