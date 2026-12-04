@@ -140,6 +140,15 @@ describe.each(STORES)('%s', (_name, make) => {
     expect((await s.getPost('p1', 'post1'))?.pending).toBeUndefined();
   });
 
+  it('keeps a private post private', async () => {
+    const s = make();
+    await s.createPost(row({ private: true }));
+    await s.createPost(row({ id: 'post2' }));
+    expect((await s.getPost('p1', 'post1'))?.private).toBe(true);
+    expect((await s.getPost('p1', 'post2'))?.private).toBeUndefined();
+    expect((await s.posts('p1', null)).find((p) => p.id === 'post1')?.private).toBe(true);
+  });
+
   it('deletes a post with its votes', async () => {
     const s = make();
     await s.createPost(row());
@@ -289,13 +298,14 @@ describe.each(STORES)('%s', (_name, make) => {
     await s.setShotOff('p1', 'nope', true);
   });
 
-  it('counts a board for telemetry: done is fixed or built, hidden or waiting is not counted', async () => {
+  it('counts a board for telemetry: done is fixed or built, hidden, waiting or private is not counted', async () => {
     const s = make();
     expect(await s.projectStats('p1')).toEqual({ bugs: 0, ideas: 0, bugsDone: 0, ideasDone: 0, reviews: 0, stars: null });
     await s.createPost(row({ id: 'b1', kind: 'bug', status: 'done' }));
     await s.createPost(row({ id: 'b2', kind: 'bug', status: 'planned' }));
     await s.createPost(row({ id: 'b3', kind: 'bug', status: 'done', hidden: true }));
     await s.createPost(row({ id: 'b4', kind: 'bug', pending: true }));
+    await s.createPost(row({ id: 'b5', kind: 'bug', status: 'done', private: true }));
     await s.createPost(row({ id: 'i1', kind: 'idea', status: 'done' }));
     await s.createPost(row({ id: 'i2', kind: 'idea', status: 'declined' }));
     await s.createPost(row({ id: 'other', projectId: 'p2', kind: 'bug' }));
@@ -366,10 +376,12 @@ describe('SqliteStore, opening a file an older version wrote', () => {
     try {
       expect((await s.getProject('p1'))?.rules.kinds).toEqual(['bug', 'idea', 'review']);
       expect((await s.getProject('p2'))?.rules.kinds).toEqual(['bug']);
-      expect(await s.getMeta('schema')).toBe('7');
+      expect(await s.getMeta('schema')).toBe('8');
       expect((await s.posts('p1', null))[0]).toMatchObject({ id: 'old' });
       // Shown before anybody could ask for approval, so it stays shown.
       expect((await s.posts('p1', null))[0].pending).toBeUndefined();
+      // Everything before 8 was written for the board.
+      expect((await s.posts('p1', null))[0].private).toBeUndefined();
       expect((await s.posts('p1', null))[0].shot).toBeUndefined();
       // Nothing written before 5 had a fix, and a board starts with no updates.
       expect((await s.posts('p1', null))[0].fix).toBeUndefined();
@@ -410,7 +422,7 @@ describe('SqliteStore, opening a file an older version wrote', () => {
 
     const s = new SqliteStore(file);
     try {
-      expect(await s.getMeta('schema')).toBe('7');
+      expect(await s.getMeta('schema')).toBe('8');
       expect((await s.posts('p1', null))[0].shot).toBe('owners');
       await s.setShotOff('p1', 'b1', false);
       expect((await s.getShot('p1', 'b1'))?.for).toBe('owners');
@@ -439,7 +451,7 @@ describe('SqliteStore, opening a file an older version wrote', () => {
 
     const s = new SqliteStore(file);
     try {
-      expect(await s.getMeta('schema')).toBe('7');
+      expect(await s.getMeta('schema')).toBe('8');
       expect((await s.getPost('p1', 'r1'))?.thread).toEqual([{ id: 'reply', from: 'app', text: 'Soon', at: 50 }]);
       expect((await s.getPost('p1', 'r2'))?.thread).toBeUndefined();
     } finally {

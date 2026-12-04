@@ -17,6 +17,7 @@ import { NO_FILTER, filtersOn, findIn, matchesFilter, type BoardFilter, type Fou
 import { readAnon, readAsked, readUpdatesSeen, writeAnon, writeAsked, writeUpdatesSeen } from '../prefs.js';
 import { forReaders } from '../readonly.js';
 import { insideNimiqPay } from '../signer.js';
+import { freshCount } from '../updates.js';
 import type { CopyKey, Translate } from '../i18n.js';
 import { Choose, Sent } from './Choose.js';
 import { Compose, type Draft, type Screenshots } from './Compose.js';
@@ -160,6 +161,8 @@ export function App({
   const [anon, setAnonNow] = useState(() => readAnon(client.project));
   // How many updates this browser had seen, for the megaphone's dot.
   const [updatesSeen, setUpdatesSeen] = useState(() => readUpdatesSeen(client.project));
+  // How many of the newest updates were new when the page last opened, for their New.
+  const [updatesFresh, setUpdatesFresh] = useState(0);
   // The posts of yours whose "it is fixed" note you closed.
   const [seen, setSeen] = useState<string[]>(() => readSeen(client.project, 'fixed'));
   // The answers from the app you read or closed the note for, as `post@at`.
@@ -370,6 +373,7 @@ export function App({
   const updatesNew = !owner && (read?.updates ?? 0) > updatesSeen;
   const openUpdates = () => {
     const n = read?.updates ?? 0;
+    setUpdatesFresh(freshCount(n, updatesSeen, owner));
     setUpdatesSeen(n);
     writeUpdatesSeen(client.project, n);
     setView('updates');
@@ -452,6 +456,7 @@ export function App({
       shot: draft.shot
         ? { type: draft.shot.type, data: draft.shot.data, ...(draft.shot.board ? { board: true } : {}) }
         : undefined,
+      ...(draft.private ? { private: true } : {}),
     });
     if (!res.ok) {
       if (res.error === 'declined') return { key: null };
@@ -471,7 +476,14 @@ export function App({
     if (chosen) await client.setName(chosen);
 
     setWaiting(!!res.data.pending);
-    setView('sent');
+    // A private post is not on the board for anybody to cheer: back to your
+    // own board, where it sits on top, marked Private, and a word that it went.
+    if (draft.private) {
+      setView('board');
+      setToast(t('private.sent', { app: name }));
+    } else {
+      setView('sent');
+    }
     setSort('new');
     setFilterNow(NO_FILTER);
     setQueryNow('');
@@ -693,6 +705,7 @@ export function App({
           appName={name}
           owner={owner}
           posts={posts}
+          fresh={updatesFresh}
           onBack={toBoard}
           onPublish={publish}
           onFail={sayRefusal}

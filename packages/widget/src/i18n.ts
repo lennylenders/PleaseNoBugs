@@ -159,7 +159,38 @@ const COPY = {
   'board.shotGoes': 'Deleted by itself when you mark this Done or Not doing.',
   'board.shotGone': 'The screenshot could not be loaded.',
 
-  'board.send': 'Put it on the board',
+  'board.send': 'Post to board',
+
+  // ---- Who sees it: everyone, or only the app (a private post) ----
+  // Beside the send button, on a bug or an idea: who will see it.
+  'private.everyone': 'Everyone',
+  'private.only': 'Only {app}',
+  'private.chip': 'Who can see this: {who}. Change',
+  'private.sheetTitle': 'Who can see this?',
+  'private.sheetNote': 'You can change it until you send.',
+  'private.everyoneNote': 'On the board. People using {app} can read it and vote for it.',
+  'private.onlyNote': 'Stays off the board. A private conversation with {app}.',
+  'private.send': 'Send privately',
+  // Under the field once it is private, and under a picture.
+  'private.note': 'Private. Only you and {app} see this.',
+  'private.shotNote': 'Only {app} sees screenshots.',
+  // Offered when the text holds something that looks like it is nobody
+  // else's business. One line per thing found.
+  'private.nudgeTitle': 'This looks personal',
+  'private.nudgeEmail': 'There is an email address in it. Send it only to {app}?',
+  'private.nudgePhone': 'There is a phone number in it. Send it only to {app}?',
+  'private.nudgeWallet': 'There is a wallet address in it. Send it only to {app}?',
+  'private.nudgeNumber': 'There is an order or account number in it. Send it only to {app}?',
+  'private.make': 'Make private',
+  'private.keep': 'Keep public',
+  'private.sent': 'Sent privately to {app}',
+  // On the card, for its author and the owners, the only two who see it.
+  'private.badge': 'Private',
+  'private.seenBy': 'Only you and {who}',
+  // Where an owner answers one, and where its author talks about it.
+  'private.manageNote': 'Private. Only you and {who} see this. It is not on the board.',
+  'private.answerHint': 'Only {who} sees your answer.',
+  'private.talkNote': 'Private. Only you and {app} see this conversation.',
   // Under the button only once one post is left: a count from the first post
   // on reads as a quota. Still given {n} and {max}, for a translation that
   // says them.
@@ -292,14 +323,12 @@ const COPY = {
 
   // ---- Updates ----
   'updates.title': 'Updates',
-  'updates.intro': 'What changed in {app}. Tap one to see the change itself.',
   'updates.empty': 'No updates yet.',
   'updates.emptyOwner': 'No updates yet. Write the first one with +.',
-  'updates.bugOne': '1 bug',
-  'updates.bugMany': '{n} bugs',
-  'updates.ideaOne': '1 idea',
-  'updates.ideaMany': '{n} ideas',
-  'updates.fromBoard': '{list} from this board',
+  // On an update the reader had not seen yet.
+  'updates.newOne': 'New',
+  // The reader's own bug or idea, under "Your bug is fixed" in an open update.
+  'updates.yourPost': '“{text}”',
   'updates.write': 'New update',
   'updates.titleLabel': 'Title',
   'updates.titlePlaceholder': 'What changed, in a few words',

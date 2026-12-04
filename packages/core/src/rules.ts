@@ -68,6 +68,12 @@ export function takesShot(kind: PostKind): boolean {
   return kind === 'bug' || kind === 'idea';
 }
 
+/** Whether a kind may be sent privately to the owners. A review is a public
+ *  word on the app; a bug or an idea may carry what is nobody else's business. */
+export function takesPrivate(kind: PostKind): boolean {
+  return kind === 'bug' || kind === 'idea';
+}
+
 /** Whether a value is one of the four states, for reading a request body. */
 export function isPostStatus(v: unknown): v is PostStatus {
   return typeof v === 'string' && (POST_STATUSES as readonly string[]).includes(v);

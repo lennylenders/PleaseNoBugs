@@ -206,6 +206,14 @@ export class SqliteStore implements Store {
       if (!cols.includes('url')) this.db.exec('ALTER TABLE telemetry ADD COLUMN url TEXT');
       this.run("UPDATE meta SET value = '7' WHERE key = 'schema'");
     }
+
+    // 8: private posts, sent to the owners alone. Every post before was on
+    // the board, or waiting to be: 0.
+    if (schema() < 8) {
+      const cols = this.all('PRAGMA table_info(posts)').map((c) => String(c.name));
+      if (!cols.includes('private')) this.db.exec('ALTER TABLE posts ADD COLUMN private INTEGER NOT NULL DEFAULT 0');
+      this.run("UPDATE meta SET value = '8' WHERE key = 'schema'");
+    }
   }
 
   /** Close the file. Tests use it; a server normally runs until it is killed. */
@@ -265,7 +273,7 @@ export class SqliteStore implements Store {
          SUM(kind = 'idea' AND status = 'done') AS ideas_done,
          SUM(kind = 'review' AND rating IS NOT NULL) AS reviews,
          AVG(CASE WHEN kind = 'review' THEN rating END) AS stars
-       FROM posts WHERE project_id = ? AND hidden = 0 AND pending = 0`,
+       FROM posts WHERE project_id = ? AND hidden = 0 AND pending = 0 AND private = 0`,
       projectId,
     );
     const reviews = Number(row?.reviews ?? 0);
@@ -365,8 +373,8 @@ export class SqliteStore implements Store {
     const inserted = this.run(
       `INSERT OR IGNORE INTO posts
          (project_id, id, author, anon, kind, text, at, status, thread, hidden, context, answered_at, rating, pending,
-          fix_version, fix_link)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          fix_version, fix_link, private)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       row.projectId,
       row.id,
       row.author,
@@ -383,6 +391,7 @@ export class SqliteStore implements Store {
       row.pending ? 1 : 0,
       row.fix?.version ?? null,
       row.fix?.link ?? null,
+      row.private ? 1 : 0,
     );
     if (Number(inserted.changes) === 0) return false;
     this.run(
@@ -638,6 +647,7 @@ function toRow(r: Record<string, unknown>): PostRow {
   if (typeof r.thread === 'string') row.thread = JSON.parse(r.thread) as Message[];
   if (Number(r.hidden) === 1) row.hidden = true;
   if (Number(r.pending) === 1) row.pending = true;
+  if (Number(r.private) === 1) row.private = true;
   if (typeof r.context === 'string') row.context = JSON.parse(r.context) as PostContext;
   if (r.answered_at !== null && r.answered_at !== undefined) row.answeredAt = Number(r.answered_at);
   if (r.rating !== null && r.rating !== undefined) row.rating = Number(r.rating);

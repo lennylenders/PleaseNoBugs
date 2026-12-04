@@ -1,5 +1,17 @@
 import { identiconCode, latestReply, shortAddress, shownThread, type Post, type Project, type PublicProject } from '@pleasenobugs/core';
-import type { PostWithVotes } from './store.js';
+import type { PostRow, PostWithVotes } from './store.js';
+
+/**
+ * Whether a wallet that does not own the board may see this post at all, or
+ * a stranger when `reader` is null. A hidden post is gone for everybody, its
+ * author included. One waiting for approval, and one sent privately to the
+ * owners, is its author's alone. Owners see everything and never ask.
+ */
+export function mayRead(row: PostRow, reader: string | null): boolean {
+  if (row.hidden) return false;
+  if (!row.pending && !row.private) return true;
+  return reader !== null && row.author === reader;
+}
 
 /**
  * Trim a stored post down to what one reader may have.
@@ -61,6 +73,8 @@ export function toVisible(
   // Only its author and the owners ever receive a waiting post; this says why
   // nobody else can see it yet.
   if (row.pending && (owner || out.mine)) out.pending = true;
+  // Likewise a private post, which only ever reaches the same two.
+  if (row.private && (owner || out.mine)) out.private = true;
   if (owner) {
     if (row.context && Object.keys(row.context).length) out.context = row.context;
     if (row.hidden) out.hidden = true;

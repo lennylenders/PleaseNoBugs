@@ -163,12 +163,14 @@ export function createDemoClient({
           mine: true,
           ...(!p.anon ? { face: myFace, ...(name ? { who: name } : { short: myShort }) } : {}),
           ...(p.kind === 'review' ? { rating: p.rating } : {}),
-          ...(p.shot?.board ? { shot: true } : {}),
+          ...(p.private ? { private: true } : {}),
+          // A private post's screenshot is the owners', like the post.
+          ...(p.shot?.board && !p.private ? { shot: true } : {}),
         },
         ...posts,
       ];
       // One kept for the owners only has nobody to show it to here.
-      if (p.shot?.board) shots.set(p.id, `data:${p.shot.type};base64,${p.shot.data}`);
+      if (p.shot?.board && !p.private) shots.set(p.id, `data:${p.shot.type};base64,${p.shot.data}`);
       return ok({ ok: true as const, left });
     },
     // The visitor's own screenshots on the board; nothing else exists here.

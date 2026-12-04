@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   SHOT_MAX_BYTES,
+  takesPrivate,
   takesShot,
   type Post,
   type PostKind,
@@ -8,7 +9,10 @@ import {
   type ShotType,
 } from '@pleasenobugs/core';
 import type { CopyKey, Translate } from '../i18n.js';
-import { KIND, statusLabel } from './PostCard.js';
+import { personalIn, type Personal } from '../personal.js';
+import { Crowd } from './Face.js';
+import { KIND, PrivateNote, statusLabel } from './PostCard.js';
+import { AudienceSheet } from './Sheets.js';
 import * as Icon from './icons.js';
 
 /** A screenshot ready to send, plus a URL to show it with while you decide. */
@@ -33,6 +37,8 @@ export interface Draft {
   text: string;
   rating?: number;
   shot?: Attached;
+  /** For the owners alone, never on the board. */
+  private?: boolean;
 }
 
 /**
@@ -41,8 +47,15 @@ export interface Draft {
  * Most of what is on this screen exists to stop somebody regretting the tap
  * afterwards:
  *
- * - **"Everyone can see this" sits above the field**, so it arrives before
- *   the typing rather than after.
+ * - **Who sees it sits beside the send button**, on a bug or an idea:
+ *   "Everyone", or "Only {app}" for a private post, a tap away from changing
+ *   (see `AudienceSheet`). Where you send is where you think about who reads
+ *   it, as in any app that posts. A review is always public, and says so
+ *   above the field instead.
+ * - **Text that looks personal brings a nudge to go private** (an email
+ *   address, a phone number, a wallet address, an order number; see
+ *   `personalIn`), at the moment people forget. "Keep public" puts it away
+ *   for that kind of thing.
  * - **Lookalikes appear while you type**, and "Me too" seconds one and leaves. That is
  *   the only thing on the board that reduces its own input; the alternative is
  *   five copies of the best idea with one vote each. Not on a review, which is
@@ -112,6 +125,12 @@ export function Compose({
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<{ key: CopyKey; vars?: Record<string, string | number> } | null>(null);
   const picker = useRef<HTMLInputElement>(null);
+  // Who sees it, on a bug or an idea: everyone, or only the app's owners.
+  const canPrivate = takesPrivate(kind);
+  const [priv, setPriv] = useState(false);
+  const [asking, setAsking] = useState(false);
+  // What the author already said may stay public, by kind of thing.
+  const [kept, setKept] = useState<Personal[]>([]);
 
   // Per keystroke, which is affordable because it is set arithmetic over a
   // list in the tens. Not debounced: a suggestion arriving half a second after
@@ -120,7 +139,10 @@ export function Compose({
   const alike = useMemo(() => (review ? [] : likeThis(requests, text)), [review, requests, text, likeThis]);
   const said = text.trim();
   const none = left !== null && left <= 0;
-  const unchecked = !!shot && onBoard && !agreed;
+  // A private post's screenshot is the owners' alone: nothing to agree to.
+  const unchecked = !!shot && onBoard && !agreed && !priv;
+  const found = canPrivate && !priv ? personalIn(text) : null;
+  const nudge = found && !kept.includes(found) ? found : null;
 
   useEffect(() => () => void (shot && URL.revokeObjectURL(shot.preview)), [shot]);
 
@@ -145,7 +167,8 @@ export function Compose({
       kind,
       text: said,
       ...(review ? { rating } : {}),
-      ...(shot ? { shot: { ...shot, board: onBoard && agreed } } : {}),
+      ...(shot ? { shot: { ...shot, board: onBoard && agreed && !priv } } : {}),
+      ...(priv ? { private: true } : {}),
     });
     // Landing closes this screen; only a refusal gets here.
     if (refused) {
@@ -182,7 +205,7 @@ export function Compose({
         </>
       )}
 
-      <p class="public">{t('board.public', { app: appName })}</p>
+      {!canPrivate && <p class="public">{t('board.public', { app: appName })}</p>}
       <textarea
         class="field"
         value={text}
@@ -196,6 +219,28 @@ export function Compose({
         }}
       />
       <span class="count">{textMax - text.length}</span>
+
+      {nudge && (
+        <div class="nudge" role="status">
+          <span class="nudge__icon">
+            <Icon.Lock size={16} />
+          </span>
+          <span class="nudge__body">
+            <strong class="nudge__title">{t('private.nudgeTitle')}</strong>
+            <span class="nudge__text">{t(NUDGE[nudge], { app: appName })}</span>
+            <span class="nudge__actions">
+              <button type="button" class="nudge__make" onClick={() => setPriv(true)}>
+                <Icon.Lock size={14} />
+                {t('private.make')}
+              </button>
+              <button type="button" class="nudge__keep" onClick={() => setKept([...kept, nudge])}>
+                {t('private.keep')}
+              </button>
+            </span>
+          </span>
+        </div>
+      )}
+      {priv && <PrivateNote text={t('private.note', { app: appName })} />}
 
       {alike.length > 0 && (
         <div class="alike">
@@ -257,8 +302,10 @@ export function Compose({
               {t('board.shotAdd')}
             </button>
           )}
-          <p class="note">{t(onBoard ? 'board.shotNoteBoard' : 'board.shotNote', { app: appName })}</p>
-          {shot && onBoard && (
+          <p class="note">
+            {t(priv ? 'private.shotNote' : onBoard ? 'board.shotNoteBoard' : 'board.shotNote', { app: appName })}
+          </p>
+          {shot && onBoard && !priv && (
             <label class="check">
               <input
                 type="checkbox"
@@ -284,15 +331,45 @@ export function Compose({
       )}
 
       <div class="send">
-        <button
-          type="button"
-          class="btn"
-          disabled={!said || none || sending || reading || unchecked || (review && !rating)}
-          aria-busy={sending}
-          onClick={() => void go()}
-        >
-          {sending ? <span class="spinner" /> : t('board.send')}
-        </button>
+        <div class="send__row">
+          {canPrivate && (
+            <button
+              type="button"
+              class={`audience${priv ? ' audience--private' : ''}`}
+              aria-haspopup="dialog"
+              aria-label={t('private.chip', { who: priv ? t('private.only', { app: appName }) : t('private.everyone') })}
+              onClick={() => setAsking(true)}
+            >
+              {priv ? (
+                <span class="audience__lock" key="lock">
+                  <Icon.Lock size={18} />
+                </span>
+              ) : (
+                <Crowd size={18} />
+              )}
+              <span class="audience__who">{priv ? t('private.only', { app: appName }) : t('private.everyone')}</span>
+              <Icon.Down size={16} />
+            </button>
+          )}
+          <button
+            type="button"
+            class="btn"
+            disabled={!said || none || sending || reading || unchecked || (review && !rating)}
+            aria-busy={sending}
+            onClick={() => void go()}
+          >
+            {sending ? (
+              <span class="spinner" />
+            ) : priv ? (
+              <>
+                <Icon.Lock size={18} />
+                {t('private.send')}
+              </>
+            ) : (
+              t('board.send')
+            )}
+          </button>
+        </div>
         {/* One line, always in the same place, empty unless there is
             something to say: a refusal, the last post of the day, or none
             left. Read out when it changes: a refusal arrives without anybody
@@ -307,9 +384,30 @@ export function Compose({
                 : ''}
         </span>
       </div>
+
+      {asking && (
+        <AudienceSheet
+          t={t}
+          appName={appName}
+          priv={priv}
+          onPick={(p) => {
+            setPriv(p);
+            setAsking(false);
+          }}
+          onClose={() => setAsking(false)}
+        />
+      )}
     </div>
   );
 }
+
+/** What the nudge says, by what it found. */
+const NUDGE: Record<Personal, CopyKey> = {
+  email: 'private.nudgeEmail',
+  phone: 'private.nudgePhone',
+  wallet: 'private.nudgeWallet',
+  number: 'private.nudgeNumber',
+};
 
 /** Where a lookalike stands, said under it; open says nothing, as on a card. */
 const STATUS_LABEL: Record<PostStatus, CopyKey> = {

@@ -197,6 +197,9 @@ The whole board: a `BoardRead`.
 - On a board with `rules.approve`, a post waiting for approval reaches only
   the owners and its own author, with `pending: true`. Everybody else gets the
   board without it.
+- A private post *(0.7.0)* reaches only the owners and its own author, always,
+  with `private: true`. It is never on the board, and neither is anything
+  under it.
 - Without a proof every post reads `voted: false, mine: false` and `me` is
   absent.
 - A review carries `rating`. A post whose screenshot is on the board carries
@@ -246,7 +249,7 @@ The same `Me` on its own, for a widget that wants it without the board.
 
 The post's screenshot, as the image itself (`image/jpeg`, `image/png` or
 `image/webp`). One on the board (`shotFor: 'board'`, under a post that is not
-hidden or waiting) needs no proof, so a page can show it with a plain `<img>`. Any other
+hidden, waiting or private) needs no proof, so a page can show it with a plain `<img>`. Any other
 is for owners only. Everybody else gets `404 no_post`, the author included,
 the same answer as when there is none: nothing says a screenshot is there that
 they may not see.
@@ -303,8 +306,9 @@ hold up.
 }
 ```
 
-`posts` leaves out a post that was since hidden, deleted or is waiting for
-approval, so an update never names something the board does not show.
+`posts` leaves out a post that was since hidden, deleted, is waiting for
+approval or is private, so an update never names something the board does not
+show.
 
 ### Writing
 
@@ -318,6 +322,7 @@ approval, so an update never names something the board does not show.
   anon?: boolean;                     // default true; false shows the author's identicon and name
   context?: Record<string, string>;   // at most 10 keys, values at most 100 chars
   rating?: number;                    // reviews only, and required on one: a whole 1..5
+  private?: boolean;                  // 0.7.0, bugs and ideas only: for the owners alone
   shot?: {                            // bugs and ideas only
     type: 'image/jpeg' | 'image/png' | 'image/webp';
     data: string;                     // base64, at most 1 MB decoded
@@ -362,6 +367,14 @@ waits.
   `board: true` is kept for the owners all the same.
 - A post waiting for approval counts against the daily allowance like any
   other, so waiting is no way around it.
+- **`private: true` sends it to the owners alone** *(0.7.0)*: for what is
+  nobody else's business, an order number or an email address. Only its
+  author and the owners ever see it, its conversation and its screenshot, and
+  it never waits for approval, since it never goes on the board. Its
+  screenshot is the owners' whatever `board` says. It is decided once, when
+  the post is sent: nothing turns a private post public or back. A review
+  cannot be private (`400 bad_request`): it is a public word on the app.
+  Private posts are not counted in telemetry.
 
 #### `POST /v1/projects/:pid/posts/:id/vote` *(proof)*
 
@@ -436,7 +449,7 @@ or `403 not_owner`.
 
 Which side a wallet writes on is decided by who signed: an owner is the app,
 the post's author is the author, and anybody else gets `403 not_yours`. A
-post hidden from you, or waiting and not yours, is `404 no_post`. Every change
+post hidden from you, or waiting or private and not yours, is `404 no_post`. Every change
 is written only if the conversation is still what the server read, so two
 answers sent at once never both land after the same question: the second is
 `409 not_your_turn`.
@@ -562,7 +575,7 @@ Every error is `{ error: ErrorCode }`, sometimes with extra fields.
 | 403 | `not_owner` | An owner route, called by a non-owner. |
 | 403 | `origin_not_allowed` | The request comes from an origin the project does not list. |
 | 404 | `no_project` | No such project. |
-| 404 | `no_post` | No such post, or one hidden from you or still waiting for approval. |
+| 404 | `no_post` | No such post, or one hidden from you, still waiting for approval or private to its author and the owners. |
 | 404 | `no_update` | No such update. |
 | 409 | `duplicate` | A post, or an update, with this id exists. |
 | 409 | `reviewed` | This wallet has a review on this board already. |

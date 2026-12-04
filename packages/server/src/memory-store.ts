@@ -38,7 +38,7 @@ export class MemoryStore implements Store {
     const out: ProjectStats = { bugs: 0, ideas: 0, bugsDone: 0, ideasDone: 0, reviews: 0, stars: null };
     let starSum = 0;
     for (const row of this.board(projectId).values()) {
-      if (row.hidden || row.pending) continue;
+      if (row.hidden || row.pending || row.private) continue;
       const done = row.status === 'done';
       if (row.kind === 'bug') {
         out.bugs++;
