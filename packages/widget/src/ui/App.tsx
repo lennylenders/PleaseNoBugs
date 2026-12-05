@@ -31,6 +31,9 @@ import { Settings } from './Settings.js';
 import { Talk } from './Talk.js';
 import { Updates, type UpdateDraft } from './Updates.js';
 import * as Icon from './icons.js';
+import * as N from './nimiq-icons.js';
+import { BoardLine, PayBar, PayEmpty, PayHeader, PayNotice, PayRow, PaySearch, PayShot } from './Pay.js';
+import type { Look } from '../themes/index.js';
 
 const PER_PAGE = 15;
 
@@ -89,6 +92,11 @@ export interface AppProps {
    * stays up instead of going back to the board.
    */
   screen?: View;
+  /**
+   * Which layout to draw: the standard one, or Nimiq Pay's own parts for
+   * `theme="nimiq-pay"` (see Pay.tsx). What the board does is the same.
+   */
+  look?: Look;
   onPosted?: (post: { id: string; kind: PostKind }) => void;
 }
 
@@ -134,6 +142,7 @@ export function App({
   onPosted,
   start: asked = 'board',
   screen,
+  look = 'standard',
 }: AppProps) {
   // The tiles are the way to writing, which a read-only board does not have.
   // Nor does somebody not signed in where signing in is a step of its own
@@ -872,6 +881,230 @@ export function App({
     );
   }
 
+  /** What is on, each with its own x, so a short board always says why it is short. */
+  const applied = (
+    on > 0 && (
+      <div class="applied">
+        {[
+          ...filter.kinds.map((k) => ({ label: filterLabel(t, { kind: k }), off: { ...filter, kinds: filter.kinds.filter((x) => x !== k) } })),
+          ...filter.statuses.map((s) => ({
+            label: filterLabel(t, { status: s, kinds: filter.kinds.length ? filter.kinds : kinds }),
+            off: { ...filter, statuses: filter.statuses.filter((x) => x !== s) },
+          })),
+          ...filter.own.map((o) => ({ label: filterLabel(t, { own: o }), off: { ...filter, own: filter.own.filter((x) => x !== o) } })),
+          ...(filter.mine ? [{ label: filterLabel(t, { mine: true }), off: { ...filter, mine: false } }] : []),
+        ].map((chip) => (
+          <button
+            key={chip.label}
+            type="button"
+            class="applied__chip"
+            aria-label={t('filter.remove', { label: chip.label })}
+            onClick={() => setFilter(chip.off)}
+          >
+            <span>{chip.label}</span>
+            <Icon.Close size={14} />
+          </button>
+        ))}
+        <button type="button" class="link-btn" onClick={() => setFilter(NO_FILTER)}>
+          {t('filter.clearAll')}
+        </button>
+      </div>
+    )
+  );
+
+  /** The sheets over the board, in both layouts. */
+  const boardSheets = (
+    <>
+      {over?.kind === 'delete' && (
+        <DeleteSheet t={t} onConfirm={() => void remove(over.post)} onClose={() => setOver(null)} />
+      )}
+      {over?.kind === 'filter' && rules && (
+        <FilterSheet
+          t={t}
+          kinds={kinds}
+          owners={ownFilters}
+          signedIn={!!read?.me}
+          value={filter}
+          sort={sort}
+          count={countFor}
+          onApply={(f, order) => {
+            setOver(null);
+            setFilter(f);
+            setSort(order);
+          }}
+          onClose={() => setOver(null)}
+        />
+      )}
+      {sheets}
+    </>
+  );
+
+  if (look === 'nimiq-pay') {
+    // A screenshot opens big inside the same sheet, with Back.
+    if (over?.kind === 'shot') {
+      return (
+        <div class="app app--pay">
+          <PayShot post={over.post} src={client.shotUrl(over.post.id)} t={t} onBack={() => setOver(null)} onClose={onClose} />
+        </div>
+      );
+    }
+    // A board with nothing on it yet, or out of reach, has nothing to search.
+    const bare = failed || (!!read && here.length === 0);
+    const reviewsInView = !!rating && kinds.includes('review');
+    return (
+      <div class="app app--pay">
+        <PayHeader
+          title={t('board.title')}
+          sub={
+            <BoardLine
+              appName={name}
+              rating={reviewsInView ? rating : null}
+              t={t}
+              onReviews={kinds.length > 1 ? () => setFilter({ ...NO_FILTER, kinds: ['review'] }) : undefined}
+            />
+          }
+          t={t}
+          onClose={onClose}
+        />
+        {!bare && read && (
+          <div class="pay-tools">
+            <PaySearch query={query} onQuery={setQuery} on={on} onFilter={() => setOver({ kind: 'filter' })} t={t} />
+          </div>
+        )}
+        {applied}
+
+        <div class="scroll pay-scroll" ref={scroller}>
+          {fixed.map((note) => (
+            <FixedNote
+              key={note.kind}
+              note={note}
+              t={t}
+              onOpen={() => {
+                if (note.posts.length > 1 && hasUpdates) {
+                  sawFixed(note.posts.map((p) => p.id));
+                  openUpdates();
+                } else openTalk(note.newest);
+              }}
+            />
+          ))}
+          {answered && (
+            <PayNotice
+              title={t(answered.kind === 'idea' ? 'answered.idea' : answered.kind === 'review' ? 'answered.review' : 'answered.bug', {
+                app: name,
+              })}
+              text={t('answered.see')}
+              icon={<N.Replies size={18} />}
+              onOpen={() => openTalk(answered)}
+            />
+          )}
+          {waitingCount > 0 && !filter.own.includes('waiting') && (
+            <PayNotice
+              tone="warn"
+              title={waitingCount === 1 ? t('owner.waitingOne') : t('owner.waitingMany', { n: waitingCount })}
+              text={t('owner.showThese')}
+              icon={<N.Replies size={18} />}
+              onOpen={() => setFilter({ ...NO_FILTER, own: ['waiting'] })}
+            />
+          )}
+          {searching && read && !bare && (
+            <p class="found-count">
+              {shown.length === 1 ? t('search.countOne', { q: query.trim() }) : t('search.count', { n: shown.length, q: query.trim() })}
+            </p>
+          )}
+
+          {failed ? (
+            <PayEmpty
+              tone="warn"
+              icon={<N.Offline size={28} />}
+              title={t('pay.failedTitle')}
+              text={t('pay.failedText')}
+              action={{ label: t('board.retry'), onClick: () => void pull() }}
+            />
+          ) : !read ? (
+            <div class="empty" aria-busy="true">
+              <span class="spinner" style={{ display: 'inline-block' }} />
+            </div>
+          ) : here.length === 0 ? (
+            <PayEmpty
+              icon={<Icon.Feedback size={28} />}
+              title={t('pay.emptyTitle')}
+              text={readonly ? t('board.emptyRead') : t('pay.emptyText', { app: name })}
+            />
+          ) : slice.length === 0 && (searching || on > 0) ? (
+            <PayEmpty
+              icon={<N.NothingFound size={28} />}
+              title={t('filter.none')}
+              text={t('filter.noneNote')}
+              action={{
+                label: t('filter.clear'),
+                onClick: () => {
+                  setQuery('');
+                  setFilter(NO_FILTER);
+                },
+              }}
+            />
+          ) : slice.length === 0 ? (
+            <p class="empty">{t('board.emptyFiltered')}</p>
+          ) : (
+            <ul class="pay-list">
+              {slice.map((post) => (
+                <PayRow
+                  key={post.id}
+                  post={post}
+                  t={t}
+                  locale={locale}
+                  // An owner answers on the manage page, which holds the conversation.
+                  onOpen={owner ? () => openManage(post) : () => openTalk(post)}
+                  onVote={readonly ? undefined : (up) => void vote(post.id, up)}
+                  shotUrl={onBoard(post) ? client.shotUrl(post.id) : undefined}
+                  onShot={() => setOver({ kind: 'shot', post })}
+                  faceUrl={post.face ? client.faceUrl(post.face) : undefined}
+                  fresh={owner && !post.hidden && waitingOnApp(post)}
+                  query={query}
+                />
+              ))}
+            </ul>
+          )}
+
+          {pages > 1 && (
+            <nav class="pager">
+              {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-current={n === at ? 'page' : undefined}
+                  aria-label={t('board.page', { n })}
+                  onClick={() => {
+                    setPage(n);
+                    scroller.current?.scrollTo({ top: 0 });
+                  }}
+                >
+                  {n}
+                </button>
+              ))}
+            </nav>
+          )}
+        </div>
+
+        {!readonly && !failed && (
+          <PayBar
+            t={t}
+            updates={hasUpdates}
+            updatesNew={updatesNew}
+            onUpdates={openUpdates}
+            onSend={() => write()}
+            sendable={!!rules && kinds.length > 0}
+            me={signedIn ? { face: read?.me?.face, src: read?.me?.face ? client.faceUrl(read.me.face) : undefined } : undefined}
+            onMe={signedIn ? () => setView('settings') : read && client.canSign ? () => void signIn() : undefined}
+          />
+        )}
+
+        {toast && <div class="toast" role="status">{toast}</div>}
+        {boardSheets}
+      </div>
+    );
+  }
+
   return (
     <div class="app">
       <header class="bar">
@@ -949,33 +1182,7 @@ export function App({
           {on > 0 && <span class="filter-btn__n">{on}</span>}
         </button>
       </div>
-      {on > 0 && (
-        <div class="applied">
-          {[
-            ...filter.kinds.map((k) => ({ label: filterLabel(t, { kind: k }), off: { ...filter, kinds: filter.kinds.filter((x) => x !== k) } })),
-            ...filter.statuses.map((s) => ({
-              label: filterLabel(t, { status: s, kinds: filter.kinds.length ? filter.kinds : kinds }),
-              off: { ...filter, statuses: filter.statuses.filter((x) => x !== s) },
-            })),
-            ...filter.own.map((o) => ({ label: filterLabel(t, { own: o }), off: { ...filter, own: filter.own.filter((x) => x !== o) } })),
-            ...(filter.mine ? [{ label: filterLabel(t, { mine: true }), off: { ...filter, mine: false } }] : []),
-          ].map((chip) => (
-            <button
-              key={chip.label}
-              type="button"
-              class="applied__chip"
-              aria-label={t('filter.remove', { label: chip.label })}
-              onClick={() => setFilter(chip.off)}
-            >
-              <span>{chip.label}</span>
-              <Icon.Close size={14} />
-            </button>
-          ))}
-          <button type="button" class="link-btn" onClick={() => setFilter(NO_FILTER)}>
-            {t('filter.clearAll')}
-          </button>
-        </div>
-      )}
+      {applied}
 
       <div class="scroll" ref={scroller}>
         {/* Yours, and only yours: the bug you reported is fixed, the idea you
@@ -1150,30 +1357,10 @@ export function App({
 
       {toast && <div class="toast" role="status">{toast}</div>}
 
-      {over?.kind === 'delete' && (
-        <DeleteSheet t={t} onConfirm={() => void remove(over.post)} onClose={() => setOver(null)} />
-      )}
-      {over?.kind === 'filter' && rules && (
-        <FilterSheet
-          t={t}
-          kinds={kinds}
-          owners={ownFilters}
-          signedIn={!!read?.me}
-          value={filter}
-          sort={sort}
-          count={countFor}
-          onApply={(f, order) => {
-            setOver(null);
-            setFilter(f);
-            setSort(order);
-          }}
-          onClose={() => setOver(null)}
-        />
-      )}
       {over?.kind === 'shot' && (
         <ShotSheet t={t} src={client.shotUrl(over.post.id)} onClose={() => setOver(null)} />
       )}
-      {sheets}
+      {boardSheets}
     </div>
   );
 }

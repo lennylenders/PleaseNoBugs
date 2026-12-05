@@ -147,6 +147,26 @@
   --pnb-fab-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
   --pnb-fab-shadow-pressed: var(--pnb-fab-shadow);
   --pnb-fab-squeeze: 0.94;
+  /* The font for numbers (votes, the rating, counts): the text's own unless
+     a theme sets one apart. */
+  --pnb-font-numbers: inherit;
+  /* The accent, soft: the ground of something chosen or new that is not a
+     button (a filter that is on, a vote given, a note's glyph). */
+  --pnb-accent-soft: color-mix(in srgb, var(--pnb-accent) 10%, var(--pnb-bg));
+  /* What a button that acts casts under it: nothing unless a theme lifts it. */
+  --pnb-accent-shadow: none;
+  /* A warning that is nobody's fault (the board out of reach, an answer that
+     waits), and the soft ground behind its glyph. */
+  --pnb-warn: #e9a00b;
+  --pnb-warn-soft: color-mix(in srgb, var(--pnb-warn) 12%, var(--pnb-bg));
+  /* A round close button's disc and its x, where a theme draws one. */
+  --pnb-close: var(--pnb-surface-2);
+  --pnb-on-close: var(--pnb-text);
+  /* A card lifted off the board, and the bar at the board's foot. */
+  --pnb-lift: var(--pnb-shadow);
+  --pnb-bar-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+  /* How big the round floating button is. */
+  --pnb-fab-size: 40px;
   /* Shape. The panel is the board in the corner of a wide screen. */
   --pnb-radius: 10px;
   --pnb-radius-sheet: 16px;

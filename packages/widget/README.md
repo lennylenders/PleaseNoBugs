@@ -64,7 +64,7 @@ menuItem.onclick = () => open({ project: 'YOUR_PROJECT_ID', server: 'https://YOU
 | `project`, `server` | Required. |
 | `mode` | `inline`, `floating` or `overlay`. |
 | `start` | `tiles` (default) or `board`: what opens first. A `readonly` board is always the board, and so is the board for somebody not signed in outside Nimiq Pay: they read first, and **Send feedback** (or a vote) asks them to sign in, in a sheet, before the tiles. |
-| `theme` | `light` (default): minimal, white with near-black words and buttons. `dark`: the same on near-black. `pleasenobugs`: dark purple with raised turquoise buttons. `nimiq`: the Nimiq Foundation's 2026 brand, navy on white with a gold round button. `nimiq-dark`: the same on navy. |
+| `theme` | `light` (default): minimal, white with near-black words and buttons. `dark`: the same on near-black. `pleasenobugs`: dark purple with raised turquoise buttons. `nimiq`: the Nimiq Foundation's 2026 brand, navy on white with a gold round button. `nimiq-dark`: the same on navy. `nimiq-pay`: the look of the Nimiq Pay app, for mini apps that live in it (light only; see [Theming](#theming)). |
 | `lang` | The language of your `strings`, so dates follow it: `nl` writes "14 sep". English by default. |
 | `app-name` | What answers are signed with ("My app says"). Defaults to the project's name. |
 | `name` | A display name you already know, filled in when a user who has not chosen one on this board is asked for one on their first post. |
@@ -155,11 +155,30 @@ authors get the note. Until you write the first one, only you see the button.
 ## Theming
 
 Pick a theme with the `theme` attribute: `light`, `dark`, `pleasenobugs`,
-`nimiq` or `nimiq-dark`. The same list is exported as `THEMES`, for a theme
-picker of your own:
+`nimiq`, `nimiq-dark` or `nimiq-pay`. The same list is exported as `THEMES`,
+for a theme picker of your own:
 
 ```js
 import { THEMES } from 'pleasenobugs'; // ['light', 'dark', ...]
+```
+
+**`nimiq-pay`** is more than colours: it draws the board the way Nimiq Pay
+draws its own sheets (a centred header with the app's rating, the search with
+Filter inside it, flat rows, a bar at the foot with Send feedback). Light only,
+like Nimiq Pay. It asks for the fonts **Mulish** and **Fira Mono**, which the
+widget does not load itself: most Nimiq apps have Mulish already, and without
+them it takes your app's font. Both are free (SIL Open Font License), for
+example from [Fontsource](https://fontsource.org/fonts/mulish):
+
+```sh
+npm install @fontsource/mulish @fontsource/fira-mono
+```
+
+```js
+import '@fontsource/mulish/400.css';
+import '@fontsource/mulish/600.css';
+import '@fontsource/mulish/700.css';
+import '@fontsource/fira-mono/500.css';
 ```
 
 The widget lives in a shadow root, so your CSS cannot break it. These custom

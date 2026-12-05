@@ -9,7 +9,7 @@ import type { Screenshots } from './ui/Compose.js';
 import type { DemoSample } from './demo.js';
 import * as Icon from './ui/icons.js';
 import css from './styles.css?inline';
-import { themeCss } from './themes/index.js';
+import { lookOf, themeCss } from './themes/index.js';
 
 export const TAG = 'please-no-bugs';
 
@@ -32,7 +32,7 @@ export const TAG = 'please-no-bugs';
  * them to sign in before the tiles.
  *
  * Attributes: `project` and `server` (both required, unless `demo`), `mode`,
- * `start` (`tiles` or `board`), `theme` (`light`, the default, or another of `THEMES`: `dark`, `pleasenobugs`, `nimiq`, `nimiq-dark`),
+ * `start` (`tiles` or `board`), `theme` (`light`, the default, or another of `THEMES`: `dark`, `pleasenobugs`, `nimiq`, `nimiq-dark`, `nimiq-pay`),
  * `lang` (the language of your `strings`, for dates; English by default), `app-name`, `name` (a display name to suggest),
  * `logo` (the image before the board's title and the app's messages: a URL for your app's own, `none` for none; PleaseNoBugs' own when absent), `kinds` (which
  * of `bug,idea,review` to offer), `screenshots` (`owners` to keep them off
@@ -252,6 +252,7 @@ export class PleaseNoBugsElement extends HTMLElement {
       screenshots: readScreenshots(this.getAttribute('screenshots')),
       readonly: this.hasAttribute('readonly'),
       names: this.getAttribute('names') !== 'off',
+      look: lookOf(this.getAttribute('theme')),
       onPosted: (p: { id: string; kind: PostKind }) =>
         this.dispatchEvent(new CustomEvent('pleasenobugs:posted', { detail: p, bubbles: true, composed: true })),
     };
@@ -416,7 +417,7 @@ function swipe(panel: HTMLElement, onAway: () => void): () => void {
   const down = (e: PointerEvent) => {
     if (!phone.matches || id !== null || e.button > 0) return;
     const target = e.composedPath()[0];
-    if (!(target instanceof Element) || !target.closest('.bar, .grip')) return;
+    if (!(target instanceof Element) || !target.closest('.bar, .grip, .pay-head')) return;
     // Only the sheet's own top bar, not the bar of a sheet inside it.
     if (target.closest('.scrim')) return;
     id = e.pointerId;

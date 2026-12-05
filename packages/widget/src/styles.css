@@ -2343,7 +2343,7 @@ button {
   }
 }
 
-/* The round button from the design: a 40px disc with the glyph in it. */
+/* The round button from the design: a disc (40px unless a theme says) with the glyph in it. */
 .fab {
   position: fixed;
   right: calc(16px + env(safe-area-inset-right, 0px));
@@ -2351,8 +2351,8 @@ button {
   z-index: calc(var(--pnb-z) - 1);
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--pnb-fab-size);
+  height: var(--pnb-fab-size);
   border-radius: 50%;
   background: var(--pnb-fab);
   color: var(--pnb-on-fab);
@@ -2867,4 +2867,592 @@ button.card__talk:active {
 .me-too:disabled {
   border-color: var(--pnb-line);
   color: var(--pnb-text-quiet);
+}
+
+/* ---- The Nimiq Pay style (theme="nimiq-pay", Pay.tsx) --------------------- */
+
+/* Nimiq Pay's own sheet: a centred header, the search with Filter inside it,
+   flat rows with a hairline between them, and a bar at the foot. Every
+   colour is a token, as everywhere: the theme file holds the look. */
+.app--pay {
+  line-height: 1.5;
+}
+
+.pay-head {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: calc(28px + var(--_top)) 56px 20px;
+  text-align: center;
+}
+
+.pay-head__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.12px;
+  color: var(--pnb-text);
+}
+
+/* One quiet line: the app and its rating on the board, the post over its
+   screenshot. Two lines at most. */
+.pay-head__sub {
+  margin: 0;
+  max-width: 100%;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--pnb-text-quiet);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.pay-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
+}
+
+.pay-line__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--pnb-text);
+}
+
+.pay-star {
+  display: inline-flex;
+  color: var(--pnb-star);
+}
+
+.pay-line__reviews {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--pnb-accent);
+}
+
+/* Numbers in their own font: votes, the rating, counts. */
+.pay-num {
+  font-family: var(--pnb-font-numbers);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.pay-num--small {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+/* The grey round close on the title's line, and Back across from it: each a
+   44 px place to tap around what is drawn. */
+.pay-close,
+.pay-head__back {
+  position: absolute;
+  top: calc(21px + var(--_top));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.pay-close {
+  right: 6px;
+}
+
+.pay-head__back {
+  left: 6px;
+  color: var(--pnb-text);
+}
+
+.pay-close__disc {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pnb-close);
+  color: var(--pnb-on-close);
+}
+
+.pay-tools {
+  flex-shrink: 0;
+  padding: 0 24px 8px;
+}
+
+.pay-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 4px 0 16px;
+  border-radius: 22px;
+  background: var(--pnb-surface);
+  color: var(--pnb-text-quiet);
+}
+
+.pay-search:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--pnb-accent);
+}
+
+.pay-search > svg {
+  flex: none;
+}
+
+.pay-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pnb-text);
+  font-size: 16px;
+  outline: none;
+}
+
+.pay-search__input::placeholder {
+  color: var(--pnb-text-quiet);
+  opacity: 1;
+}
+
+.pay-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.pay-search__clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--pnb-text-quiet);
+}
+
+/* Filter, inside the search: white, and light blue once a filter is on. */
+.pay-search__filter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--pnb-bg);
+  color: var(--pnb-text);
+}
+
+.pay-search__filter[aria-pressed='true'] {
+  background: var(--pnb-accent-soft);
+  color: var(--pnb-accent);
+}
+
+/* The list, and what sits over it, with the sheet's own 24 px sides. A
+   column, so a note in place of the list can sit in its middle. */
+.pay-scroll {
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px 16px;
+}
+
+/* A note over the list, like Nimiq Pay's notification card: the one
+   lifted card on the board. */
+.pay-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 8px 0;
+  padding: 16px;
+  border-radius: var(--pnb-radius);
+  background: var(--pnb-bg);
+  box-shadow: var(--pnb-lift);
+  color: var(--pnb-text-quiet);
+  text-align: left;
+}
+
+.pay-notice__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--pnb-accent-soft);
+  color: var(--pnb-accent);
+}
+
+.pay-notice--warn .pay-notice__icon {
+  background: var(--pnb-warn-soft);
+  color: var(--pnb-warn);
+}
+
+.pay-notice--done .pay-notice__icon {
+  background: color-mix(in srgb, var(--pnb-done) 14%, var(--pnb-bg));
+  color: var(--pnb-done);
+}
+
+.pay-notice__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pay-notice__title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--pnb-accent);
+}
+
+.pay-notice__sub {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pay-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A post: who, the text and its quiet line, the vote. A hairline under each
+   but the last. */
+.pay-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--pnb-line);
+}
+
+.pay-row:last-child {
+  border-bottom: 0;
+}
+
+/* Off the board, or waiting for approval: an owner still sees it, fainter. */
+.pay-row--off {
+  opacity: 0.6;
+}
+
+.pay-row__who {
+  flex: none;
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+}
+
+.pay-row__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.pay-row__open {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+}
+
+.pay-row__text {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--pnb-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.pay-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-row__talk {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pay-row__shot {
+  width: 56px;
+  height: 72px;
+  border-radius: var(--pnb-radius);
+  border: 1px solid var(--pnb-line);
+  background: var(--pnb-surface-2);
+  overflow: hidden;
+}
+
+.pay-row__shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Kind and status: a coloured disc with a white glyph, the word in grey. */
+.pay-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.pay-tag__disc {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--pnb-on-dot);
+}
+
+.pay-tag__disc--bug { background: var(--pnb-bug); }
+.pay-tag__disc--idea { background: var(--pnb-idea); }
+.pay-tag__disc--review { background: var(--pnb-review); }
+.pay-tag__disc--planned { background: var(--pnb-planned); }
+.pay-tag__disc--done { background: var(--pnb-done); }
+.pay-tag__disc--declined { background: var(--pnb-declined); }
+.pay-tag__disc--private { background: var(--pnb-text); }
+.pay-tag__disc--waits { background: var(--pnb-warn); }
+
+/* The vote: 44 × 52, the arrow over the count. Light blue once given. */
+.pay-vote {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 44px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--pnb-vote);
+  color: var(--pnb-text);
+}
+
+.pay-vote[aria-pressed='true'] {
+  background: var(--pnb-accent-soft);
+  color: var(--pnb-accent);
+}
+
+/* Nobody's identicon: a grey hexagon with a question mark. */
+.pay-anon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.pay-anon svg {
+  position: absolute;
+  inset: 0;
+  fill: var(--pnb-line);
+}
+
+.pay-anon__mark {
+  position: relative;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--pnb-text-quiet);
+}
+
+/* The bar at the foot: Updates, Send feedback, you. */
+.pay-bar {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px calc(12px + var(--_bottom));
+  background: var(--pnb-bg);
+  box-shadow: var(--pnb-bar-shadow);
+}
+
+.pay-bar__updates,
+.pay-bar__me {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.pay-bar__updates {
+  background: var(--pnb-surface);
+  color: var(--pnb-text);
+}
+
+/* New updates: a blue dot, never red. */
+.pay-bar__dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pnb-accent);
+  box-shadow: 0 0 0 2px var(--pnb-bg);
+}
+
+.pay-bar__space {
+  flex: none;
+  width: 44px;
+}
+
+/* The one gradient on the screen, the button that acts. */
+.pay-button {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 24px;
+  background: var(--pnb-accent-fill);
+  color: var(--pnb-on-accent);
+  box-shadow: var(--pnb-accent-shadow);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 120ms ease;
+}
+
+.pay-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.pay-button:disabled {
+  opacity: 0.45;
+}
+
+/* A calm note in place of the list, in the middle of what is left. */
+.pay-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: auto 0;
+  padding: 56px 16px;
+  text-align: center;
+}
+
+.pay-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--pnb-surface);
+  color: var(--pnb-text);
+}
+
+.pay-empty--warn .pay-empty__icon {
+  background: var(--pnb-warn-soft);
+  color: var(--pnb-warn);
+}
+
+.pay-empty__title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--pnb-text);
+}
+
+.pay-empty__text {
+  margin: 0;
+  max-width: 310px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--pnb-text-quiet);
+}
+
+/* A quieter button than the gradient one: the navy wash. */
+.pay-pill {
+  height: 44px;
+  margin-top: 8px;
+  padding: 0 24px;
+  border-radius: 22px;
+  background: var(--pnb-surface);
+  color: var(--pnb-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* A screenshot opened big inside the sheet. */
+.pay-shot {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 8px 24px calc(24px + var(--_bottom));
+}
+
+.pay-shot__img {
+  display: block;
+  max-width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--pnb-line);
+  background: var(--pnb-surface-2);
+}
+
+/* In a sheet: no grip, the grey close says how it shuts; a swipe down still
+   starts on the header. The toast sits over the bar. */
+.overlay:has(.app--pay) .grip {
+  display: none;
+}
+
+.overlay .app--pay > .pay-head {
+  touch-action: none;
+}
+
+.app--pay .toast {
+  bottom: calc(84px + var(--_bottom));
+}
+
+@media (min-width: 640px) {
+  .overlay:has(.app--pay) {
+    box-shadow: var(--pnb-shadow);
+  }
+
+  .overlay .app--pay > .pay-head {
+    touch-action: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-button {
+    transition: none;
+  }
 }

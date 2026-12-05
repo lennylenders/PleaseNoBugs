@@ -354,6 +354,26 @@ const COPY = {
   'time.min': '{n}m ago',
   'time.hour': '{n}h ago',
   'time.day': '{n}d ago',
+  // The same, short, on a row of the Nimiq Pay style.
+  'time.short.now': 'now',
+  'time.short.min': '{n}m',
+  'time.short.hour': '{n}h',
+  'time.short.day': '{n}d',
+
+  // ---- The Nimiq Pay style's own words ----
+  // Under the board's title while there is no rating to show.
+  'pay.boardSub': 'Bugs and ideas for {app}',
+  // The same before the board has said what the app is called.
+  'pay.boardSubPlain': 'Bugs and ideas',
+  'pay.search': 'Search feedback',
+  'pay.emptyTitle': 'No feedback yet',
+  'pay.emptyText': 'Be the first to tell {app} what is broken or what you would like to see.',
+  'pay.failedTitle': 'Could not reach the board',
+  'pay.failedText': 'Check your connection and try again.',
+  // An owner's tag on a post whose author answered and the app has not since.
+  'pay.waits': 'Waits for you',
+  // The signed-out face in the bar at the foot: tapping it signs in.
+  'pay.signIn': 'Sign in',
 } satisfies Record<string, string>;
 
 export type CopyKey = keyof typeof COPY;
