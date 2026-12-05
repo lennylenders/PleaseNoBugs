@@ -27,12 +27,12 @@
   --pnb-on-accent: #ffffff;
   --pnb-danger: #d94432;
   /* Kinds and statuses, each a small disc: red only for bugs, green for
-     ideas and fixed, blue planned, grey not doing, navy reviews. */
+     ideas, blue for planned and fixed, grey not doing, navy reviews. */
   --pnb-bug: #d94432;
   --pnb-idea: #21bca5;
   --pnb-review: #1f2348;
   --pnb-planned: #0582ca;
-  --pnb-done: #21bca5;
+  --pnb-done: #0582ca;
   --pnb-declined: #8f91a3;
   /* Gold is the rating's: the stars, and the tile you write a review on. */
   --pnb-star: #e9b213;
