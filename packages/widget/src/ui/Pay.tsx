@@ -254,7 +254,7 @@ export function PayFilterSheet({
         lead={
           <button
             type="button"
-            class="pay-head__reset"
+            class="pay-head__lead"
             onClick={() => {
               setDraft(NO_FILTER);
               setSort('top');
@@ -314,6 +314,77 @@ export function PayFilterSheet({
         <button type="button" class="pay-button pay-button--big" onClick={() => onApply(draft, sort)}>
           {n === 1 ? t('filter.showOne') : t('filter.show', { n })}
         </button>
+      </div>
+    </Sheet>
+  );
+}
+
+/**
+ * Four identicons for the sign-in sheet: twelve digits each, as a post's
+ * `face` carries them, but nobody's: no wallet stands behind them, so the
+ * sheet shows what signing in looks like without showing anybody.
+ */
+const SIGN_IN_FACES = ['209184736251', '113572946830', '271839405162', '357260184937'];
+
+/**
+ * Sign in first, as a Nimiq Pay modal: the title says why (to post, or to
+ * vote), overlapping identicons like Nimiq Pay's account picker with "No
+ * email, no password" under them, one gradient button, and "What is a Nimiq
+ * wallet?", which answers right here. Without a wallet to ask, it only says so.
+ */
+export function PaySignInSheet({
+  t,
+  why,
+  canSign,
+  appName,
+  faceUrl,
+  onSignIn,
+  onClose,
+}: {
+  t: Translate;
+  why: 'feedback' | 'vote';
+  /** Whether there is a wallet to ask at all. */
+  canSign: boolean;
+  appName: string;
+  /** Where the server draws an identicon. */
+  faceUrl: (code: string) => string;
+  onSignIn: () => void;
+  onClose: () => void;
+}) {
+  const [more, setMore] = useState(false);
+  const title = t(why === 'vote' ? 'board.signInVote' : 'pay.signInPost');
+  return (
+    <Sheet label={title} onClose={onClose} pay>
+      <PayHeader
+        title={title}
+        sub={canSign ? t('pay.signInSub') : t('board.needWallet', { app: appName })}
+        t={t}
+        onClose={onClose}
+      />
+      <div class="pay-signin">
+        <div class="pay-signin__wallet">
+          <span class="pay-signin__faces" aria-hidden="true">
+            {SIGN_IN_FACES.map((code) => (
+              <Face key={code} code={code} src={faceUrl(code) || undefined} size={48} />
+            ))}
+          </span>
+          <p class="pay-signin__note">
+            {t('pay.walletSigns')}
+            <br />
+            {t('pay.noPassword')}
+          </p>
+        </div>
+        <div class="pay-actions">
+          {canSign && (
+            <button type="button" class="pay-button pay-button--big" onClick={onSignIn}>
+              {t('board.signInButton')}
+            </button>
+          )}
+          <button type="button" class="pay-button--text" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+            {t('pay.whatWallet')}
+          </button>
+          {more && <p class="pay-signin__more">{t('pay.whatWalletText')}</p>}
+        </div>
       </div>
     </Sheet>
   );

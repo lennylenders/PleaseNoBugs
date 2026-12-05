@@ -393,6 +393,15 @@ const COPY = {
   'pay.notYet': '{app} has not answered yet.',
   // The quiet way out of "Throw this away?".
   'pay.keep': 'Keep it',
+  // Signing in: the sheet's title before posting, the line under both
+  // titles, the two lines under the identicons, and what a wallet is.
+  'pay.signInPost': 'Sign in to post',
+  'pay.signInSub': 'To post or vote, sign in first.',
+  'pay.walletSigns': 'Your Nimiq wallet signs you in.',
+  'pay.noPassword': 'No email, no password.',
+  'pay.whatWallet': 'What is a Nimiq wallet?',
+  'pay.whatWalletText':
+    'A Nimiq wallet is your own account on Nimiq. Signing in only shows which wallet you are: it can’t move your funds.',
 } satisfies Record<string, string>;
 
 export type CopyKey = keyof typeof COPY;

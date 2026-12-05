@@ -3124,9 +3124,9 @@ button.card__talk:active {
   gap: 8px;
 }
 
-/* A small action in words, in the blue: Clear all, Reset. */
+/* A small action in words, in the blue: Clear all, Reset, Sign in. */
 .pay-link,
-.pay-head__reset {
+.pay-head__lead {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
@@ -3138,8 +3138,9 @@ button.card__talk:active {
   padding: 0 2px;
 }
 
-/* Reset, on the left of a sheet's title line, across from the close. */
-.pay-head__reset {
+/* A word on the left of a header's title line, across from the close:
+   Reset in the filter, Sign in on the board. */
+.pay-head__lead {
   position: absolute;
   top: calc(21px + var(--_top));
   left: 8px;
@@ -3541,6 +3542,51 @@ button.card__talk:active {
   align-items: center;
   gap: 4px;
   padding: 8px 24px 24px;
+}
+
+/* ---- Signing in ---- */
+
+.pay-signin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 24px 24px;
+}
+
+.pay-signin .pay-actions {
+  align-self: stretch;
+  padding: 0;
+}
+
+.pay-signin__wallet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Nobody's in particular, overlapping like Nimiq Pay's account picker. */
+.pay-signin__faces {
+  display: flex;
+}
+
+.pay-signin__faces > * + * {
+  margin-left: -12px;
+}
+
+.pay-signin__note,
+.pay-signin__more {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+  text-align: center;
+}
+
+.pay-signin__more {
+  max-width: 310px;
+  margin-top: 4px;
 }
 
 /* ---- A post on its own page (PayTalk.tsx) ---- */

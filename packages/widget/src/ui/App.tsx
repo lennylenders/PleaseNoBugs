@@ -44,6 +44,7 @@ import {
   PayRow,
   PaySearch,
   PayShot,
+  PaySignInSheet,
 } from './Pay.js';
 import type { Look } from '../themes/index.js';
 
@@ -679,16 +680,27 @@ export function App({
   /** The sheets that can rise over any screen: signing in, logging out, a name. */
   const sheets = (
     <>
-      {over?.kind === 'signin' && (
-        <SignInSheet
-          t={t}
-          why={over.why}
-          canSign={client.canSign}
-          appName={name}
-          onSignIn={() => void signInThen(over.then)}
-          onClose={() => setOver(null)}
-        />
-      )}
+      {over?.kind === 'signin' &&
+        (look === 'nimiq-pay' ? (
+          <PaySignInSheet
+            t={t}
+            why={over.why}
+            canSign={client.canSign}
+            appName={name}
+            faceUrl={client.faceUrl}
+            onSignIn={() => void signInThen(over.then)}
+            onClose={() => setOver(null)}
+          />
+        ) : (
+          <SignInSheet
+            t={t}
+            why={over.why}
+            canSign={client.canSign}
+            appName={name}
+            onSignIn={() => void signInThen(over.then)}
+            onClose={() => setOver(null)}
+          />
+        ))}
       {over?.kind === 'logout' && <LogOutSheet t={t} onConfirm={() => void logOut()} onClose={() => setOver(null)} />}
       {over?.kind === 'name' && (
         <NameSheet
@@ -1012,6 +1024,14 @@ export function App({
       <div class="app app--pay">
         <PayHeader
           title={t('board.title')}
+          // Signed out, Sign in sits on the left of the title, as an action.
+          lead={
+            read && !signedIn && !readonly && client.canSign ? (
+              <button type="button" class="pay-head__lead" onClick={() => void signIn()}>
+                {t('pay.signIn')}
+              </button>
+            ) : undefined
+          }
           sub={
             <BoardLine
               appName={name}
