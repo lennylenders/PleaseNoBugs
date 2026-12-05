@@ -358,7 +358,7 @@ const HEXAGON =
 
 /**
  * The bar at the board's foot, like Nimiq Pay's home footer: Updates, with a
- * blue dot while there is one you have not seen; Send feedback, the one
+ * red dot while there is one you have not seen; Send feedback, the one
  * gradient on the screen; and you, which opens your settings, or the grey
  * hexagon that signs you in.
  */

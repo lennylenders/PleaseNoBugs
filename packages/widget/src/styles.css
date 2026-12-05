@@ -3313,7 +3313,7 @@ button.card__talk:active {
   color: var(--pnb-text);
 }
 
-/* New updates: a blue dot, never red. */
+/* New updates: a red dot, like the standard layout's. */
 .pay-bar__dot {
   position: absolute;
   top: 5px;
@@ -3321,7 +3321,7 @@ button.card__talk:active {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--pnb-accent);
+  background: var(--pnb-danger);
   box-shadow: 0 0 0 2px var(--pnb-bg);
 }
 

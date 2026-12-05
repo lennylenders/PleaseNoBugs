@@ -32,8 +32,9 @@
   --pnb-planned: #0582ca;
   --pnb-done: #21bca5;
   --pnb-declined: #8f91a3;
-  /* Gold is the rating's, nothing else's. */
+  /* Gold is the rating's: the stars, and the tile you write a review on. */
   --pnb-star: #e9b213;
+  --pnb-tile-review: #e9b213;
   /* Orange, Nimiq Pay's warning: an error that is nobody's fault, or an
      answer that waits. Never red. */
   --pnb-warn: #fc8702;
