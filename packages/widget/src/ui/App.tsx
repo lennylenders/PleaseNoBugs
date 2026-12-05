@@ -32,6 +32,7 @@ import { Talk } from './Talk.js';
 import { PayDeleteSheet, PayTalk } from './PayTalk.js';
 import { PayChooseSheet, PaySentSheet, PayWriteSheet } from './PayWrite.js';
 import { PayUpdates } from './PayUpdates.js';
+import { PayLogOutSheet, PaySettings } from './PaySettings.js';
 import { Updates, type UpdateDraft } from './Updates.js';
 import * as Icon from './icons.js';
 import * as N from './nimiq-icons.js';
@@ -713,7 +714,12 @@ export function App({
             onClose={() => setOver(null)}
           />
         ))}
-      {over?.kind === 'logout' && <LogOutSheet t={t} onConfirm={() => void logOut()} onClose={() => setOver(null)} />}
+      {over?.kind === 'logout' &&
+        (look === 'nimiq-pay' ? (
+          <PayLogOutSheet t={t} onConfirm={() => void logOut()} onClose={() => setOver(null)} />
+        ) : (
+          <LogOutSheet t={t} onConfirm={() => void logOut()} onClose={() => setOver(null)} />
+        ))}
       {over?.kind === 'name' && look !== 'nimiq-pay' && (
         <NameSheet
           t={t}
@@ -858,6 +864,28 @@ export function App({
           onUnsay={(m) => unsayUnder(talkingTo, m)}
         />
         {toast && <div class="toast" role="status">{toast}</div>}
+      </div>
+    );
+  }
+
+  if (view === 'settings' && read?.me && pay) {
+    return (
+      <div class="app app--pay">
+        <PaySettings
+          t={t}
+          me={read.me}
+          faceUrl={client.faceUrl}
+          names={names}
+          anon={anon}
+          canLogOut={canLogOut}
+          onAnon={setAnon}
+          onName={saveName}
+          onLogOut={() => setOver({ kind: 'logout' })}
+          onBack={toBoard}
+          onClose={onClose}
+        />
+        {toast && <div class="toast" role="status">{toast}</div>}
+        {sheets}
       </div>
     );
   }

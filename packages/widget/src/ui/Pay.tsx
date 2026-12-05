@@ -646,7 +646,9 @@ export function AnonFace({ size = 40 }: { size?: number }) {
       <svg viewBox="0 0 160 160" width={size} height={size}>
         <path d={HEXAGON} />
       </svg>
-      <span class="pay-anon__mark">?</span>
+      <span class="pay-anon__mark" style={size > 40 ? { fontSize: `${Math.round(size * 0.36)}px` } : undefined}>
+        ?
+      </span>
     </span>
   );
 }

@@ -9,6 +9,43 @@ const SAVE_AFTER_MS = 700;
 const SAVED_MS = 2000;
 
 /**
+ * The name, saving itself a moment after the last key and on leaving the
+ * field, with "Saved" for a moment after. Shared by both layouts.
+ */
+export function useAutoName(me: Me, onName: (name: string) => Promise<boolean>) {
+  const [name, setName] = useState(me.name ?? '');
+  const [saved, setSaved] = useState(false);
+  const lastSaved = useRef(me.name ?? '');
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+
+  const save = async (value = name) => {
+    clearTimeout(timer.current);
+    const clean = value.trim();
+    if (clean === lastSaved.current) return;
+    if (await onName(clean)) {
+      lastSaved.current = clean;
+      setSaved(true);
+    }
+  };
+
+  const type = (value: string) => {
+    setName(value);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => void save(value), SAVE_AFTER_MS);
+  };
+
+  useEffect(() => {
+    if (!saved) return;
+    const id = setTimeout(() => setSaved(false), SAVED_MS);
+    return () => clearTimeout(id);
+  }, [saved]);
+  // A name typed and left before it saved is still saved.
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  return { name, type, saved, save, savedName: lastSaved.current };
+}
+
+/**
  * Your settings, behind your identicon: how others see you, and leaving.
  *
  * **A page of groups of rows**, so it grows by a row at a time: a group has a
@@ -54,30 +91,9 @@ export function Settings({
   onLogOut: () => void;
   onBack: () => void;
 }) {
-  const [name, setName] = useState(me.name ?? '');
-  const [saved, setSaved] = useState(false);
-  const lastSaved = useRef(me.name ?? '');
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const { name, type, saved, save, savedName } = useAutoName(me, onName);
   const hidden = anon || !names;
   const src = me.face && faceUrl ? faceUrl(me.face) : undefined;
-
-  const save = async (value = name) => {
-    clearTimeout(timer.current);
-    const clean = value.trim();
-    if (clean === lastSaved.current) return;
-    if (await onName(clean)) {
-      lastSaved.current = clean;
-      setSaved(true);
-    }
-  };
-
-  useEffect(() => {
-    if (!saved) return;
-    const id = setTimeout(() => setSaved(false), SAVED_MS);
-    return () => clearTimeout(id);
-  }, [saved]);
-  // A name typed and left before it saved is still saved.
-  useEffect(() => () => clearTimeout(timer.current), []);
 
   return (
     <div class="app">
@@ -94,10 +110,10 @@ export function Settings({
             <Face code={me.face} src={src} size={64} />
           </span>
           <strong class="settings__name">
-            {hidden ? t('board.anon') : lastSaved.current || me.short || ''}
+            {hidden ? t('board.anon') : savedName || me.short || ''}
           </strong>
           <span class="settings__sub">
-            {hidden ? t(names ? 'settings.hidden' : 'settings.namesOff') : lastSaved.current ? me.short : ''}
+            {hidden ? t(names ? 'settings.hidden' : 'settings.namesOff') : savedName ? me.short : ''}
           </span>
         </div>
 
@@ -128,12 +144,7 @@ export function Settings({
                     maxLength={NAME_MAX}
                     disabled={anon}
                     placeholder={t('board.namePlaceholder')}
-                    onInput={(e) => {
-                      const v = (e.target as HTMLInputElement).value;
-                      setName(v);
-                      clearTimeout(timer.current);
-                      timer.current = setTimeout(() => void save(v), SAVE_AFTER_MS);
-                    }}
+                    onInput={(e) => type((e.target as HTMLInputElement).value)}
                     onBlur={() => void save()}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') void save();

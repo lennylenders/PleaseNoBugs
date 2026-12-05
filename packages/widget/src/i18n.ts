@@ -447,6 +447,11 @@ const COPY = {
   'pay.writeSub': 'Tell everyone what changed',
   'pay.fixes': 'What does it fix?',
   'pay.fixesNote': 'Ticked posts move to Fixed with this version and link.',
+  // Settings.
+  'pay.logOutNote': 'Sign in again with your wallet any time.',
+  'pay.logOutSub': 'You can sign in again any time.',
+  'pay.staySignedIn': 'Stay signed in',
+  'pay.inNimiqPay': 'Signed in with your Nimiq Pay wallet.',
 } satisfies Record<string, string>;
 
 export type CopyKey = keyof typeof COPY;

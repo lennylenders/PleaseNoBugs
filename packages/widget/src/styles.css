@@ -4773,6 +4773,104 @@ button.card__talk:active {
   overflow-wrap: anywhere;
 }
 
+/* ---- Settings (PaySettings.tsx) ---- */
+
+/* You on top, as others see you; then the rows. */
+.pay-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 24px calc(24px + var(--_bottom));
+}
+
+.pay-settings__who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0 16px;
+  text-align: center;
+}
+
+.pay-settings__who > :first-child {
+  margin-bottom: 12px;
+}
+
+.pay-settings__name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--pnb-text);
+  overflow-wrap: anywhere;
+}
+
+.pay-settings__address {
+  font-family: var(--pnb-font-numbers);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-settings__off {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-settings__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pay-settings__saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--pnb-accent);
+}
+
+/* Posting anonymously: the name stays, greyed, for when you switch back. */
+.pay-input:disabled {
+  border-color: var(--pnb-line);
+  color: var(--pnb-text-quiet);
+}
+
+.pay-settings .pay-setting {
+  padding: 16px 0;
+}
+
+.pay-setting--button {
+  color: var(--pnb-text-quiet);
+  text-align: left;
+}
+
+.pay-setting--button > svg {
+  flex: none;
+}
+
+.pay-setting__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--pnb-text);
+}
+
+/* Inside Nimiq Pay, in place of Log out: one quiet line at the foot. */
+.pay-settings__wallet {
+  margin: auto 0 0;
+  padding-top: 24px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+  text-align: center;
+}
+
 /* In a sheet: no grip, the grey close says how it shuts; a swipe down still
    starts on the header. The toast sits over the bar. */
 .overlay:has(.app--pay) .grip {
