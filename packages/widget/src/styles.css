@@ -2986,7 +2986,18 @@ button.card__talk:active {
 
 .pay-tools {
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   padding: 0 24px 8px;
+}
+
+/* While you type: how many posts match, quietly. */
+.pay-count {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
 }
 
 .pay-search {
@@ -3035,11 +3046,21 @@ button.card__talk:active {
   place-items: center;
   width: 28px;
   height: 28px;
+  margin-right: -6px;
   border-radius: 50%;
-  color: var(--pnb-text-quiet);
 }
 
-/* Filter, inside the search: white, and light blue once a filter is on. */
+.pay-search__clear-disc {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--pnb-clear);
+  color: var(--pnb-on-close);
+}
+
+/* Filter, inside the search: white, and blue once a filter is on. */
 .pay-search__filter {
   flex: none;
   display: grid;
@@ -3052,8 +3073,141 @@ button.card__talk:active {
 }
 
 .pay-search__filter[aria-pressed='true'] {
+  background: var(--pnb-accent);
+  color: var(--pnb-on-accent);
+}
+
+/* A filter chip, 36 high: the navy wash with a grey count; light blue once
+   chosen; greyed out when it holds nothing. Under the search, a chosen one
+   carries an x instead of its count. */
+.pay-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: var(--pnb-surface);
+  color: var(--pnb-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.pay-chip__n {
+  font-family: var(--pnb-font-numbers);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-chip[aria-pressed='true'],
+.pay-chip--applied {
   background: var(--pnb-accent-soft);
   color: var(--pnb-accent);
+}
+
+.pay-chip[aria-pressed='true'] .pay-chip__n {
+  color: inherit;
+}
+
+.pay-chip:disabled {
+  opacity: 0.4;
+}
+
+.pay-applied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A small action in words, in the blue: Clear all, Reset. */
+.pay-link,
+.pay-head__reset {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--pnb-accent);
+}
+
+.pay-link {
+  height: 36px;
+  padding: 0 2px;
+}
+
+/* Reset, on the left of a sheet's title line, across from the close. */
+.pay-head__reset {
+  position: absolute;
+  top: calc(21px + var(--_top));
+  left: 8px;
+  height: 44px;
+  padding: 0 12px;
+}
+
+/* A sheet in this style: no grip, the header and body keep their own sides. */
+.sheet--pay {
+  --_top: 0px;
+  padding: 0 0 var(--_bottom);
+}
+
+.pay-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 4px 24px 24px;
+}
+
+.pay-filter__group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pay-filter__label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-filter__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The order, as Nimiq Pay's pill toggle: a grey track, a white slider, short
+   capital words. */
+.pay-seg {
+  display: flex;
+  gap: 4px;
+  height: 40px;
+  padding: 4px;
+  border-radius: 20px;
+  background: var(--pnb-surface);
+}
+
+.pay-seg__opt {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  border-radius: 16px;
+  color: var(--pnb-text-quiet);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.72px;
+  text-transform: uppercase;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.pay-seg__opt[aria-checked='true'] {
+  background: var(--pnb-bg);
+  color: var(--pnb-text);
+  box-shadow: var(--pnb-lift);
 }
 
 /* The list, and what sits over it, with the sheet's own 24 px sides. A
@@ -3357,6 +3511,14 @@ button.card__talk:active {
   opacity: 0.45;
 }
 
+/* The big one, across a sheet: Show 3 posts. */
+.pay-button--big {
+  flex: none;
+  width: 100%;
+  height: 52px;
+  border-radius: 26px;
+}
+
 /* A calm note in place of the list, in the middle of what is left. */
 .pay-empty {
   display: flex;
@@ -3452,7 +3614,8 @@ button.card__talk:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pay-button {
+  .pay-button,
+  .pay-seg__opt {
     transition: none;
   }
 }

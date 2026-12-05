@@ -32,7 +32,18 @@ import { Talk } from './Talk.js';
 import { Updates, type UpdateDraft } from './Updates.js';
 import * as Icon from './icons.js';
 import * as N from './nimiq-icons.js';
-import { BoardLine, PayBar, PayEmpty, PayHeader, PayNotice, PayRow, PaySearch, PayShot } from './Pay.js';
+import {
+  BoardLine,
+  PayApplied,
+  PayBar,
+  PayEmpty,
+  PayFilterSheet,
+  PayHeader,
+  PayNotice,
+  PayRow,
+  PaySearch,
+  PayShot,
+} from './Pay.js';
 import type { Look } from '../themes/index.js';
 
 const PER_PAGE = 15;
@@ -881,19 +892,22 @@ export function App({
     );
   }
 
+  /** What is on, each with the filter without it. */
+  const appliedChips: { label: string; off: BoardFilter }[] = [
+    ...filter.kinds.map((k) => ({ label: filterLabel(t, { kind: k }), off: { ...filter, kinds: filter.kinds.filter((x) => x !== k) } })),
+    ...filter.statuses.map((s) => ({
+      label: filterLabel(t, { status: s, kinds: filter.kinds.length ? filter.kinds : kinds }),
+      off: { ...filter, statuses: filter.statuses.filter((x) => x !== s) },
+    })),
+    ...filter.own.map((o) => ({ label: filterLabel(t, { own: o }), off: { ...filter, own: filter.own.filter((x) => x !== o) } })),
+    ...(filter.mine ? [{ label: filterLabel(t, { mine: true }), off: { ...filter, mine: false } }] : []),
+  ];
+
   /** What is on, each with its own x, so a short board always says why it is short. */
   const applied = (
     on > 0 && (
       <div class="applied">
-        {[
-          ...filter.kinds.map((k) => ({ label: filterLabel(t, { kind: k }), off: { ...filter, kinds: filter.kinds.filter((x) => x !== k) } })),
-          ...filter.statuses.map((s) => ({
-            label: filterLabel(t, { status: s, kinds: filter.kinds.length ? filter.kinds : kinds }),
-            off: { ...filter, statuses: filter.statuses.filter((x) => x !== s) },
-          })),
-          ...filter.own.map((o) => ({ label: filterLabel(t, { own: o }), off: { ...filter, own: filter.own.filter((x) => x !== o) } })),
-          ...(filter.mine ? [{ label: filterLabel(t, { mine: true }), off: { ...filter, mine: false } }] : []),
-        ].map((chip) => (
+        {appliedChips.map((chip) => (
           <button
             key={chip.label}
             type="button"
@@ -918,23 +932,26 @@ export function App({
       {over?.kind === 'delete' && (
         <DeleteSheet t={t} onConfirm={() => void remove(over.post)} onClose={() => setOver(null)} />
       )}
-      {over?.kind === 'filter' && rules && (
-        <FilterSheet
-          t={t}
-          kinds={kinds}
-          owners={ownFilters}
-          signedIn={!!read?.me}
-          value={filter}
-          sort={sort}
-          count={countFor}
-          onApply={(f, order) => {
-            setOver(null);
-            setFilter(f);
-            setSort(order);
-          }}
-          onClose={() => setOver(null)}
-        />
-      )}
+      {over?.kind === 'filter' &&
+        rules &&
+        (() => {
+          const props = {
+            t,
+            kinds,
+            owners: ownFilters,
+            signedIn: !!read?.me,
+            value: filter,
+            sort,
+            count: countFor,
+            onApply: (f: BoardFilter, order: BoardSort) => {
+              setOver(null);
+              setFilter(f);
+              setSort(order);
+            },
+            onClose: () => setOver(null),
+          };
+          return look === 'nimiq-pay' ? <PayFilterSheet {...props} /> : <FilterSheet {...props} />;
+        })()}
       {sheets}
     </>
   );
@@ -950,6 +967,7 @@ export function App({
     }
     // A board with nothing on it yet, or out of reach, has nothing to search.
     const bare = failed || (!!read && here.length === 0);
+    const narrowed = searching || on > 0;
     const reviewsInView = !!rating && kinds.includes('review');
     return (
       <div class="app app--pay">
@@ -969,12 +987,18 @@ export function App({
         {!bare && read && (
           <div class="pay-tools">
             <PaySearch query={query} onQuery={setQuery} on={on} onFilter={() => setOver({ kind: 'filter' })} t={t} />
+            {on > 0 && <PayApplied chips={appliedChips} t={t} onFilter={setFilter} />}
+            {searching && shown.length > 0 && (
+              <p class="pay-count" role="status">
+                {shown.length === 1 ? t('pay.countOne') : t('pay.count', { n: shown.length })}
+              </p>
+            )}
           </div>
         )}
-        {applied}
 
         <div class="scroll pay-scroll" ref={scroller}>
-          {fixed.map((note) => (
+          {/* While you search or filter, the notes step aside: the list is the answer. */}
+          {!narrowed && fixed.map((note) => (
             <FixedNote
               key={note.kind}
               note={note}
@@ -987,7 +1011,7 @@ export function App({
               }}
             />
           ))}
-          {answered && (
+          {!narrowed && answered && (
             <PayNotice
               title={t(answered.kind === 'idea' ? 'answered.idea' : answered.kind === 'review' ? 'answered.review' : 'answered.bug', {
                 app: name,
@@ -997,7 +1021,7 @@ export function App({
               onOpen={() => openTalk(answered)}
             />
           )}
-          {waitingCount > 0 && !filter.own.includes('waiting') && (
+          {!narrowed && waitingCount > 0 && (
             <PayNotice
               tone="warn"
               title={waitingCount === 1 ? t('owner.waitingOne') : t('owner.waitingMany', { n: waitingCount })}
@@ -1006,12 +1030,6 @@ export function App({
               onOpen={() => setFilter({ ...NO_FILTER, own: ['waiting'] })}
             />
           )}
-          {searching && read && !bare && (
-            <p class="found-count">
-              {shown.length === 1 ? t('search.countOne', { q: query.trim() }) : t('search.count', { n: shown.length, q: query.trim() })}
-            </p>
-          )}
-
           {failed ? (
             <PayEmpty
               tone="warn"
@@ -1034,9 +1052,9 @@ export function App({
             <PayEmpty
               icon={<N.NothingFound size={28} />}
               title={t('filter.none')}
-              text={t('filter.noneNote')}
+              text={t('pay.noneText')}
               action={{
-                label: t('filter.clear'),
+                label: t('filter.clearAll'),
                 onClick: () => {
                   setQuery('');
                   setFilter(NO_FILTER);

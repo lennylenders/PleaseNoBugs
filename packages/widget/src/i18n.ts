@@ -374,6 +374,14 @@ const COPY = {
   'pay.waits': 'Waits for you',
   // The signed-out face in the bar at the foot: tapping it signs in.
   'pay.signIn': 'Sign in',
+  // Under search while you type: how many posts match.
+  'pay.countOne': '1 post',
+  'pay.count': '{n} posts',
+  // The filter sheet's quiet line, and the group with "Only my posts".
+  'pay.filterSub': 'Show only what you need',
+  'pay.filterYours': 'Yours',
+  // Search and filters found nothing.
+  'pay.noneText': 'Nothing matches your search and filters.',
 } satisfies Record<string, string>;
 
 export type CopyKey = keyof typeof COPY;

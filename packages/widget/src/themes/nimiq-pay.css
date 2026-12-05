@@ -52,6 +52,8 @@
   /* The grey round close of Nimiq Pay's sheets. */
   --pnb-close: #dadada;
   --pnb-on-close: #ffffff;
+  /* The x that empties the search: a little darker, on the grey field. */
+  --pnb-clear: #c4c5d0;
   /* Shadows: a card lifted off the board, the bar at the foot, the button. */
   --pnb-lift: 0 0.34px 2px rgba(0, 0, 0, 0.03), 0 1.5px 3px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.07);
   --pnb-bar-shadow: 0 0 40px rgba(31, 35, 72, 0.07), 0 0 16px rgba(31, 35, 72, 0.06), 0 0 6px rgba(31, 35, 72, 0.05),

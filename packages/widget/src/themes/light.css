@@ -162,6 +162,9 @@
   /* A round close button's disc and its x, where a theme draws one. */
   --pnb-close: var(--pnb-surface-2);
   --pnb-on-close: var(--pnb-text);
+  /* The small round x that empties a field, where a theme draws one: its
+     disc (the x is the close's). */
+  --pnb-clear: var(--pnb-close);
   /* A card lifted off the board, and the bar at the board's foot. */
   --pnb-lift: var(--pnb-shadow);
   --pnb-bar-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);

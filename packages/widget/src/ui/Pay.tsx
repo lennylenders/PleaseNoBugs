@@ -11,12 +11,13 @@
  * Only what looks different lives here; what the board does stays in App.
  */
 import { useState } from 'preact/hooks';
-import { shownThread, type Post, type PostStatus } from '@pleasenobugs/core';
+import { shownThread, type BoardSort, type Post, type PostKind, type PostStatus } from '@pleasenobugs/core';
 import type { CopyKey, Translate } from '../i18n.js';
 import { whenLabel } from '../when.js';
-import { marks } from '../filter.js';
+import { NO_FILTER, marks, type BoardFilter, type OwnFilter } from '../filter.js';
 import { Face } from './Face.js';
 import { Stars, statusLabel } from './PostCard.js';
+import { FILTER_STATUSES, Sheet, filterLabel } from './Sheets.js';
 import * as Icon from './icons.js';
 import * as N from './nimiq-icons.js';
 
@@ -31,15 +32,19 @@ export function PayHeader({
   t,
   onClose,
   onBack,
+  lead,
 }: {
   title: string;
   sub?: preact.ComponentChildren;
   t: Translate;
   onClose?: () => void;
   onBack?: () => void;
+  /** A word on the left of the title's line instead of Back, like Reset. */
+  lead?: preact.ComponentChildren;
 }) {
   return (
     <header class="pay-head">
+      {lead}
       {onBack && (
         <button type="button" class="pay-head__back" aria-label={t('board.back')} onClick={onBack}>
           <N.Back size={24} />
@@ -130,7 +135,9 @@ export function PaySearch({
       />
       {query && (
         <button type="button" class="pay-search__clear" aria-label={t('search.clear')} onClick={() => onQuery('')}>
-          <N.Close size={16} />
+          <span class="pay-search__clear-disc">
+            <N.Close size={8} />
+          </span>
         </button>
       )}
       <button
@@ -143,6 +150,172 @@ export function PaySearch({
         <N.Filter size={18} />
       </button>
     </div>
+  );
+}
+
+/** What is on, under the search: a light blue chip with an x for each, and Clear all. */
+export function PayApplied({
+  chips,
+  t,
+  onFilter,
+}: {
+  /** Each filter that is on, and the filter without it. */
+  chips: { label: string; off: BoardFilter }[];
+  t: Translate;
+  onFilter: (f: BoardFilter) => void;
+}) {
+  return (
+    <div class="pay-applied">
+      {chips.map((chip) => (
+        <button
+          key={chip.label}
+          type="button"
+          class="pay-chip pay-chip--applied"
+          aria-label={t('filter.remove', { label: chip.label })}
+          onClick={() => onFilter(chip.off)}
+        >
+          <span>{chip.label}</span>
+          <N.Close size={10} />
+        </button>
+      ))}
+      <button type="button" class="pay-link" onClick={() => onFilter(NO_FILTER)}>
+        {t('filter.clearAll')}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The filter sheet, like Nimiq Pay's own: Reset on the left of the title,
+ * the order as a pill toggle, kind and status as chips that each say how many
+ * posts they hold (none: greyed out), and one gradient button that says how
+ * many posts the choice leaves. Choices land together with that button, as in
+ * the standard sheet. Owners get their own group, and somebody signed in
+ * "Only my posts".
+ */
+export function PayFilterSheet({
+  t,
+  kinds,
+  owners,
+  signedIn,
+  value,
+  sort: sortNow,
+  count,
+  onApply,
+  onClose,
+}: {
+  t: Translate;
+  /** The kinds on this board. */
+  kinds: PostKind[];
+  /** What an owner may narrow to, or nothing for anybody else. */
+  owners: OwnFilter[];
+  signedIn: boolean;
+  value: BoardFilter;
+  /** The board's order now. */
+  sort: BoardSort;
+  /** How many posts a filter leaves. */
+  count: (f: BoardFilter) => number;
+  onApply: (f: BoardFilter, sort: BoardSort) => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState<BoardFilter>(value);
+  const [sort, setSort] = useState<BoardSort>(sortNow);
+  const n = count(draft);
+  const toggle = <K extends 'kinds' | 'statuses' | 'own'>(key: K, item: BoardFilter[K][number]) =>
+    setDraft((d) => {
+      const list = d[key] as (typeof item)[];
+      return { ...d, [key]: list.includes(item) ? list.filter((x) => x !== item) : [...list, item] };
+    });
+
+  /** A chip, its count on its own (not after the other groups), off when it holds nothing. */
+  const chip = (key: string, on: boolean, label: string, alone: BoardFilter, onClick: () => void) => {
+    const held = count(alone);
+    return (
+      <button key={key} type="button" class="pay-chip" aria-pressed={on} disabled={!on && held === 0} onClick={onClick}>
+        <span>{label}</span>
+        <span class="pay-chip__n">{held}</span>
+      </button>
+    );
+  };
+  const group = (title: string, chips: preact.JSX.Element[]) => (
+    <div class="pay-filter__group" role="group" aria-label={title}>
+      <span class="pay-filter__label">{title}</span>
+      <div class="pay-filter__chips">{chips}</div>
+    </div>
+  );
+
+  return (
+    <Sheet label={t('filter.title')} onClose={onClose} pay>
+      <PayHeader
+        title={t('filter.title')}
+        sub={t('pay.filterSub')}
+        t={t}
+        onClose={onClose}
+        lead={
+          <button
+            type="button"
+            class="pay-head__reset"
+            onClick={() => {
+              setDraft(NO_FILTER);
+              setSort('top');
+            }}
+          >
+            {t('filter.reset')}
+          </button>
+        }
+      />
+      <div class="pay-filter">
+        <div class="pay-filter__group">
+          <span class="pay-filter__label" id="pnb-pay-sort">
+            {t('filter.sort')}
+          </span>
+          <div class="pay-seg" role="radiogroup" aria-labelledby="pnb-pay-sort">
+            {(['top', 'new'] as const).map((s) => (
+              <button key={s} type="button" role="radio" class="pay-seg__opt" aria-checked={sort === s} onClick={() => setSort(s)}>
+                {t(s === 'top' ? 'board.top' : 'board.newest')}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {kinds.length > 1 &&
+          group(
+            t('filter.kind'),
+            kinds.map((k) =>
+              chip(k, draft.kinds.includes(k), filterLabel(t, { kind: k }), { ...NO_FILTER, kinds: [k] }, () => toggle('kinds', k)),
+            ),
+          )}
+        {group(
+          t('filter.status'),
+          FILTER_STATUSES.map((s) =>
+            chip(
+              s,
+              draft.statuses.includes(s),
+              filterLabel(t, { status: s, kinds: draft.kinds.length ? draft.kinds : kinds }),
+              { ...NO_FILTER, statuses: [s] },
+              () => toggle('statuses', s),
+            ),
+          ),
+        )}
+        {owners.length > 0 &&
+          group(
+            t('filter.own'),
+            owners.map((o) =>
+              chip(o, draft.own.includes(o), filterLabel(t, { own: o }), { ...NO_FILTER, own: [o] }, () => toggle('own', o)),
+            ),
+          )}
+        {signedIn &&
+          group(t('pay.filterYours'), [
+            chip('mine', draft.mine, t('filter.mine'), { ...NO_FILTER, mine: true }, () =>
+              setDraft((d) => ({ ...d, mine: !d.mine })),
+            ),
+          ])}
+
+        <button type="button" class="pay-button pay-button--big" onClick={() => onApply(draft, sort)}>
+          {n === 1 ? t('filter.showOne') : t('filter.show', { n })}
+        </button>
+      </div>
+    </Sheet>
   );
 }
 

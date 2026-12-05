@@ -12,13 +12,16 @@ import * as Icon from './icons.js';
  * inline board keeps its sheets inside its own box instead of covering the
  * host app.
  */
-function Sheet({
+export function Sheet({
   label,
   onClose,
+  pay = false,
   children,
 }: {
   label: string;
   onClose: () => void;
+  /** The Nimiq Pay style's sheet: no grip, its own header and sides. */
+  pay?: boolean;
   children: preact.ComponentChildren;
 }) {
   useEffect(() => {
@@ -31,8 +34,14 @@ function Sheet({
 
   return (
     <div class="scrim" onClick={onClose}>
-      <div class="sheet" role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
-        <span class="sheet__grip" aria-hidden="true" />
+      <div
+        class={pay ? 'sheet sheet--pay' : 'sheet'}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {!pay && <span class="sheet__grip" aria-hidden="true" />}
         {children}
       </div>
     </div>
@@ -268,7 +277,7 @@ export function DeleteSheet({
 }
 
 /** The four states, as the Filter panel offers them. */
-const FILTER_STATUSES: PostStatus[] = ['open', 'planned', 'done', 'declined'];
+export const FILTER_STATUSES: PostStatus[] = ['open', 'planned', 'done', 'declined'];
 const STATUS_LABEL: Record<PostStatus, CopyKey> = {
   open: 'board.statusOpen',
   planned: 'board.statusPlanned',
