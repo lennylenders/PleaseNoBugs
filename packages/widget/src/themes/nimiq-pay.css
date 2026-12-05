@@ -38,8 +38,9 @@
   --pnb-done: #0582ca;
   --pnb-declined: #8f91a3;
   /* Gold is the rating's: the stars, the review disc, and the tile you
-     write a review on. */
+     write a review on. A star not chosen yet is grey. */
   --pnb-star: #e9b213;
+  --pnb-star-off: #d2d3da;
   /* The tiles you pick a kind on: bugs and ideas in their kind's Nimiq
      gradient, red and green; reviews flat in the logo's gold, like their
      disc. A tile you cannot pick keeps its colour: its note says why. */
@@ -54,6 +55,14 @@
   --pnb-vote: #f3f3f5;
   --pnb-vote-on: #e6f3fa;
   --pnb-on-vote-on: #0582ca;
+  /* A field's line before you type, Nimiq Pay's grey. */
+  --pnb-field-line: #d2d3da;
+  /* Nimiq Pay's switch: a grey track, navy when on, a white knob. */
+  --pnb-switch: #dadada;
+  --pnb-switch-line: #dadada;
+  --pnb-switch-knob: #ffffff;
+  --pnb-switch-on: #1f2348;
+  --pnb-on-switch-on: #ffffff;
   /* The grey round close of Nimiq Pay's sheets. */
   --pnb-close: #dadada;
   --pnb-on-close: #ffffff;

@@ -114,68 +114,35 @@ export function Compose({
    */
   onSend: (draft: Draft) => Promise<{ key: CopyKey | null; vars?: Record<string, string | number> } | null>;
 }) {
-  const review = kind === 'review';
-  const [text, setText] = useState('');
-  const [rating, setRating] = useState(0);
-  const [shot, setShot] = useState<Omit<Attached, 'board'> | null>(null);
-  // Asked again for every picture: a yes was about the one it was said under.
-  const [agreed, setAgreed] = useState(false);
-  const onBoard = screenshots === 'board';
-  const [reading, setReading] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [problem, setProblem] = useState<{ key: CopyKey; vars?: Record<string, string | number> } | null>(null);
-  const picker = useRef<HTMLInputElement>(null);
-  // Who sees it, on a bug or an idea: everyone, or only the app's owners.
-  const canPrivate = takesPrivate(kind);
-  const [priv, setPriv] = useState(false);
-  const [asking, setAsking] = useState(false);
-  // What the author already said may stay public, by kind of thing.
-  const [kept, setKept] = useState<Personal[]>([]);
-
-  // Per keystroke, which is affordable because it is set arithmetic over a
-  // list in the tens. Not debounced: a suggestion arriving half a second after
-  // the word that caused it reads as a glitch.
-  const requests = useMemo(() => posts.filter((p) => p.kind !== 'review'), [posts]);
-  const alike = useMemo(() => (review ? [] : likeThis(requests, text)), [review, requests, text, likeThis]);
-  const said = text.trim();
-  const none = left !== null && left <= 0;
-  // A private post's screenshot is the owners' alone: nothing to agree to.
-  const unchecked = !!shot && onBoard && !agreed && !priv;
-  const found = canPrivate && !priv ? personalIn(text) : null;
-  const nudge = found && !kept.includes(found) ? found : null;
-
-  useEffect(() => () => void (shot && URL.revokeObjectURL(shot.preview)), [shot]);
-
-  const attach = async (file: File | undefined) => {
-    if (!file) return;
-    setReading(true);
-    setProblem(null);
-    const got = await shrink(file);
-    setReading(false);
-    if (got) {
-      setShot(got);
-      setAgreed(false);
-    } else {
-      setProblem({ key: 'board.shotFailed' });
-    }
-  };
-
-  const go = async () => {
-    setSending(true);
-    setProblem(null);
-    const refused = await onSend({
-      kind,
-      text: said,
-      ...(review ? { rating } : {}),
-      ...(shot ? { shot: { ...shot, board: onBoard && agreed && !priv } } : {}),
-      ...(priv ? { private: true } : {}),
-    });
-    // Landing closes this screen; only a refusal gets here.
-    if (refused) {
-      setProblem(refused.key ? { key: refused.key, vars: refused.vars } : null);
-      setSending(false);
-    }
-  };
+  const {
+    review,
+    text,
+    setText,
+    rating,
+    setRating,
+    shot,
+    setShot,
+    agreed,
+    setAgreed,
+    onBoard,
+    reading,
+    sending,
+    problem,
+    picker,
+    canPrivate,
+    priv,
+    setPriv,
+    asking,
+    setAsking,
+    kept,
+    setKept,
+    alike,
+    none,
+    nudge,
+    attach,
+    go,
+    blocked,
+  } = useDraft({ kind, posts, likeThis, left, screenshots, onSend });
 
   return (
     <div class="compose">
@@ -212,11 +179,7 @@ export function Compose({
         maxLength={textMax}
         placeholder={t(ASK[kind], { app: appName })}
         aria-label={t(ASK[kind], { app: appName })}
-        onInput={(e) => {
-          setText((e.target as HTMLTextAreaElement).value);
-          // An edit answers the complaint.
-          setProblem(null);
-        }}
+        onInput={(e) => setText((e.target as HTMLTextAreaElement).value)}
       />
       <span class="count">{textMax - text.length}</span>
 
@@ -354,7 +317,7 @@ export function Compose({
           <button
             type="button"
             class="btn"
-            disabled={!said || none || sending || reading || unchecked || (review && !rating)}
+            disabled={blocked}
             aria-busy={sending}
             onClick={() => void go()}
           >
@@ -399,6 +362,135 @@ export function Compose({
       )}
     </div>
   );
+}
+
+/** A refusal to show under the button, as a key and what goes in it. */
+export type Problem = { key: CopyKey; vars?: Record<string, string | number> };
+
+/**
+ * Everything writing a post needs, apart from how it looks: the words, the
+ * rating, the screenshot and whether everyone may see it, who the post is
+ * for, the lookalikes and the nudge, and sending. `Compose` draws it in the
+ * standard layout and `PayCompose` in the Nimiq Pay style, so both follow
+ * the same rules (see `Compose` for why each one exists).
+ */
+export function useDraft({
+  kind,
+  posts,
+  likeThis,
+  left,
+  screenshots,
+  onSend,
+}: {
+  kind: PostKind;
+  posts: Post[];
+  likeThis: (posts: Post[], text: string) => Post[];
+  /** Posts left today; null before the reader has signed in. */
+  left: number | null;
+  screenshots: Screenshots;
+  onSend: (draft: Draft) => Promise<{ key: CopyKey | null; vars?: Record<string, string | number> } | null>;
+}) {
+  const review = kind === 'review';
+  const [text, setTextNow] = useState('');
+  const [rating, setRating] = useState(0);
+  const [shot, setShot] = useState<Omit<Attached, 'board'> | null>(null);
+  // Asked again for every picture: a yes was about the one it was said under.
+  const [agreed, setAgreed] = useState(false);
+  const onBoard = screenshots === 'board';
+  const [reading, setReading] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  // Who sees it, on a bug or an idea: everyone, or only the app's owners.
+  const canPrivate = takesPrivate(kind);
+  const [priv, setPriv] = useState(false);
+  const [asking, setAsking] = useState(false);
+  // What the author already said may stay public, by kind of thing.
+  const [kept, setKept] = useState<Personal[]>([]);
+
+  // Per keystroke, which is affordable because it is set arithmetic over a
+  // list in the tens. Not debounced: a suggestion arriving half a second after
+  // the word that caused it reads as a glitch.
+  const requests = useMemo(() => posts.filter((p) => p.kind !== 'review'), [posts]);
+  const alike = useMemo(() => (review ? [] : likeThis(requests, text)), [review, requests, text, likeThis]);
+  const said = text.trim();
+  const none = left !== null && left <= 0;
+  // A private post's screenshot is the owners' alone: nothing to agree to.
+  const unchecked = !!shot && onBoard && !agreed && !priv;
+  const found = canPrivate && !priv ? personalIn(text) : null;
+  const nudge = found && !kept.includes(found) ? found : null;
+
+  useEffect(() => () => void (shot && URL.revokeObjectURL(shot.preview)), [shot]);
+
+  const attach = async (file: File | undefined) => {
+    if (!file) return;
+    setReading(true);
+    setProblem(null);
+    const got = await shrink(file);
+    setReading(false);
+    if (got) {
+      setShot(got);
+      setAgreed(false);
+    } else {
+      setProblem({ key: 'board.shotFailed' });
+    }
+  };
+
+  const go = async () => {
+    setSending(true);
+    setProblem(null);
+    const refused = await onSend({
+      kind,
+      text: said,
+      ...(review ? { rating } : {}),
+      ...(shot ? { shot: { ...shot, board: onBoard && agreed && !priv } } : {}),
+      ...(priv ? { private: true } : {}),
+    });
+    // Landing closes this screen; only a refusal gets here.
+    if (refused) {
+      setProblem(refused.key ? { key: refused.key, vars: refused.vars } : null);
+      setSending(false);
+    }
+  };
+
+  // Typing answers the complaint.
+  const setText = (value: string) => {
+    setTextNow(value);
+    setProblem(null);
+  };
+
+  return {
+    review,
+    text,
+    setText,
+    rating,
+    setRating,
+    shot,
+    setShot,
+    agreed,
+    setAgreed,
+    onBoard,
+    reading,
+    sending,
+    problem,
+    picker,
+    canPrivate,
+    priv,
+    setPriv,
+    asking,
+    setAsking,
+    kept,
+    setKept,
+    alike,
+    said,
+    none,
+    unchecked,
+    nudge,
+    attach,
+    go,
+    /** Whether Send rests: nothing said, none left, busy, a picture not agreed to, no stars. */
+    blocked: !said || none || sending || reading || unchecked || (review && !rating),
+  };
 }
 
 /** What the nudge says, by what it found. */

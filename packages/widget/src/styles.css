@@ -2876,6 +2876,8 @@ button.card__talk:active {
    colour is a token, as everywhere: the theme file holds the look. */
 .app--pay {
   line-height: 1.5;
+  /* Light only, like Nimiq Pay: the browser's own parts (a checkbox) too. */
+  color-scheme: light;
 }
 
 .pay-head {
@@ -3509,8 +3511,11 @@ button.card__talk:active {
   transform: scale(0.98);
 }
 
+/* Resting, as Nimiq Pay draws it: the grey wash with a grey word, no lift. */
 .pay-button:disabled {
-  opacity: 0.45;
+  background: var(--pnb-surface);
+  color: var(--pnb-text-quiet);
+  box-shadow: none;
 }
 
 /* The big one, across a sheet: Show 3 posts. */
@@ -3884,6 +3889,591 @@ button.card__talk:active {
   background: var(--pnb-surface-2);
 }
 
+/* ---- Sending feedback (PayWrite.tsx) ---- */
+
+/* What do you want to share?: the bug across the top, idea and review under
+   it, each in its kind's Nimiq colour. */
+.pay-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 24px 32px;
+}
+
+.pay-tiles__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pay-tiles__grid--odd > :first-child {
+  grid-column: 1 / -1;
+}
+
+.pay-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 128px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  transition: transform 120ms ease;
+}
+
+.pay-tile--bug { background: var(--pnb-tile-bug); color: var(--pnb-tile-ink-bug); }
+.pay-tile--idea { background: var(--pnb-tile-idea); color: var(--pnb-tile-ink-idea); }
+.pay-tile--review { background: var(--pnb-tile-review); color: var(--pnb-tile-ink-review); }
+
+.pay-tile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.pay-tile:disabled {
+  opacity: var(--pnb-tile-off);
+  cursor: default;
+}
+
+.pay-tiles__note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+  text-align: center;
+}
+
+/* Nearly the whole height, like Nimiq Pay's pushed pages: a strip of the
+   board stays in view above it. */
+.sheet--tall {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 16px);
+  max-height: none;
+  overflow: hidden;
+}
+
+.pay-write-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* What you write, then the foot with the button: at the bottom while the
+   post is short, moving down with it when it is long. */
+.pay-write {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.pay-write__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 0 24px 24px;
+}
+
+.pay-write__foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 24px 24px;
+  background: var(--pnb-bg);
+}
+
+/* One line under the button: the last post of the day, none left, private,
+   or a refusal, in Nimiq Pay's orange, never red. */
+.pay-write__line {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+  text-align: center;
+}
+
+.pay-write__line:empty {
+  display: none;
+}
+
+.pay-write__line--bad {
+  color: var(--pnb-warn);
+}
+
+/* The field: white, a grey line that turns blue while you type. */
+.pay-field,
+.pay-input {
+  width: 100%;
+  border: 1.5px solid var(--pnb-field-line);
+  border-radius: var(--pnb-radius);
+  background: var(--pnb-bg);
+  color: var(--pnb-text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  outline: none;
+}
+
+.pay-field {
+  min-height: 120px;
+  max-height: 240px;
+  padding: 14px 16px;
+  resize: none;
+  field-sizing: content;
+}
+
+.pay-input {
+  height: 48px;
+  padding: 0 16px;
+}
+
+.pay-field::placeholder,
+.pay-input::placeholder {
+  color: var(--pnb-text-quiet);
+  opacity: 1;
+}
+
+.pay-field:focus,
+.pay-input:focus {
+  border-color: var(--pnb-accent);
+}
+
+/* A small pill, 36 high: grey for Add screenshot, light blue for Me too. */
+.pay-small {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px 0 12px;
+  border-radius: 18px;
+  background: var(--pnb-surface);
+  color: var(--pnb-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.pay-small--blue {
+  padding: 0 14px;
+  background: var(--pnb-vote-on);
+  color: var(--pnb-accent);
+}
+
+.pay-small:disabled {
+  cursor: default;
+}
+
+.pay-small--blue:disabled {
+  background: var(--pnb-surface);
+  color: var(--pnb-text-quiet);
+}
+
+/* The stars of a review: five, 36 px, gold once chosen. */
+.pay-rate {
+  align-self: center;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.pay-rate__star {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--pnb-star-off);
+  transition: transform 120ms ease;
+}
+
+.pay-rate__star--on {
+  color: var(--pnb-star);
+}
+
+.pay-rate__star:active {
+  transform: scale(0.9);
+}
+
+/* A screenshot, small: a grey x to take it off, a tick once it is ready,
+   and beside it who sees it. */
+.pay-shot-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.pay-shot-pick {
+  position: relative;
+  flex: none;
+  width: 66px;
+  height: 82px;
+}
+
+.pay-shot-pick__img {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 56px;
+  height: 72px;
+  /* The top of a phone's screen is the part you recognise it by. */
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid var(--pnb-line);
+  border-radius: var(--pnb-radius);
+  background: var(--pnb-surface-2);
+}
+
+.pay-shot-pick__ready {
+  position: absolute;
+  top: 70px;
+  left: 44px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--pnb-bg);
+  border-radius: 50%;
+  background: var(--pnb-done);
+  color: var(--pnb-on-dot);
+}
+
+.pay-shot-pick__remove {
+  position: absolute;
+  top: -6px;
+  left: 40px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+
+.pay-shot-pick__remove > span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--pnb-close);
+  color: var(--pnb-on-close);
+}
+
+.pay-shot-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--pnb-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pay-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--pnb-accent);
+}
+
+/* Already on the board?: posts that sound alike, each with Me too. */
+.pay-alike {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding-top: 8px;
+}
+
+.pay-alike__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pay-alike__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--pnb-line);
+}
+
+.pay-alike__kind {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--pnb-on-dot);
+}
+
+.pay-alike__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pay-alike__text {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--pnb-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.pay-alike__meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+/* The text looks personal: a calm blue note over who sees it. */
+.pay-nudge {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--pnb-radius);
+  background: var(--pnb-accent-soft);
+  color: var(--pnb-text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pay-nudge svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--pnb-accent);
+}
+
+/* Who sees it, beside the button: Everyone in grey, or private in navy. */
+.pay-who {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-who__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px 0 12px;
+  border-radius: 16px;
+  background: var(--pnb-surface);
+  color: var(--pnb-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pay-who__chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pay-who__chip svg {
+  flex: none;
+}
+
+.pay-who__chip--private {
+  background: var(--pnb-text);
+  color: var(--pnb-bg);
+}
+
+/* Who can see this?: two rows, a radio on the right. */
+.pay-options {
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px 24px;
+}
+
+.pay-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--pnb-line);
+  text-align: left;
+}
+
+.pay-option__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--pnb-surface);
+  color: var(--pnb-text);
+}
+
+.pay-option__text,
+.pay-setting__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pay-option__text strong,
+.pay-setting__text strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--pnb-text);
+}
+
+.pay-option__text span,
+.pay-setting__text span {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-option__radio {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--pnb-field-line);
+  border-radius: 50%;
+}
+
+.pay-option[aria-checked='true'] .pay-option__radio {
+  border: 6px solid var(--pnb-text);
+}
+
+/* How others see you: the identicon, the name, posting anonymously. */
+.pay-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px 24px;
+}
+
+.pay-name__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.pay-setting {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--pnb-line);
+}
+
+/* Nimiq Pay's switch: a little smaller, no line, the knob lifted. */
+.app--pay .switch {
+  width: 44px;
+  height: 26px;
+  border: 0;
+}
+
+.app--pay .switch::after {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.app--pay .switch[aria-checked='true']::after {
+  transform: translateX(18px);
+}
+
+/* Feedback sent: one tick, a title, one line. */
+.pay-sent {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+}
+
+.pay-sent .pay-close {
+  top: 6px;
+}
+
+.pay-sent__icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--pnb-done);
+  color: var(--pnb-on-dot);
+}
+
+.pay-sent__icon--waiting {
+  background: var(--pnb-vote-on);
+  color: var(--pnb-accent);
+}
+
+.pay-sent__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.12px;
+  color: var(--pnb-text);
+}
+
+.pay-sent__text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-sent__back {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
 /* In a sheet: no grip, the grey close says how it shuts; a swipe down still
    starts on the header. The toast sits over the bar. */
 .overlay:has(.app--pay) .grip {
@@ -3911,7 +4501,9 @@ button.card__talk:active {
 @media (prefers-reduced-motion: reduce) {
   .pay-button,
   .pay-seg__opt,
-  .pay-answer__send {
+  .pay-answer__send,
+  .pay-tile,
+  .pay-rate__star {
     transition: none;
   }
 }

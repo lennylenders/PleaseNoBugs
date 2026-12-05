@@ -446,6 +446,12 @@ export function PayTag({ tone, icon, label }: { tone: string; icon: () => preact
   );
 }
 
+/** "2h ago", or a date once it is older. */
+export function longWhen(ts: number, locale: string, t: Translate): string {
+  const when = whenLabel(ts, locale);
+  return 'date' in when ? when.date : t(when.key, when.vars);
+}
+
 /**
  * How long ago, short, as a row says it: "now", "5m", "3h", "2d", then the
  * date.

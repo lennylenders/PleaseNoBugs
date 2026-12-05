@@ -30,6 +30,7 @@ import { Face } from './Face.js';
 import { Settings } from './Settings.js';
 import { Talk } from './Talk.js';
 import { PayDeleteSheet, PayTalk } from './PayTalk.js';
+import { PayChooseSheet, PaySentSheet, PayWriteSheet } from './PayWrite.js';
 import { Updates, type UpdateDraft } from './Updates.js';
 import * as Icon from './icons.js';
 import * as N from './nimiq-icons.js';
@@ -123,8 +124,12 @@ type Over =
   /** Somebody not signed in tapped Send feedback or a vote: sign in first, then `then`. */
   | { kind: 'signin'; why: 'feedback' | 'vote'; then: () => void }
   | { kind: 'logout' }
-  /** Their first post, asking for a name before it goes up. `answer` lets the post go on. */
-  | { kind: 'name'; answer: (name: string | null | undefined) => void }
+  /**
+   * Their first post, asking for a name before it goes up. `answer` lets the
+   * post go on: a name, null for none, undefined for not now; and in the
+   * Nimiq Pay style, whether to post anonymously from now on.
+   */
+  | { kind: 'name'; answer: (name: string | null | undefined, anon?: boolean) => void }
   | null;
 
 /**
@@ -433,7 +438,7 @@ export function App({
   };
 
   const send = async (draft: Draft): Promise<{ key: CopyKey | null; vars?: Record<string, string | number> } | null> => {
-    const postAnon = !names || anon;
+    let postAnon = !names || anon;
     // Once, on the first post of somebody with no name who is not posting
     // anonymously: how should others see you? Inside Nimiq Pay the wallet is
     // asked first, so a name chosen on another visit is known before asking.
@@ -446,14 +451,19 @@ export function App({
         me = (await pull())?.me;
       }
       if (!me?.name) {
-        const answer = await new Promise<string | null | undefined>((resolve) =>
-          setOver({ kind: 'name', answer: resolve }),
+        const [answer, anonNow] = await new Promise<[string | null | undefined, boolean]>((resolve) =>
+          setOver({ kind: 'name', answer: (n, a = false) => resolve([n, a]) }),
         );
         setOver(null);
         // Closed without an answer: back to the post, nothing sent.
         if (answer === undefined) return { key: null };
         writeAsked(client.project, client.address());
         chosen = answer ?? undefined;
+        // Posting anonymously, chosen right there: this post, and from now on, as in Settings.
+        if (anonNow) {
+          setAnon(true);
+          postAnon = true;
+        }
       } else {
         writeAsked(client.project, client.address());
       }
@@ -702,7 +712,7 @@ export function App({
           />
         ))}
       {over?.kind === 'logout' && <LogOutSheet t={t} onConfirm={() => void logOut()} onClose={() => setOver(null)} />}
-      {over?.kind === 'name' && (
+      {over?.kind === 'name' && look !== 'nimiq-pay' && (
         <NameSheet
           t={t}
           face={read?.me?.face}
@@ -716,7 +726,9 @@ export function App({
     </>
   );
 
-  if (view === 'sent') {
+  const pay = look === 'nimiq-pay';
+
+  if (view === 'sent' && !pay) {
     return (
       <div class="app">
         <Sent t={t} onBack={toBoard} waiting={waiting || (screen === 'sent' && !!rules?.approve)} appName={name} />
@@ -848,7 +860,7 @@ export function App({
     );
   }
 
-  if (view === 'choose' && (rules || first)) {
+  if (view === 'choose' && (rules || first) && !pay) {
     return (
       <div class="app">
         {first ? (
@@ -903,7 +915,7 @@ export function App({
     );
   }
 
-  if (view === 'compose' && rules) {
+  if (view === 'compose' && rules && !pay) {
     return (
       <div class="app">
         <header class="bar">
@@ -1007,7 +1019,7 @@ export function App({
     </>
   );
 
-  if (look === 'nimiq-pay') {
+  if (pay) {
     // A screenshot opens big inside the same sheet, with Back.
     if (over?.kind === 'shot') {
       return (
@@ -1174,6 +1186,46 @@ export function App({
             me={signedIn ? { face: read?.me?.face, src: read?.me?.face ? client.faceUrl(read.me.face) : undefined } : undefined}
             onMe={signedIn ? () => setView('settings') : read && client.canSign ? () => void signIn() : undefined}
           />
+        )}
+
+        {/* Sending feedback rises over the board: the tiles, the writing, then a calm "sent". */}
+        {view === 'choose' && rules && (
+          <PayChooseSheet
+            t={t}
+            kinds={kinds}
+            appName={name}
+            reviewed={reviewed}
+            onPick={(k) => {
+              setWriting(k);
+              setView('compose');
+            }}
+            onClose={toBoard}
+          />
+        )}
+        {view === 'compose' && rules && (
+          <PayWriteSheet
+            t={t}
+            kind={writing}
+            posts={posts}
+            likeThis={likeThis}
+            left={read?.me ? read.me.left : null}
+            perDay={rules.perDay}
+            textMax={rules.textMax}
+            appName={name}
+            locale={locale}
+            screenshots={shots}
+            onMeToo={meToo}
+            onSend={send}
+            onBack={() => setView(kinds.length > 1 ? 'choose' : 'board')}
+            onClose={toBoard}
+            naming={over?.kind === 'name' ? over.answer : undefined}
+            face={read?.me?.face}
+            faceUrl={client.faceUrl}
+            suggestName={suggestName}
+          />
+        )}
+        {view === 'sent' && (
+          <PaySentSheet t={t} waiting={waiting || (screen === 'sent' && !!rules?.approve)} appName={name} onClose={toBoard} />
         )}
 
         {toast && <div class="toast" role="status">{toast}</div>}

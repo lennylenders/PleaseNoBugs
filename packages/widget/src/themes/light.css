@@ -43,8 +43,9 @@
   --pnb-on-planned: var(--pnb-on-dot);
   --pnb-on-done: var(--pnb-on-dot);
   --pnb-on-declined: var(--pnb-on-dot);
-  /* A filled star. */
+  /* A filled star, and one not chosen yet. */
   --pnb-star: #f5a524;
+  --pnb-star-off: var(--pnb-line);
   /* The chosen filter, and the chosen status where an owner answers: a
      darker grey with bold words. A state, not an action: black (the accent)
      is for the buttons that do something. */
@@ -97,6 +98,8 @@
   --pnb-choose-link: var(--pnb-text-quiet);
   --pnb-form-quiet: var(--pnb-text-quiet);
   /* A switch, like "Post anonymously": off, its line and knob; on, and its knob. */
+  /* The line around a field you type in, before you type. */
+  --pnb-field-line: var(--pnb-line);
   --pnb-switch: var(--pnb-surface-2);
   --pnb-switch-line: var(--pnb-line);
   --pnb-switch-knob: var(--pnb-text-quiet);

@@ -13,21 +13,14 @@
 import { useState } from 'preact/hooks';
 import { authorMayAnswer, isClosed, lastWord, type Message, type Post } from '@pleasenobugs/core';
 import type { CopyKey, Translate } from '../i18n.js';
-import { whenLabel } from '../when.js';
 import { Face } from './Face.js';
 import { CodeLink, statusLabel } from './PostCard.js';
-import { AnonFace, KIND_TAG, PayHeader, PayRow, PayShot, STATUS, shortWhen } from './Pay.js';
+import { AnonFace, KIND_TAG, PayHeader, PayRow, PayShot, STATUS, longWhen, shortWhen } from './Pay.js';
 import { Sheet } from './Sheets.js';
 import * as Icon from './icons.js';
 import * as N from './nimiq-icons.js';
 
 const YOUR: Record<Post['kind'], CopyKey> = { bug: 'pay.yourBug', idea: 'pay.yourIdea', review: 'pay.yourReview' };
-
-/** "2h ago", or a date once it is older. */
-function longWhen(ts: number, locale: string, t: Translate): string {
-  const when = whenLabel(ts, locale);
-  return 'date' in when ? when.date : t(when.key, when.vars);
-}
 
 /**
  * Who said it, as a picture: the app's logo, a blue tile with the feedback

@@ -402,6 +402,32 @@ const COPY = {
   'pay.whatWallet': 'What is a Nimiq wallet?',
   'pay.whatWalletText':
     'A Nimiq wallet is your own account on Nimiq. Signing in only shows which wallet you are: it can’t move your funds.',
+  // Writing a post: the question under each kind's title, the empty field,
+  // and the button, which says what it does.
+  'pay.askBug': 'What went wrong, and where?',
+  'pay.askIdea': 'What would make it better?',
+  'pay.askReview': 'How do you like {app}?',
+  'pay.placeholderBug': 'Describe what happened',
+  'pay.placeholderIdea': 'Describe your idea',
+  'pay.placeholderReview': 'A few words about {app}',
+  'pay.postBug': 'Post bug',
+  'pay.postIdea': 'Post idea',
+  'pay.postReview': 'Post review',
+  // Who sees it, beside the button; the calm note when the text looks
+  // personal; and the line under the button once it is private.
+  'pay.whoSees': 'Who sees it',
+  'pay.nudge': 'This looks personal. Should only {app} see it? Tap Everyone to change it.',
+  'pay.privateLine': 'Only {app} sees this post and its conversation.',
+  // Once, on the first post: how others see you.
+  'pay.nameTitle': 'How others see you',
+  'pay.nameSub': 'Only once. Change it in Settings.',
+  'pay.anonNote': 'Others see a grey hexagon instead of your name.',
+  // After sending: on the board now, or once the app approved it.
+  'pay.sent': 'Feedback sent',
+  'pay.sentText': 'It is on the board now. You get a note when {app} answers.',
+  'pay.sentWaiting': 'Sent, waiting for approval',
+  'pay.sentWaitingText': '{app} checks new posts first. Yours shows up on the board once it is approved.',
+  'pay.sentBack': 'Back to the board in a moment',
 } satisfies Record<string, string>;
 
 export type CopyKey = keyof typeof COPY;

@@ -16,12 +16,18 @@ export function Sheet({
   label,
   onClose,
   pay = false,
+  tall = false,
+  onScrim = onClose,
   children,
 }: {
   label: string;
   onClose: () => void;
   /** The Nimiq Pay style's sheet: no grip, its own header and sides. */
   pay?: boolean;
+  /** Nearly the whole height, like Nimiq Pay's pushed pages: writing a post. */
+  tall?: boolean;
+  /** What a tap beside the sheet does; null keeps it open, so a stray tap never throws away what somebody wrote. */
+  onScrim?: (() => void) | null;
   children: preact.ComponentChildren;
 }) {
   useEffect(() => {
@@ -33,9 +39,9 @@ export function Sheet({
   }, [onClose]);
 
   return (
-    <div class="scrim" onClick={onClose}>
+    <div class="scrim" onClick={onScrim ?? undefined}>
       <div
-        class={pay ? 'sheet sheet--pay' : 'sheet'}
+        class={`sheet${pay ? ' sheet--pay' : ''}${tall ? ' sheet--tall' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={label}
