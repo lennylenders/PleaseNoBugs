@@ -27,7 +27,7 @@ const YOUR: Record<Post['kind'], CopyKey> = { bug: 'pay.yourBug', idea: 'pay.you
  * glyph unless the board has a logo of its own, or the author's identicon
  * (a grey hexagon for somebody anonymous).
  */
-function Picture({
+export function PayPicture({
   m,
   post,
   logo,
@@ -218,7 +218,12 @@ export function PayTalk({
   const standing = version
     ? t(post.kind === 'idea' ? 'fix.inIdea' : 'fix.in', { version })
     : status && t(statusLabel(post, status.label));
-  const sub = standing ? `${standing} · ${shortWhen(post.at, locale, t)}` : longWhen(post.at, locale, t);
+  // A private post that nothing happened to yet says so first: "Private · now".
+  const sub = standing
+    ? `${standing} · ${shortWhen(post.at, locale, t)}`
+    : post.private
+      ? `${t('private.badge')} · ${shortWhen(post.at, locale, t)}`
+      : longWhen(post.at, locale, t);
   const link = post.status === 'done' ? post.fix?.link : undefined;
 
   return (
@@ -231,6 +236,12 @@ export function PayTalk({
         onClose={onClose}
       />
       <div class="scroll pay-scroll pay-talk">
+        {post.private && (
+          <p class="pay-note">
+            <N.Lock size={16} />
+            <span>{t('pay.privateTalk', { app: appName })}</span>
+          </p>
+        )}
         <ul class="pay-list">
           <PayRow
             post={post}
@@ -254,12 +265,6 @@ export function PayTalk({
             )}
           </div>
         )}
-        {post.private && (
-          <p class="pay-talk__private">
-            <N.Lock size={16} />
-            <span>{t('private.talkNote', { app: appName })}</span>
-          </p>
-        )}
 
         {/* Your own post that nobody answered yet: say so, so the empty page is not a riddle. */}
         {(thread.length > 0 || waiting) && <hr class="pay-talk__line" />}
@@ -270,7 +275,7 @@ export function PayTalk({
             <ol class="pay-msgs">
               {thread.map((m) => (
                 <li key={m.id} class="pay-msg">
-                  <Picture m={m} post={post} logo={logo} faceUrl={faceUrl} />
+                  <PayPicture m={m} post={post} logo={logo} faceUrl={faceUrl} />
                   <div class="pay-msg__body">
                     <span class="pay-msg__who">
                       <strong>

@@ -19,7 +19,7 @@ import * as Icon from './icons.js';
  * A screenshot as a URL to show, fetched when the page opens and let go when
  * it closes, so a picture of somebody's screen lives no longer than the look.
  */
-function useShot(load: (() => Promise<Blob | null>) | null): string | 'loading' | 'failed' | null {
+export function useShot(load: (() => Promise<Blob | null>) | null): string | 'loading' | 'failed' | null {
   const [url, setUrl] = useState<string | 'loading' | 'failed' | null>(load ? 'loading' : null);
   useEffect(() => {
     if (!load) return;
@@ -41,7 +41,7 @@ function useShot(load: (() => Promise<Blob | null>) | null): string | 'loading' 
 }
 
 /** The four states, in the order a post travels through them. */
-const STATUSES: { status: PostStatus; label: CopyKey }[] = [
+export const STATUSES: { status: PostStatus; label: CopyKey }[] = [
   { status: 'open', label: 'board.statusOpen' },
   { status: 'planned', label: 'board.statusPlanned' },
   { status: 'done', label: 'board.statusDone' },
@@ -62,6 +62,77 @@ export interface ManageChange {
   approved?: boolean;
   /** Only for a bug or an idea saved as done: where the fix is, `{}` for nowhere. */
   fix?: PostFix;
+}
+
+/**
+ * What an owner is changing on a post, and the one save it becomes. Shared by
+ * both layouts.
+ */
+export function useManage(post: Post) {
+  const [status, setStatus] = useState<PostStatus>(post.status);
+  const thread = post.thread ?? [];
+  const last = lastWord(thread);
+  // The app's own last word, which it may still change: on a review always,
+  // since that is its one answer; elsewhere only until the author answers.
+  const appLast = post.kind === 'review' ? thread.find((m) => m.from === 'app' && !m.hidden) : last?.from === 'app' ? last : undefined;
+  const [editing, setEditing] = useState<Message | null>(post.kind === 'review' ? (appLast ?? null) : null);
+  const [message, setMessage] = useState(editing?.text ?? '');
+  const [hidden, setHidden] = useState(!!post.hidden);
+  const [shotOff, setShotOff] = useState(post.shotFor === 'off');
+  const [approved, setApproved] = useState(false);
+  const [version, setVersion] = useState(post.fix?.version ?? '');
+  const [link, setLink] = useState(post.fix?.link ?? '');
+  // A fix is for a bug or an idea, once it is done.
+  const fixing = status === 'done' && post.kind !== 'review';
+  const cleanVer = cleanVersion(version);
+  const cleanLink = cleanCodeLink(link);
+  const wrong = fixing && (cleanVer === null || cleanLink === null);
+  // Whether the author agreed to the board, so an owner may switch it.
+  const switchable = !!post.shot && (post.shotFor === 'board' || post.shotFor === 'off');
+  const shotWho: CopyKey =
+    post.shotFor === 'owners' ? 'board.shotForOwners' : shotOff ? 'board.shotForOff' : 'board.shotForBoard';
+
+  /** All of it as one save. */
+  const change = (): ManageChange => ({
+    status,
+    // Only what changes something: an empty box says nothing, and
+    // the same words again are not a new message.
+    ...(message.trim() && message.trim() !== editing?.text
+      ? { message: { text: message.trim(), ...(editing ? { edit: editing.id } : {}) } }
+      : {}),
+    hidden,
+    ...(switchable ? { shotOff } : {}),
+    ...(post.pending && approved ? { approved: true } : {}),
+    ...(fixing ? { fix: { ...(cleanVer ? { version: cleanVer } : {}), ...(cleanLink ? { link: cleanLink } : {}) } } : {}),
+  });
+
+  return {
+    status,
+    setStatus,
+    thread,
+    appLast,
+    editing,
+    setEditing,
+    message,
+    setMessage,
+    hidden,
+    setHidden,
+    shotOff,
+    setShotOff,
+    approved,
+    setApproved,
+    version,
+    setVersion,
+    link,
+    setLink,
+    fixing,
+    cleanVer,
+    cleanLink,
+    wrong,
+    switchable,
+    shotWho,
+    change,
+  };
 }
 
 /**
@@ -119,29 +190,34 @@ export function Manage({
   onHideMessage: (m: Message, hidden: boolean) => void;
   onBack: () => void;
 }) {
-  const [status, setStatus] = useState<PostStatus>(post.status);
-  const thread = post.thread ?? [];
-  const last = lastWord(thread);
-  // The app's own last word, which it may still change: on a review always,
-  // since that is its one answer; elsewhere only until the author answers.
-  const appLast = post.kind === 'review' ? thread.find((m) => m.from === 'app' && !m.hidden) : last?.from === 'app' ? last : undefined;
-  const [editing, setEditing] = useState<Message | null>(post.kind === 'review' ? (appLast ?? null) : null);
-  const [message, setMessage] = useState(editing?.text ?? '');
+  const {
+    status,
+    setStatus,
+    thread,
+    appLast,
+    editing,
+    setEditing,
+    message,
+    setMessage,
+    hidden,
+    setHidden,
+    shotOff,
+    setShotOff,
+    approved,
+    setApproved,
+    version,
+    setVersion,
+    link,
+    setLink,
+    fixing,
+    cleanVer,
+    cleanLink,
+    wrong,
+    switchable,
+    shotWho,
+    change,
+  } = useManage(post);
   const who = post.who ?? post.short ?? t('talk.author');
-  const [hidden, setHidden] = useState(!!post.hidden);
-  const [shotOff, setShotOff] = useState(post.shotFor === 'off');
-  const [approved, setApproved] = useState(false);
-  const [version, setVersion] = useState(post.fix?.version ?? '');
-  const [link, setLink] = useState(post.fix?.link ?? '');
-  // A fix is for a bug or an idea, once it is done.
-  const fixing = status === 'done' && post.kind !== 'review';
-  const cleanVer = cleanVersion(version);
-  const cleanLink = cleanCodeLink(link);
-  const wrong = fixing && (cleanVer === null || cleanLink === null);
-  // Whether the author agreed to the board, so an owner may switch it.
-  const switchable = post.shot && (post.shotFor === 'board' || post.shotFor === 'off');
-  const shotWho: CopyKey =
-    post.shotFor === 'owners' ? 'board.shotForOwners' : shotOff ? 'board.shotForOff' : 'board.shotForBoard';
   const context = post.context ? Object.entries(post.context) : [];
   const shot = useShot(post.shot ? loadShot : null);
 
@@ -333,22 +409,7 @@ export function Manage({
             type="button"
             class="btn"
             disabled={wrong}
-            onClick={() =>
-              onSave({
-                status,
-                // Only what changes something: an empty box says nothing, and
-                // the same words again are not a new message.
-                ...(message.trim() && message.trim() !== editing?.text
-                  ? { message: { text: message.trim(), ...(editing ? { edit: editing.id } : {}) } }
-                  : {}),
-                hidden,
-                ...(switchable ? { shotOff } : {}),
-                ...(post.pending && approved ? { approved: true } : {}),
-                ...(fixing
-                  ? { fix: { ...(cleanVer ? { version: cleanVer } : {}), ...(cleanLink ? { link: cleanLink } : {}) } }
-                  : {}),
-              })
-            }
+            onClick={() => onSave(change())}
           >
             {t('board.save')}
           </button>

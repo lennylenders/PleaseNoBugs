@@ -452,6 +452,25 @@ const COPY = {
   'pay.logOutSub': 'You can sign in again any time.',
   'pay.staySignedIn': 'Stay signed in',
   'pay.inNimiqPay': 'Signed in with your Nimiq Pay wallet.',
+  // The developer's side: answering a post.
+  'pay.whoseBug': "{who}'s bug",
+  'pay.whoseIdea': "{who}'s idea",
+  'pay.whoseReview': "{who}'s review",
+  'pay.privateTalk': 'Only you and {app} see this post and its conversation.',
+  'pay.waitingOne': '1 person waits for your answer',
+  'pay.waitingMany': '{n} people wait for your answer',
+  'pay.waitingSub': 'Their posts say Waits for you.',
+  'pay.privateAnswer': 'Only you and {who} see this post and your answer.',
+  'pay.sentWith': 'Sent with {what}',
+  'pay.status': 'Status',
+  'pay.fix': 'Fix',
+  'pay.fixVersion': 'Version, like 1.4.2',
+  'pay.fixLink': 'Link to the fix on GitHub or GitLab',
+  'pay.approve': 'Put it on the board',
+  'pay.approveNote': 'It waits for your approval. Nobody else sees it yet.',
+  'pay.authorGets': 'Whoever wrote it gets a note on the board.',
+  'pay.takeOff': 'Take it off the board',
+  'pay.putBack': 'Put it back on the board',
 } satisfies Record<string, string>;
 
 export type CopyKey = keyof typeof COPY;

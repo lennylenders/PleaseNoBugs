@@ -33,6 +33,7 @@ import { PayDeleteSheet, PayTalk } from './PayTalk.js';
 import { PayChooseSheet, PaySentSheet, PayWriteSheet } from './PayWrite.js';
 import { PayUpdates } from './PayUpdates.js';
 import { PayLogOutSheet, PaySettings } from './PaySettings.js';
+import { PayManage } from './PayManage.js';
 import { Updates, type UpdateDraft } from './Updates.js';
 import * as Icon from './icons.js';
 import * as N from './nimiq-icons.js';
@@ -786,6 +787,32 @@ export function App({
   }
 
   const managed = view === 'manage' && owner ? posts.find((p) => p.id === managing) : undefined;
+  if (managed && rules && pay) {
+    return (
+      <div class="app app--pay">
+        <PayManage
+          key={managed.id}
+          t={t}
+          post={managed}
+          appName={name}
+          locale={locale}
+          replyMax={rules.replyMax}
+          logo={logo}
+          faceUrl={client.faceUrl}
+          loadShot={async () => {
+            const res = await client.shot(managed.id);
+            return res.ok ? res.data : null;
+          }}
+          onVote={managed.private || managed.pending ? undefined : (up) => void vote(managed.id, up)}
+          onSave={(change) => void manage(managed, change)}
+          onHideMessage={(m, hidden) => void hideMessage(managed, m, hidden)}
+          onBack={toBoard}
+          onClose={onClose}
+        />
+        {toast && <div class="toast" role="status">{toast}</div>}
+      </div>
+    );
+  }
   if (managed && rules) {
     return (
       <div class="app">
@@ -1147,8 +1174,8 @@ export function App({
           {!narrowed && waitingCount > 0 && (
             <PayNotice
               tone="warn"
-              title={waitingCount === 1 ? t('owner.waitingOne') : t('owner.waitingMany', { n: waitingCount })}
-              text={t('owner.showThese')}
+              title={waitingCount === 1 ? t('pay.waitingOne') : t('pay.waitingMany', { n: waitingCount })}
+              text={t('pay.waitingSub')}
               icon={<N.Replies size={18} />}
               onOpen={() => setFilter({ ...NO_FILTER, own: ['waiting'] })}
             />
@@ -1280,7 +1307,13 @@ export function App({
           <PaySentSheet t={t} waiting={waiting || (screen === 'sent' && !!rules?.approve)} appName={name} onClose={toBoard} />
         )}
 
-        {toast && <div class="toast" role="status">{toast}</div>}
+        {toast && (
+          <div class="toast" role="status">
+            {/* Sent privately: a tick, like Nimiq Pay's own "done" toasts. */}
+            {toast === t('private.sent', { app: name }) && <N.Check size={16} />}
+            {toast}
+          </div>
+        )}
         {boardSheets}
       </div>
     );
