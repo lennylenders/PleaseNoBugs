@@ -424,7 +424,13 @@ section + section { padding-top: 0; }
 }
 .tour-title--away { opacity: 0; }
 /* The end: the whole story in three steps, and on to making it yours, or
-   watching it again. The board stays in view under it. */
+   watching it again. The board stays under it, darker and softened, so the
+   words read clean over it rather than over its cards. */
+.tour-end {
+  background: rgba(0, 0, 0, 0.74);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
 .tour-end b { max-width: 13em; font-size: clamp(30px, 5vw, 60px); }
 /* A line breaks between the three steps, never inside one. */
 .tour-end b span { white-space: nowrap; }
@@ -544,7 +550,9 @@ section + section { padding-top: 0; }
    stood once they are gone (4), all over the place (5), and each on the
    board as a row (6). `--sx`/`--sy` is where it starts, small, beside the
    head; `--x`/`--y` where it grows to. It grows from its bottom corner by
-   the head: its left one, or its right one for a bubble left of the head. */
+   the head: its left one, or its right one for a bubble left of the head.
+   `--row` is its row on the board: the highest on the page the top row and
+   the first to go, so on their way none crosses another. */
 .ti-bubble {
   position: absolute;
   /* Over the board they land on. */
@@ -596,11 +604,11 @@ section + section { padding-top: 0; }
 .tour[data-intro='5'] .ti-bubble { opacity: 1; filter: grayscale(1) brightness(0.72) opacity(0.65); }
 .tour[data-intro='6'] .ti-bubble {
   animation:
-    ti-fly 800ms cubic-bezier(0.5, 0, 0.2, 1) calc(1000ms + var(--i) * 160ms) both,
-    ti-age 800ms ease calc(1000ms + var(--i) * 160ms) reverse both;
+    ti-fly 800ms cubic-bezier(0.5, 0, 0.2, 1) calc(700ms + var(--row) * 260ms) both,
+    ti-age 800ms ease calc(700ms + var(--row) * 260ms) reverse both;
 }
-.tour[data-intro='6'] .ti-from { animation: ti-fade 200ms ease calc(1600ms + var(--i) * 160ms) reverse both; }
-.tour[data-intro='6'] .ti-to { animation: ti-fade 200ms ease calc(1600ms + var(--i) * 160ms) both; }
+.tour[data-intro='6'] .ti-from { animation: ti-fade 200ms ease calc(1300ms + var(--row) * 260ms) reverse both; }
+.tour[data-intro='6'] .ti-to { animation: ti-fade 200ms ease calc(1300ms + var(--row) * 260ms) both; }
 
 /* Scene 4's round button: the widget's own look, copied in where the real
    one sits (tour.js), popped up big, with a ring going out from it. */
@@ -754,7 +762,7 @@ section + section { padding-top: 0; }
   }
   to {
     left: calc(100% - 16px - var(--bw) + 10px);
-    top: calc(var(--bt, 58px) + 54px + var(--i) * 46px);
+    top: calc(var(--bt, 58px) + 54px + var(--row) * 46px);
     width: calc(var(--bw) - 20px);
     height: 40px;
     opacity: 1;

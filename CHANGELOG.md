@@ -10,6 +10,12 @@ shows above the list.
 
 ## [Unreleased]
 
+### Fixed
+
+- On a computer, the question "How should others see you?" before a first
+  post no longer hides its "Save and post" button below a short panel: the
+  panel grows to hold it.
+
 ## [0.7.0] - 2026-12-04
 
 Private posts for what is nobody else's business, a calm Updates list, a

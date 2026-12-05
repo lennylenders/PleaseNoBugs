@@ -2334,6 +2334,13 @@ button {
   .overlay .sent {
     min-height: 420px;
   }
+
+  /* A sheet over a short screen (the name asked over the form, before a
+     first post): the panel grows to hold it, rather than the sheet scrolling
+     its button out of sight. Never past the window. */
+  .overlay .app:has(.scrim) {
+    min-height: min(480px, calc(100vh - 48px));
+  }
 }
 
 /* The round button from the design: a 40px disc with the glyph in it. */
