@@ -3167,6 +3167,7 @@ button.card__talk:active {
 }
 
 .pay-filter__label {
+  margin: 0;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
@@ -3519,6 +3520,254 @@ button.card__talk:active {
   border-radius: 26px;
 }
 
+/* Red, only to confirm throwing away or logging out. */
+.pay-button--danger {
+  background: var(--pnb-danger-fill);
+  color: var(--pnb-on-danger);
+}
+
+/* The way out of a modal, in words: Keep it. */
+.pay-button--text {
+  width: 100%;
+  height: 52px;
+  color: var(--pnb-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.pay-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 24px 24px;
+}
+
+/* ---- A post on its own page (PayTalk.tsx) ---- */
+
+.pay-talk {
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+/* On its own page the post shows whole. */
+.pay-row--page .pay-row__text {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+
+.pay-talk__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.pay-talk__tools .code-link {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Throw away: quiet and grey; red is kept for the button that really does it. */
+.pay-talk__delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  color: var(--pnb-text-quiet);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pay-talk__private {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-talk__private svg {
+  flex: none;
+}
+
+.pay-talk__line {
+  flex: none;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--pnb-line);
+}
+
+.pay-talk__thread {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* A reply, with no bubble: who said it as a picture, a name and a time, then
+   the words in navy. */
+.pay-msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pay-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.pay-msg > :first-child {
+  flex: none;
+}
+
+.pay-msg__app,
+.pay-msg__logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.pay-msg__app {
+  display: grid;
+  place-items: center;
+  background: var(--pnb-accent);
+  color: var(--pnb-on-accent);
+}
+
+.pay-msg__logo {
+  object-fit: contain;
+}
+
+.pay-msg__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pay-msg__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-msg__who strong {
+  font-weight: 600;
+  color: var(--pnb-text);
+}
+
+.pay-msg__text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--pnb-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pay-msg__actions {
+  display: flex;
+  gap: 16px;
+}
+
+.pay-msg__actions .pay-link {
+  height: 32px;
+}
+
+/* Who answers next, or that it is closed: one quiet line in the middle. */
+.pay-talk__next {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+  text-align: center;
+}
+
+/* Writing back, in a white footer like Nimiq Pay's message field. */
+.pay-foot {
+  flex-shrink: 0;
+  padding: 12px 24px calc(24px + var(--_bottom));
+  background: var(--pnb-bg);
+}
+
+.pay-foot__edit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-answer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.pay-answer__field {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 136px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--pnb-surface);
+  color: var(--pnb-text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: none;
+  field-sizing: content;
+  outline: none;
+}
+
+.pay-answer__field::placeholder {
+  color: var(--pnb-text-quiet);
+  opacity: 1;
+}
+
+.pay-answer__field:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--pnb-accent);
+}
+
+.pay-answer__send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--pnb-accent-fill);
+  color: var(--pnb-on-accent);
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.pay-answer__send:disabled {
+  opacity: 0.45;
+}
+
+.pay-answer__send:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
 /* A calm note in place of the list, in the middle of what is left. */
 .pay-empty {
   display: flex;
@@ -3615,7 +3864,8 @@ button.card__talk:active {
 
 @media (prefers-reduced-motion: reduce) {
   .pay-button,
-  .pay-seg__opt {
+  .pay-seg__opt,
+  .pay-answer__send {
     transition: none;
   }
 }

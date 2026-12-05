@@ -382,6 +382,17 @@ const COPY = {
   'pay.filterYours': 'Yours',
   // Search and filters found nothing.
   'pay.noneText': 'Nothing matches your search and filters.',
+  // A post's own page: its title for its author, their name in the
+  // conversation, the box to write back in, and who answers next.
+  'pay.yourBug': 'Your bug',
+  'pay.yourIdea': 'Your idea',
+  'pay.yourReview': 'Your review',
+  'pay.you': 'You',
+  'pay.writeBack': 'Write back once',
+  'pay.next': 'You wrote back. {app} answers next.',
+  'pay.notYet': '{app} has not answered yet.',
+  // The quiet way out of "Throw this away?".
+  'pay.keep': 'Keep it',
 } satisfies Record<string, string>;
 
 export type CopyKey = keyof typeof COPY;

@@ -350,13 +350,13 @@ export function PayNotice({
 }
 
 /** What each status is called and drawn with on a row. `open` has none: nothing happened yet. */
-const STATUS: Partial<Record<PostStatus, { icon: () => preact.JSX.Element; label: CopyKey }>> = {
+export const STATUS: Partial<Record<PostStatus, { icon: () => preact.JSX.Element; label: CopyKey }>> = {
   planned: { icon: () => <N.Planned size={13} />, label: 'board.statusPlanned' },
   done: { icon: () => <N.Check size={13} />, label: 'board.statusDone' },
   declined: { icon: () => <N.NotDoing size={13} />, label: 'board.statusDeclined' },
 };
 
-const KIND_TAG = {
+export const KIND_TAG = {
   bug: { icon: () => <Icon.Bug size={10} />, label: 'board.kindBug' },
   idea: { icon: () => <Icon.Idea size={10} />, label: 'board.kindIdea' },
   review: { icon: () => <N.Star size={13} />, label: 'board.kindReview' },
@@ -379,7 +379,7 @@ export function PayTag({ tone, icon, label }: { tone: string; icon: () => preact
  * How long ago, short, as a row says it: "now", "5m", "3h", "2d", then the
  * date.
  */
-function shortWhen(ts: number, locale: string, t: Translate): string {
+export function shortWhen(ts: number, locale: string, t: Translate): string {
   const when = whenLabel(ts, locale);
   if ('date' in when) return when.date;
   const short = { 'time.now': 'time.short.now', 'time.min': 'time.short.min', 'time.hour': 'time.short.hour', 'time.day': 'time.short.day' } as const;
@@ -407,7 +407,8 @@ export function PayRow({
   post: Post;
   t: Translate;
   locale: string;
-  onOpen: () => void;
+  /** Absent on the post's own page: the text is no button there, and shows whole. */
+  onOpen?: () => void;
   /** Absent on a read-only board: the count shows, with nothing to tap. */
   onVote?: (up: boolean) => void;
   shotUrl?: string;
@@ -421,13 +422,14 @@ export function PayRow({
   const kind = KIND_TAG[post.kind];
   const status = STATUS[post.status];
   const talk = shownThread(post.thread).length;
+  const Open = onOpen ? 'button' : 'div';
   return (
-    <li class={`pay-row${post.hidden || post.pending ? ' pay-row--off' : ''}`}>
+    <li class={`pay-row${post.hidden || post.pending ? ' pay-row--off' : ''}${onOpen ? '' : ' pay-row--page'}`}>
       <span class="pay-row__who" onClick={onOpen}>
         {post.face ? <Face code={post.face} src={faceUrl} size={40} /> : <AnonFace />}
       </span>
       <div class="pay-row__body">
-        <button type="button" class="pay-row__open" onClick={onOpen}>
+        <Open {...(onOpen ? { type: 'button' as const, onClick: onOpen } : {})} class="pay-row__open">
           <span class="pay-row__text">
             <Marked text={post.text} query={query} />
           </span>
@@ -476,7 +478,7 @@ export function PayRow({
               </>
             )}
           </span>
-        </button>
+        </Open>
         {shotUrl && !broken && (
           <button type="button" class="pay-row__shot" aria-label={t('board.shotOpen')} onClick={onShot}>
             <img src={shotUrl} alt={t('board.shot')} loading="lazy" onError={() => setBroken(true)} />

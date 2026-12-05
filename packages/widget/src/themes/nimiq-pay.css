@@ -26,6 +26,8 @@
   --pnb-accent-soft: #e6f3fa;
   --pnb-on-accent: #ffffff;
   --pnb-danger: #d94432;
+  /* The one red button, to throw a post away or log out: Nimiq's red. */
+  --pnb-danger-fill: radial-gradient(100% 100% at bottom right, #cc3047, #d94432);
   /* Kinds and statuses, each a small disc: red only for bugs, green for
      ideas, blue for planned and fixed, grey not doing, navy reviews. */
   --pnb-bug: #d94432;

@@ -29,6 +29,7 @@ import { DeleteSheet, FilterSheet, LogOutSheet, NameSheet, ShotSheet, SignInShee
 import { Face } from './Face.js';
 import { Settings } from './Settings.js';
 import { Talk } from './Talk.js';
+import { PayDeleteSheet, PayTalk } from './PayTalk.js';
 import { Updates, type UpdateDraft } from './Updates.js';
 import * as Icon from './icons.js';
 import * as N from './nimiq-icons.js';
@@ -758,6 +759,41 @@ export function App({
   }
 
   const talkingTo = view === 'talk' ? posts.find((p) => p.id === talking) : undefined;
+  if (talkingTo && rules && look === 'nimiq-pay') {
+    return (
+      <div class="app app--pay">
+        <PayTalk
+          post={talkingTo}
+          appName={name}
+          t={t}
+          locale={locale}
+          replyMax={rules.replyMax}
+          logo={logo}
+          faceUrl={client.faceUrl}
+          shotUrl={onBoard(talkingTo) ? client.shotUrl(talkingTo.id) : undefined}
+          onBack={toBoard}
+          onClose={onClose}
+          onVote={readonly || talkingTo.private ? undefined : (up) => void vote(talkingTo.id, up)}
+          onDelete={talkingTo.mine ? () => setOver({ kind: 'delete', post: talkingTo }) : undefined}
+          onSay={(text) => sayUnder(talkingTo, text)}
+          onEdit={(m, text) => editUnder(talkingTo, m, text)}
+          onUnsay={(m) => unsayUnder(talkingTo, m)}
+        />
+        {toast && <div class="toast" role="status">{toast}</div>}
+        {over?.kind === 'delete' && (
+          <PayDeleteSheet
+            t={t}
+            onConfirm={() => {
+              toBoard();
+              void remove(over.post);
+            }}
+            onClose={() => setOver(null)}
+          />
+        )}
+        {sheets}
+      </div>
+    );
+  }
   if (talkingTo && rules) {
     return (
       <div class="app">
@@ -929,9 +965,12 @@ export function App({
   /** The sheets over the board, in both layouts. */
   const boardSheets = (
     <>
-      {over?.kind === 'delete' && (
-        <DeleteSheet t={t} onConfirm={() => void remove(over.post)} onClose={() => setOver(null)} />
-      )}
+      {over?.kind === 'delete' &&
+        (look === 'nimiq-pay' ? (
+          <PayDeleteSheet t={t} onConfirm={() => void remove(over.post)} onClose={() => setOver(null)} />
+        ) : (
+          <DeleteSheet t={t} onConfirm={() => void remove(over.post)} onClose={() => setOver(null)} />
+        ))}
       {over?.kind === 'filter' &&
         rules &&
         (() => {

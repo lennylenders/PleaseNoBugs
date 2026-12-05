@@ -22,8 +22,10 @@
   --pnb-accent-fill: var(--pnb-accent);
   --pnb-on-accent: #ffffff;
   --pnb-danger: #d23b2f;
-  /* What is written on a danger button (Delete). */
+  /* What is written on a danger button (Delete), and what it is painted
+     with: the danger colour, unless a theme wants a gradient there. */
   --pnb-on-danger: #ffffff;
+  --pnb-danger-fill: var(--pnb-danger);
   /* The chips: a bug red, an idea purple, a review orange like its star,
      Done in teal and the rest a quiet grey. */
   --pnb-bug: #e5484d;
