@@ -124,6 +124,9 @@
   --pnb-tile-glyph-review: var(--pnb-tile-ink-review);
   /* The box the tile's glyph sits in: room for a disc, or just the glyph. */
   --pnb-tile-icon: 44px;
+  /* How a tile that cannot be picked (a review already written) fades:
+     half, unless a theme keeps its colour whole and lets its note say why. */
+  --pnb-tile-off: 0.55;
   /* The chosen half of Top/New, and its words. */
   --pnb-order-on: var(--pnb-surface);
   --pnb-on-order: var(--pnb-text);

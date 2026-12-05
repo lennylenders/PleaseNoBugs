@@ -19,7 +19,7 @@
   --pnb-text-quiet: #797b91;
   /* The one accent: Nimiq blue, and its gradient on the button that acts.
      The gradients here are Nimiq's own (nimiq-style: --nimiq-light-blue-bg,
-     --nimiq-red-bg, --nimiq-green-bg, --nimiq-gold-bg). */
+     --nimiq-red-bg, --nimiq-green-bg). */
   --pnb-accent: #0582ca;
   --pnb-accent-fill: radial-gradient(100% 100% at bottom right, #265dd7, #0582ca);
   --pnb-accent-shadow: 0 6px 14px rgba(31, 35, 72, 0.15);
@@ -29,20 +29,23 @@
   /* The one red button, to throw a post away or log out: Nimiq's red. */
   --pnb-danger-fill: radial-gradient(100% 100% at bottom right, #cc3047, #d94432);
   /* Kinds and statuses, each a small disc: red only for bugs, green for
-     ideas, blue for planned and fixed, grey not doing, navy reviews. */
+     ideas, blue for planned and fixed, grey not doing, and reviews in the
+     gold of Nimiq's logo (nimiq-style: --nimiq-gold). */
   --pnb-bug: #d94432;
   --pnb-idea: #21bca5;
-  --pnb-review: #1f2348;
+  --pnb-review: #e9b213;
   --pnb-planned: #0582ca;
   --pnb-done: #0582ca;
   --pnb-declined: #8f91a3;
-  /* Gold is the rating's: the stars, and the tile you write a review on. */
+  /* Gold is the rating's: the stars, the review disc, and the tile you
+     write a review on. */
   --pnb-star: #e9b213;
-  /* The tiles you pick a kind on: each in its kind's Nimiq gradient, red,
-     green and gold. */
+  /* The tiles you pick a kind on: bugs and ideas in their kind's Nimiq
+     gradient, red and green; reviews flat in the logo's gold, like their
+     disc. A tile you cannot pick keeps its colour: its note says why. */
   --pnb-tile-bug: radial-gradient(100% 100% at bottom right, #cc3047, #d94432);
   --pnb-tile-idea: radial-gradient(100% 100% at bottom right, #41a38e, #21bca5);
-  --pnb-tile-review: radial-gradient(100% 100% at bottom right, #ec991c, #e9b213);
+  --pnb-tile-off: 1;
   /* Orange, Nimiq Pay's warning: an error that is nobody's fault, or an
      answer that waits. Never red. */
   --pnb-warn: #fc8702;

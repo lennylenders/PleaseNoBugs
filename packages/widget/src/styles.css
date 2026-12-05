@@ -1089,7 +1089,7 @@ button {
 }
 
 .tile:disabled {
-  opacity: 0.55;
+  opacity: var(--pnb-tile-off);
   cursor: default;
 }
 
