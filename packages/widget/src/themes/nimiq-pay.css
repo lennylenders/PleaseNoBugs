@@ -17,9 +17,11 @@
   /* Ink: Nimiq navy, and a quieter step of it. */
   --pnb-text: #1f2348;
   --pnb-text-quiet: #797b91;
-  /* The one accent: Nimiq blue, and its gradient on the button that acts. */
+  /* The one accent: Nimiq blue, and its gradient on the button that acts.
+     The gradients here are Nimiq's own (nimiq-style: --nimiq-light-blue-bg,
+     --nimiq-red-bg, --nimiq-green-bg, --nimiq-gold-bg). */
   --pnb-accent: #0582ca;
-  --pnb-accent-fill: radial-gradient(100% 100% at 100% 100%, #265dd7 0%, #1670d1 50%, #0582ca 100%);
+  --pnb-accent-fill: radial-gradient(100% 100% at bottom right, #265dd7, #0582ca);
   --pnb-accent-shadow: 0 6px 14px rgba(31, 35, 72, 0.15);
   --pnb-accent-soft: #e6f3fa;
   --pnb-on-accent: #ffffff;
@@ -34,7 +36,11 @@
   --pnb-declined: #8f91a3;
   /* Gold is the rating's: the stars, and the tile you write a review on. */
   --pnb-star: #e9b213;
-  --pnb-tile-review: #e9b213;
+  /* The tiles you pick a kind on: each in its kind's Nimiq gradient, red,
+     green and gold. */
+  --pnb-tile-bug: radial-gradient(100% 100% at bottom right, #cc3047, #d94432);
+  --pnb-tile-idea: radial-gradient(100% 100% at bottom right, #41a38e, #21bca5);
+  --pnb-tile-review: radial-gradient(100% 100% at bottom right, #ec991c, #e9b213);
   /* Orange, Nimiq Pay's warning: an error that is nobody's fault, or an
      answer that waits. Never red. */
   --pnb-warn: #fc8702;
