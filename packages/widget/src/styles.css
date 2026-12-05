@@ -4474,6 +4474,305 @@ button.card__talk:active {
   color: var(--pnb-text-quiet);
 }
 
+/* ---- After you posted: fixed notes and Updates (PayUpdates.tsx) ---- */
+
+/* An idea built: its own green, with its sprout. */
+.pay-notice--idea .pay-notice__icon {
+  background: color-mix(in srgb, var(--pnb-idea) 14%, var(--pnb-bg));
+  color: var(--pnb-idea);
+}
+
+/* The post under a fixed note's title: two lines at most. */
+.pay-notice__sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* Several fixed: the newest on top, the others peeking out under it, each a
+   little narrower, like a pile of Nimiq Pay's notification cards. */
+.pay-stack {
+  position: relative;
+  margin: 8px 0;
+}
+
+.pay-stack[data-under='1'] {
+  padding-bottom: 6px;
+}
+
+.pay-stack[data-under='2'] {
+  padding-bottom: 12px;
+}
+
+.pay-stack > .pay-notice {
+  position: relative;
+  margin: 0;
+}
+
+.pay-stack__peek {
+  position: absolute;
+  inset: 6px 8px 0;
+  border-radius: var(--pnb-radius);
+  background: var(--pnb-bg);
+  box-shadow: var(--pnb-lift);
+}
+
+.pay-stack[data-under='2'] .pay-stack__peek {
+  bottom: 6px;
+}
+
+.pay-stack[data-under='2'] .pay-stack__peek--2 {
+  inset: 12px 16px 0;
+}
+
+/* Updates, like Nimiq Pay's changelog: the open one written out, the others
+   as rows with the version in Fira Mono. */
+.pay-updates {
+  padding-bottom: 24px;
+}
+
+.pay-updates__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pay-update--open {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+/* Opened further down: room under the row above it. */
+.pay-update--open:not(:first-child) {
+  padding-top: 14px;
+}
+
+.pay-update__head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  width: 100%;
+  text-align: left;
+}
+
+.pay-update__head strong {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--pnb-text);
+}
+
+.pay-update__head > span:not(.pay-new) {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-update__head .pay-new {
+  align-self: center;
+}
+
+.pay-update__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pay-update__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--pnb-text);
+  overflow-wrap: anywhere;
+}
+
+.pay-update__lines {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--pnb-text-quiet);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pay-update__fixed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.pay-update__fixed {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+/* The reader's own post, if it was one of them. */
+.pay-update__yours {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+  overflow-wrap: anywhere;
+}
+
+.pay-update__yours .pay-tag__disc {
+  flex: none;
+  margin-top: 1px;
+}
+
+.pay-update__yours strong {
+  color: var(--pnb-text);
+  font-weight: 600;
+}
+
+.pay-update__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--pnb-line);
+  color: var(--pnb-text-quiet);
+  text-align: left;
+}
+
+.pay-update__row > svg {
+  flex: none;
+}
+
+.pay-update__pill {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: var(--pnb-radius);
+  background: var(--pnb-surface);
+  color: var(--pnb-text);
+  font-family: var(--pnb-font-numbers);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.pay-update__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pay-update__text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--pnb-text);
+}
+
+.pay-update__text span {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* New to you: light blue, like a vote given. */
+.pay-new {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--pnb-vote-on);
+  color: var(--pnb-accent);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pay-updates__foot .pay-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* A form in this style: a quiet label over each field. */
+.pay-form {
+  gap: 20px;
+}
+
+.pay-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.pay-form__note {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pnb-text-quiet);
+}
+
+.pay-form__note--bad {
+  color: var(--pnb-warn);
+}
+
+/* What an update fixes: rows to tick, each with its kind. */
+.pay-picks {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pay-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--pnb-line);
+  color: var(--pnb-text);
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.pay-pick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--pnb-text);
+}
+
+.pay-pick .pay-tag__disc {
+  flex: none;
+}
+
+.pay-pick__text {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
 /* In a sheet: no grip, the grey close says how it shuts; a swipe down still
    starts on the header. The toast sits over the bar. */
 .overlay:has(.app--pay) .grip {

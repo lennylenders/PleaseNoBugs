@@ -50,14 +50,31 @@ function Picture({
   return post.face ? <Face code={post.face} src={faceUrl?.(post.face) || undefined} size={28} /> : <AnonFace size={28} />;
 }
 
-/** Throw this away?, as a Nimiq Pay modal: one red button, and Keep it in words. */
-export function PayDeleteSheet({ t, onConfirm, onClose }: { t: Translate; onConfirm: () => void; onClose: () => void }) {
+/**
+ * Throw this away?, as a Nimiq Pay modal: one red button, and Keep it in
+ * words. The same modal deletes an update, with its own words.
+ */
+export function PayDeleteSheet({
+  t,
+  title = 'board.deleteTitle',
+  note = 'board.deleteNote',
+  confirm = 'board.delete',
+  onConfirm,
+  onClose,
+}: {
+  t: Translate;
+  title?: CopyKey;
+  note?: CopyKey;
+  confirm?: CopyKey;
+  onConfirm: () => void;
+  onClose: () => void;
+}) {
   return (
-    <Sheet label={t('board.deleteTitle')} onClose={onClose} pay>
-      <PayHeader title={t('board.deleteTitle')} sub={t('board.deleteNote')} t={t} onClose={onClose} />
+    <Sheet label={t(title)} onClose={onClose} pay>
+      <PayHeader title={t(title)} sub={t(note)} t={t} onClose={onClose} />
       <div class="pay-actions">
         <button type="button" class="pay-button pay-button--big pay-button--danger" onClick={onConfirm}>
-          {t('board.delete')}
+          {t(confirm)}
         </button>
         <button type="button" class="pay-button--text" onClick={onClose}>
           {t('pay.keep')}

@@ -31,6 +31,7 @@ import { Settings } from './Settings.js';
 import { Talk } from './Talk.js';
 import { PayDeleteSheet, PayTalk } from './PayTalk.js';
 import { PayChooseSheet, PaySentSheet, PayWriteSheet } from './PayWrite.js';
+import { PayUpdates } from './PayUpdates.js';
 import { Updates, type UpdateDraft } from './Updates.js';
 import * as Icon from './icons.js';
 import * as N from './nimiq-icons.js';
@@ -40,6 +41,7 @@ import {
   PayBar,
   PayEmpty,
   PayFilterSheet,
+  PayFixedNote,
   PayHeader,
   PayNotice,
   PayRow,
@@ -736,6 +738,27 @@ export function App({
     );
   }
 
+  if (view === 'updates' && rules && pay) {
+    return (
+      <div class="app app--pay">
+        <PayUpdates
+          client={client}
+          t={t}
+          locale={locale}
+          appName={name}
+          owner={owner}
+          posts={posts}
+          fresh={updatesFresh}
+          onBack={toBoard}
+          onClose={onClose}
+          onPublish={publish}
+          onFail={sayRefusal}
+        />
+        {toast && <div class="toast" role="status">{toast}</div>}
+      </div>
+    );
+  }
+
   if (view === 'updates' && rules) {
     return (
       <div class="app">
@@ -1070,10 +1093,11 @@ export function App({
         <div class="scroll pay-scroll" ref={scroller}>
           {/* While you search or filter, the notes step aside: the list is the answer. */}
           {!narrowed && fixed.map((note) => (
-            <FixedNote
+            <PayFixedNote
               key={note.kind}
               note={note}
               t={t}
+              toUpdates={hasUpdates}
               onOpen={() => {
                 if (note.posts.length > 1 && hasUpdates) {
                   sawFixed(note.posts.map((p) => p.id));

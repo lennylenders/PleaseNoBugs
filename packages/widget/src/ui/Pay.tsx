@@ -15,6 +15,7 @@ import { shownThread, type BoardSort, type Post, type PostKind, type PostStatus 
 import type { CopyKey, Translate } from '../i18n.js';
 import { whenLabel } from '../when.js';
 import { NO_FILTER, marks, type BoardFilter, type OwnFilter } from '../filter.js';
+import { bareVersion, type FixedNote as Fixed } from '../fixed.js';
 import { Face } from './Face.js';
 import { Stars, statusLabel } from './PostCard.js';
 import { FILTER_STATUSES, Sheet, filterLabel } from './Sheets.js';
@@ -405,7 +406,7 @@ export function PayNotice({
   title: string;
   text?: string;
   icon: preact.JSX.Element;
-  tone?: 'accent' | 'done' | 'warn';
+  tone?: 'accent' | 'done' | 'idea' | 'warn';
   onOpen: () => void;
 }) {
   return (
@@ -417,6 +418,52 @@ export function PayNotice({
       </span>
       <N.ChevronRight size={20} />
     </button>
+  );
+}
+
+/**
+ * "Your bug is fixed in 1.4.2" over the board, for whoever reported it: the
+ * notice card in the blue of Fixed, or for an idea in its own green with its
+ * sprout. Under the title the post itself, so it is clear which one. With
+ * several, the newest lies on top and the others peek out under it, and the
+ * tap goes to Updates, where they are all explained. It goes away once seen.
+ */
+export function PayFixedNote({
+  note,
+  t,
+  toUpdates,
+  onOpen,
+}: {
+  note: Fixed;
+  t: Translate;
+  /** Whether a tap on several goes to Updates; without updates it opens the newest. */
+  toUpdates: boolean;
+  onOpen: () => void;
+}) {
+  const { kind, newest, posts } = note;
+  const n = posts.length;
+  const idea = kind === 'idea';
+  const version = newest.fix?.version ? bareVersion(newest.fix.version) : '';
+  const title =
+    n > 1
+      ? t(idea ? 'pay.fixedIdeas' : 'pay.fixedBugs', { n })
+      : version
+        ? t(idea ? 'pay.fixedIdea' : 'pay.fixedBug', { version })
+        : t(idea ? 'news.idea' : 'news.bug');
+  const under = Math.min(n - 1, 2);
+  return (
+    <div class="pay-stack" data-under={under} role="status">
+      {/* The ones under the newest, one edge each, two at most: the lowest first, so it lies under. */}
+      {under > 1 && <span class="pay-stack__peek pay-stack__peek--2" aria-hidden="true" />}
+      {under > 0 && <span class="pay-stack__peek" aria-hidden="true" />}
+      <PayNotice
+        tone={idea ? 'idea' : 'done'}
+        title={title}
+        text={n > 1 && toUpdates ? t('pay.fixedSee') : newest.text}
+        icon={idea ? <Icon.Idea size={18} /> : <N.Check size={18} />}
+        onOpen={onOpen}
+      />
+    </div>
   );
 }
 

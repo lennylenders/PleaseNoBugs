@@ -428,6 +428,25 @@ const COPY = {
   'pay.sentWaiting': 'Sent, waiting for approval',
   'pay.sentWaitingText': '{app} checks new posts first. Yours shows up on the board once it is approved.',
   'pay.sentBack': 'Back to the board in a moment',
+  // After you posted: the fixed notes and the Updates page.
+  'pay.fixedBug': 'Your bug is fixed in {version}',
+  'pay.fixedIdea': 'Your idea is built in {version}',
+  'pay.fixedBugs': '{n} of your bugs are fixed',
+  'pay.fixedIdeas': '{n} of your ideas are built',
+  'pay.fixedSee': 'Tap to see them in Updates.',
+  'pay.updatesSub': 'What changed in {app}',
+  'pay.updatesSubPlain': 'What changed',
+  'pay.updatesNone': 'No updates yet',
+  'pay.updatesEmpty': '{app} writes here what changed, and which bugs and ideas it fixed.',
+  'pay.updatesEmptyOwner': 'Write the first one with New update.',
+  'pay.version': 'Version {version}',
+  'pay.bugFixed': '1 bug fixed',
+  'pay.bugsFixed': '{n} bugs fixed',
+  'pay.ideaBuilt': '1 idea built',
+  'pay.ideasBuilt': '{n} ideas built',
+  'pay.writeSub': 'Tell everyone what changed',
+  'pay.fixes': 'What does it fix?',
+  'pay.fixesNote': 'Ticked posts move to Fixed with this version and link.',
 } satisfies Record<string, string>;
 
 export type CopyKey = keyof typeof COPY;
