@@ -243,8 +243,8 @@ describe('createClient', () => {
 
     expect((await author.post({ id: 'r1', kind: 'review', text: 'Love it', rating: 5 })).ok).toBe(true);
     expect((await author.post({ id: 'b1', kind: 'bug', text: 'Broken', shot: { type: 'image/png', data } })).ok).toBe(true);
-    const again = await author.post({ id: 'r2', kind: 'review', text: 'Still', rating: 1 });
-    expect(again).toMatchObject({ ok: false, status: 409, error: 'reviewed' });
+    // A second review is fine: the newest is the one that counts.
+    expect((await author.post({ id: 'r2', kind: 'review', text: 'Still', rating: 1 })).ok).toBe(true);
 
     // Reading never asks the wallet, so the owner signs in first to be one.
     await owner.signIn();

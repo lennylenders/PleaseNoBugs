@@ -115,7 +115,6 @@ const COPY = {
   'board.tileReview': 'Write a review',
   'board.tileReviewNote': 'What you think of {app}',
   'board.seeBoard': 'See the board',
-  'board.tileReviewDone': 'You reviewed {app} already',
 
   // ---- Writing one ----
   'board.composeTitle': 'Your feedback',
@@ -126,6 +125,10 @@ const COPY = {
   'board.placeholderReview': 'What do you think of {app}?',
   'board.yourRating': 'Your rating',
   'board.public': 'Everyone using {app} can see this.',
+  // Writing a review after an earlier one: only the newest counts. The one
+  // before stays on your page, or, anonymous, goes off the board.
+  'review.newest': 'Only your newest review counts. Your review from {date} stays on your page.',
+  'review.newestAnon': 'Only your newest review counts. Your review from {date} goes off the board.',
   'board.postAnon': 'Post anonymously',
   'board.namePlaceholder': 'Your name',
   // Under the name field: what others see, and that a new name reaches back.
@@ -206,6 +209,7 @@ const COPY = {
   // and the answer to the other is "come back tomorrow".
   'board.failed': 'That did not go through. Try again.',
   'board.failedFull': 'Not posted: you’ve sent your maximum for today. Come back tomorrow.',
+  // From a server before 0.8.0, which took one review per wallet.
   'board.reviewed': 'You reviewed {app} already. Throw yours away to write a new one.',
   'board.sent': 'Feedback sent!',
   'board.sentNote': 'Thank you. It is on the board now.',
@@ -213,6 +217,25 @@ const COPY = {
   'board.sentWaiting': 'Thank you. It shows on the board once {app} approved it.',
   'board.waiting': 'Waiting for approval',
   'board.sentBack': 'Back to the board',
+
+  // ---- A person's posts on this board, from their identicon or name ----
+  'person.title': 'Posts',
+  'person.open': 'Posts by {who}',
+  // Under the title in the Nimiq Pay style, over the list in the standard one:
+  // only this board, never what the same wallet wrote elsewhere.
+  'person.only': 'Only on {app}',
+  'person.section': 'Posts on {app}',
+  'person.bugOne': '1 bug',
+  'person.bugMany': '{n} bugs',
+  'person.ideaOne': '1 idea',
+  'person.ideaMany': '{n} ideas',
+  'person.reviewOne': '1 review',
+  'person.reviewMany': '{n} reviews',
+  // {when} is "3 months ago", "yesterday", in the board's language.
+  'person.since': 'First post {when}',
+  'person.none': 'Nothing on the board from them.',
+  // A review its author wrote a newer one after: it no longer counts.
+  'board.older': 'Older',
 
   // ---- Throwing your own away ----
   'board.delete': 'Throw away',

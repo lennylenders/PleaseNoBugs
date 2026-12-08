@@ -93,6 +93,7 @@ export function Compose({
   screenshots,
   onMeToo,
   onSend,
+  reviewNote,
 }: {
   t: Translate;
   kind: PostKind;
@@ -113,6 +114,8 @@ export function Compose({
    * and says nothing: "not now" is an answer, not an error.
    */
   onSend: (draft: Draft) => Promise<{ key: CopyKey | null; vars?: Record<string, string | number> } | null>;
+  /** On a review, after one of yours: only the newest counts, and where the last one goes. */
+  reviewNote?: string;
 }) {
   const {
     review,
@@ -173,6 +176,7 @@ export function Compose({
       )}
 
       {!canPrivate && <p class="public">{t('board.public', { app: appName })}</p>}
+      {review && reviewNote && <p class="public public--more">{reviewNote}</p>}
       <textarea
         class="field"
         value={text}

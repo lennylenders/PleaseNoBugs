@@ -243,16 +243,13 @@ describe.each(STORES)('%s', (_name, make) => {
     expect((await s.projects()).map((p) => p.id).sort()).toEqual(['p1', 'p2']);
   });
 
-  it('keeps a review’s stars, and knows who already wrote one', async () => {
+  it('keeps a review’s stars', async () => {
     const s = make();
     await s.createPost(row({ id: 'r1', kind: 'review', rating: 4 }));
     await s.createPost(row({ id: 'i1' }));
     const posts = await s.posts('p1', null);
     expect(posts.find((p) => p.id === 'r1')?.rating).toBe(4);
     expect(posts.find((p) => p.id === 'i1')?.rating).toBeUndefined();
-    expect(await s.hasPostOfKind('p1', 'NQA', 'review')).toBe(true);
-    expect(await s.hasPostOfKind('p1', 'NQB', 'review')).toBe(false);
-    expect(await s.hasPostOfKind('p2', 'NQA', 'review')).toBe(false);
   });
 
   it('keeps a screenshot apart, says it is there, and loses it with the post', async () => {
@@ -310,11 +307,18 @@ describe.each(STORES)('%s', (_name, make) => {
     await s.createPost(row({ id: 'i2', kind: 'idea', status: 'declined' }));
     await s.createPost(row({ id: 'other', projectId: 'p2', kind: 'bug' }));
     // Reviews count apart, with their average to one decimal; hidden ones do not.
-    await s.createPost(row({ id: 'r1', kind: 'review', rating: 5 }));
-    await s.createPost(row({ id: 'r2', kind: 'review', rating: 4 }));
-    await s.createPost(row({ id: 'r3', kind: 'review', rating: 4 }));
-    await s.createPost(row({ id: 'r4', kind: 'review', rating: 1, hidden: true }));
+    await s.createPost(row({ id: 'r1', kind: 'review', rating: 5, author: 'NQA' }));
+    await s.createPost(row({ id: 'r2', kind: 'review', rating: 4, author: 'NQB' }));
+    await s.createPost(row({ id: 'r3', kind: 'review', rating: 4, author: 'NQC' }));
+    await s.createPost(row({ id: 'r4', kind: 'review', rating: 1, author: 'NQD', hidden: true }));
     expect(await s.projectStats('p1')).toEqual({ bugs: 2, ideas: 2, bugsDone: 1, ideasDone: 1, reviews: 3, stars: 4.3 });
+    // Only each person's newest review counts: NQA's 2 replaces their 5.
+    await s.createPost(row({ id: 'r5', kind: 'review', rating: 2, author: 'NQA', at: 200 }));
+    expect(await s.projectStats('p1')).toMatchObject({ reviews: 3, stars: 3.3 });
+    // But one that waits, or another kind of author (named, not anonymous), replaces nothing.
+    await s.createPost(row({ id: 'r6', kind: 'review', rating: 5, author: 'NQB', at: 300, pending: true }));
+    await s.createPost(row({ id: 'r7', kind: 'review', rating: 1, author: 'NQC', at: 300, anon: false }));
+    expect(await s.projectStats('p1')).toMatchObject({ reviews: 4, stars: 2.8 });
   });
 
   it('keeps a little metadata', async () => {

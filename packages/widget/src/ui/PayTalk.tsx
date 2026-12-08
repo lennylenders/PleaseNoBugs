@@ -169,6 +169,7 @@ export function PayTalk({
   faceUrl,
   shotUrl,
   onBack,
+  onPerson,
   onClose,
   onVote,
   onDelete,
@@ -188,6 +189,8 @@ export function PayTalk({
   /** The post's screenshot, when the board shows it. */
   shotUrl?: string;
   onBack: () => void;
+  /** Opens its author's page: absent on an anonymous post. */
+  onPerson?: () => void;
   onClose?: () => void;
   /** Absent on a read-only board. */
   onVote?: (up: boolean) => void;
@@ -251,6 +254,7 @@ export function PayTalk({
             shotUrl={shotUrl}
             onShot={() => setShot(true)}
             faceUrl={post.face ? faceUrl(post.face) : undefined}
+            onPerson={onPerson}
           />
         </ul>
 

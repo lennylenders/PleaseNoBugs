@@ -19,6 +19,7 @@ import { readAnon, readAsked, readUpdatesSeen, writeAnon, writeAsked, writeUpdat
 import { forReaders } from '../readonly.js';
 import { insideNimiqPay } from '../signer.js';
 import { freshCount } from '../updates.js';
+import { dateLabel } from '../when.js';
 import type { CopyKey, Translate } from '../i18n.js';
 import { Choose, Sent } from './Choose.js';
 import { Compose, type Draft, type Screenshots } from './Compose.js';
@@ -34,6 +35,8 @@ import { PayChooseSheet, PaySentSheet, PayWriteSheet } from './PayWrite.js';
 import { PayUpdates } from './PayUpdates.js';
 import { PayLogOutSheet, PaySettings } from './PaySettings.js';
 import { PayManage } from './PayManage.js';
+import { PayPerson } from './PayPerson.js';
+import { Person } from './Person.js';
 import { Updates, type UpdateDraft } from './Updates.js';
 import * as Icon from './icons.js';
 import * as N from './nimiq-icons.js';
@@ -118,7 +121,7 @@ export interface AppProps {
   onPosted?: (post: { id: string; kind: PostKind }) => void;
 }
 
-export type View = 'board' | 'choose' | 'compose' | 'sent' | 'updates' | 'talk' | 'manage' | 'settings';
+export type View = 'board' | 'choose' | 'compose' | 'sent' | 'updates' | 'talk' | 'manage' | 'settings' | 'person';
 
 /** Whatever is over the board, as one value so two can never be up at once. */
 type Over =
@@ -184,6 +187,10 @@ export function App({
   const [talking, setTalking] = useState<string | null>(null);
   // The post an owner is answering, on its own page.
   const [managing, setManaging] = useState<string | null>(null);
+  // Whose posts are open, by their identicon, and the post's page that was opened from.
+  const [person, setPerson] = useState<{ face: string; from?: { view: 'talk' | 'manage'; id: string } } | null>(null);
+  // Whether the post's page open now came from that person's page: Back goes there.
+  const [fromPerson, setFromPerson] = useState(false);
   const [page, setPage] = useState(1);
   const [over, setOver] = useState<Over>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -315,9 +322,14 @@ export function App({
   const on = filtersOn(filter);
   const searching = !!query.trim();
 
+  // Only each person's newest review is on the board; the ones before it
+  // stay on their page, and with Only my posts on, among your own.
   const here = useMemo(
-    () => posts.filter((p) => (owner || !p.hidden) && kindsKey.split(',').includes(p.kind)),
-    [posts, owner, kindsKey],
+    () =>
+      posts.filter(
+        (p) => (owner || !p.hidden) && kindsKey.split(',').includes(p.kind) && (!p.older || (filter.mine && p.mine)),
+      ),
+    [posts, owner, kindsKey, filter.mine],
   );
   /** Every post that passes the filter and the search, and where the search found it. */
   const found = useMemo(() => {
@@ -339,9 +351,14 @@ export function App({
   /** For an owner: bugs and ideas whose author answered and the app has not since. */
   const waitingCount = owner ? here.filter((p) => !p.hidden && waitingOnApp(p)).length : 0;
 
-  /** The average over the reviews on the board, hidden ones left out for owners too. */
+  /**
+   * The average over the reviews on the board: each person's newest, hidden
+   * ones left out for owners too.
+   */
   const rating = useMemo(() => {
-    const stars = posts.filter((p) => p.kind === 'review' && !p.hidden && p.rating).map((p) => p.rating as number);
+    const stars = posts
+      .filter((p) => p.kind === 'review' && !p.hidden && !p.older && p.rating)
+      .map((p) => p.rating as number);
     return stars.length ? { avg: stars.reduce((a, b) => a + b, 0) / stars.length, n: stars.length } : null;
   }, [posts]);
   /** Your own bugs that are fixed and ideas that are built, which you have not seen yet: a note each. */
@@ -380,19 +397,51 @@ export function App({
     setHeard(next);
     writeSeen(client.project, 'answered', next);
   };
-  const openTalk = (post: Post) => {
+  const openTalk = (post: Post, viaPerson = false) => {
     hear(post);
     // Opening your own done post is seeing that it is done, whichever way you came.
     if (post.mine && post.status === 'done') sawFixed([post.id]);
     setTalking(post.id);
+    setFromPerson(viaPerson);
     setView('talk');
   };
 
   /** An owner's way into a post: its page for answering it. */
-  const openManage = (post: Post) => {
+  const openManage = (post: Post, viaPerson = false) => {
     setManaging(post.id);
+    setFromPerson(viaPerson);
     setView('manage');
   };
+
+  /**
+   * Somebody's posts on this board, from their identicon or name. Only a post
+   * with an identicon leads anywhere: an anonymous one is nobody to find.
+   */
+  const openPerson = (post: Post) => {
+    if (!post.face) return;
+    const onPost = view === 'talk' || view === 'manage';
+    // Their face on a post you opened from their page: back to that page.
+    if (onPost && fromPerson && person?.face === post.face) return setView('person');
+    const id = view === 'talk' ? talking : view === 'manage' ? managing : null;
+    setPerson({ face: post.face, from: onPost && id ? { view: view as 'talk' | 'manage', id } : undefined });
+    setView('person');
+  };
+  /** Back from a person's page: to the post it was opened from, or the board. */
+  const personBack = () => {
+    const from = person?.from;
+    setFromPerson(false);
+    if (from?.view === 'talk') {
+      setTalking(from.id);
+      setView('talk');
+    } else if (from?.view === 'manage') {
+      setManaging(from.id);
+      setView('manage');
+    } else toBoard();
+  };
+  /** Back from a post's own page: to the person's page it was opened from, or the board. */
+  const postBack = () => (fromPerson && person ? setView('person') : toBoard());
+  /** A post's way to its author's page, where there is one to go to. */
+  const toPerson = (post: Post) => (post.face ? () => openPerson(post) : undefined);
 
   // An owner always, to write the first one; anybody else once there is one.
   const hasUpdates = !!rules && (owner || (read?.updates ?? 0) > 0);
@@ -493,6 +542,7 @@ export function App({
     if (!res.ok) {
       if (res.error === 'declined') return { key: null };
       if (res.error === 'no_signer') return { key: 'board.needWallet', vars: { app: name } };
+      // A server before 0.8.0, which took one review per wallet.
       if (res.error === 'reviewed') {
         void pull();
         return { key: 'board.reviewed', vars: { app: name } };
@@ -633,7 +683,19 @@ export function App({
     return true;
   };
 
-  const reviewed = posts.some((p) => p.mine && p.kind === 'review');
+  /**
+   * Writing a review after one of yours: only the newest counts, and the
+   * last one goes to your page (named) or off the board (anonymous). Only
+   * your last one as the same kind of author as you post now: a named review
+   * is replaced by a named one, an anonymous one by an anonymous one.
+   */
+  const postsAnon = !names || anon;
+  const lastReview = posts
+    .filter((p) => p.mine && p.kind === 'review' && !p.older && !p.hidden && !p.pending && !p.face === postsAnon)
+    .sort((a, b) => b.at - a.at)[0];
+  const reviewNote = lastReview
+    ? t(lastReview.face ? 'review.newest' : 'review.newestAnon', { date: dateLabel(lastReview.at, locale) })
+    : undefined;
 
   /**
    * Send feedback: straight to writing when there is only one kind to write.
@@ -806,7 +868,8 @@ export function App({
           onVote={managed.private || managed.pending ? undefined : (up) => void vote(managed.id, up)}
           onSave={(change) => void manage(managed, change)}
           onHideMessage={(m, hidden) => void hideMessage(managed, m, hidden)}
-          onBack={toBoard}
+          onPerson={toPerson(managed)}
+          onBack={postBack}
           onClose={onClose}
         />
         {toast && <div class="toast" role="status">{toast}</div>}
@@ -831,7 +894,8 @@ export function App({
           }}
           onSave={(change) => void manage(managed, change)}
           onHideMessage={(m, hidden) => void hideMessage(managed, m, hidden)}
-          onBack={toBoard}
+          onPerson={toPerson(managed)}
+          onBack={postBack}
         />
         {toast && <div class="toast" role="status">{toast}</div>}
       </div>
@@ -851,7 +915,8 @@ export function App({
           logo={logo}
           faceUrl={client.faceUrl}
           shotUrl={onBoard(talkingTo) ? client.shotUrl(talkingTo.id) : undefined}
-          onBack={toBoard}
+          onPerson={toPerson(talkingTo)}
+          onBack={postBack}
           onClose={onClose}
           onVote={readonly || talkingTo.private ? undefined : (up) => void vote(talkingTo.id, up)}
           onDelete={talkingTo.mine ? () => setOver({ kind: 'delete', post: talkingTo }) : undefined}
@@ -885,12 +950,35 @@ export function App({
           replyMax={rules.replyMax}
           logo={logo}
           faceUrl={client.faceUrl}
-          onBack={toBoard}
+          onPerson={toPerson(talkingTo)}
+          onBack={postBack}
           onSay={(text) => sayUnder(talkingTo, text)}
           onEdit={(m, text) => editUnder(talkingTo, m, text)}
           onUnsay={(m) => unsayUnder(talkingTo, m)}
         />
         {toast && <div class="toast" role="status">{toast}</div>}
+      </div>
+    );
+  }
+
+  if (view === 'person' && person && rules) {
+    const props = {
+      t,
+      locale,
+      appName: name,
+      face: person.face,
+      posts,
+      kinds,
+      faceUrl: client.faceUrl,
+      onBack: personBack,
+      onOpen: (post: Post) => (owner ? openManage(post, true) : openTalk(post, true)),
+      onVote: readonly ? undefined : (post: Post, up: boolean) => void vote(post.id, up),
+    };
+    return (
+      <div class={pay ? 'app app--pay' : 'app'}>
+        {pay ? <PayPerson {...props} onClose={onClose} /> : <Person {...props} owner={owner} />}
+        {toast && <div class="toast" role="status">{toast}</div>}
+        {sheets}
       </div>
     );
   }
@@ -969,7 +1057,6 @@ export function App({
               t={t}
               kinds={kinds}
               appName={name}
-              reviewed={reviewed}
               onPick={(k) => {
                 setWriting(k);
                 setView('compose');
@@ -1022,6 +1109,7 @@ export function App({
             screenshots={shots}
             onMeToo={meToo}
             onSend={send}
+            reviewNote={reviewNote}
           />
         </div>
         {toast && <div class="toast" role="status">{toast}</div>}
@@ -1227,6 +1315,7 @@ export function App({
                   shotUrl={onBoard(post) ? client.shotUrl(post.id) : undefined}
                   onShot={() => setOver({ kind: 'shot', post })}
                   faceUrl={post.face ? client.faceUrl(post.face) : undefined}
+                  onPerson={toPerson(post)}
                   fresh={owner && !post.hidden && waitingOnApp(post)}
                   query={query}
                 />
@@ -1272,8 +1361,6 @@ export function App({
           <PayChooseSheet
             t={t}
             kinds={kinds}
-            appName={name}
-            reviewed={reviewed}
             onPick={(k) => {
               setWriting(k);
               setView('compose');
@@ -1295,6 +1382,7 @@ export function App({
             screenshots={shots}
             onMeToo={meToo}
             onSend={send}
+            reviewNote={reviewNote}
             onBack={() => setView(kinds.length > 1 ? 'choose' : 'board')}
             onClose={toBoard}
             naming={over?.kind === 'name' ? over.answer : undefined}
@@ -1518,6 +1606,7 @@ export function App({
                 onTalk={owner ? () => openManage(post) : () => openTalk(post)}
                 shotUrl={onBoard(post) ? client.shotUrl(post.id) : undefined}
                 faceUrl={post.face ? client.faceUrl(post.face) : undefined}
+                onPerson={toPerson(post)}
                 onShot={() => setOver({ kind: 'shot', post })}
                 fresh={owner && !post.hidden && waitingOnApp(post)}
                 query={query}

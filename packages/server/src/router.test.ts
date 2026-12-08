@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { DAY_MS, LOGIN_TTL_MS, identiconCode, shortAddress, type Rules } from '@pleasenobugs/core';
+import { DAY_MS, LOGIN_TTL_MS, identiconCode, shortAddress, type Post, type Rules } from '@pleasenobugs/core';
+import { olderReviews } from './board.js';
 import { MemoryStore } from './memory-store.js';
+import type { PostRow } from './store.js';
 import { newProject } from './projects.js';
 import { serve, wallet } from './test-helpers.js';
 
@@ -386,15 +388,50 @@ describe('reviews', () => {
     expect((await post(B, { kind: 'idea', rating: 4 })).status).toBe(400);
   });
 
-  it('one per wallet: a second is refused until the first is thrown away', async () => {
-    const { as, post } = await setup();
-    expect((await post(A, review({ id: 'r1' }))).status).toBe(200);
-    const again = await post(A, review({ id: 'r2', rating: 2 }));
-    expect(again.status).toBe(409);
-    expect(again.data.error).toBe('reviewed');
-    expect((await post(B, review({ id: 'r3' }))).status).toBe(200);
-    await as(A, 'DELETE', '/posts/r1');
-    expect((await post(A, review({ id: 'r4', rating: 2 }))).status).toBe(200);
+  it('may be written again: the newest counts, the one before stays, marked older', async () => {
+    const { call, store, post, advance } = await setup();
+    expect((await post(A, review({ id: 'r1', rating: 2, anon: false }))).status).toBe(200);
+    advance(60_000);
+    expect((await post(A, review({ id: 'r2', rating: 5, anon: false }))).status).toBe(200);
+    expect((await post(B, review({ id: 'r3', rating: 4, anon: false }))).status).toBe(200);
+
+    const posts = (await call('GET', '/v1/projects/board1/posts')).data.posts as Post[];
+    expect(posts.find((p) => p.id === 'r1')).toMatchObject({ older: true, rating: 2 });
+    expect(posts.find((p) => p.id === 'r2')?.older).toBeUndefined();
+    expect(posts.find((p) => p.id === 'r3')?.older).toBeUndefined();
+    // The average counts people: A's 5 and B's 4, not A's 2.
+    expect(await store.projectStats('board1')).toMatchObject({ reviews: 2, stars: 4.5 });
+  });
+
+  it('never ties an anonymous review to a name, nor to the anonymous one before it', async () => {
+    const { call, as, post, advance } = await setup();
+    await post(A, review({ id: 'named', rating: 2, anon: false }));
+    advance(60_000);
+    await post(A, review({ id: 'quiet1', rating: 3 }));
+    advance(60_000);
+    await post(A, review({ id: 'quiet2', rating: 4 }));
+
+    const theirs = (await call('GET', '/v1/projects/board1/posts')).data.posts as Post[];
+    // The named one is not older: only a newer named one replaces it.
+    expect(theirs.find((p) => p.id === 'named')?.older).toBeUndefined();
+    // The anonymous one that was replaced is nobody else's to see.
+    expect(theirs.map((p) => p.id).sort()).toEqual(['named', 'quiet2']);
+    const mine = (await as(A, 'GET', '/posts')).data.posts as Post[];
+    expect(mine.find((p) => p.id === 'quiet1')).toMatchObject({ older: true, mine: true });
+  });
+
+  it('only a review on the board replaces one: a waiting or hidden one leaves the last one standing', () => {
+    const at = 1_000;
+    const r = (id: string, over: Partial<PostRow> = {}): PostRow => ({
+      projectId: 'board1', id, author: 'NQA', anon: false, kind: 'review', text: 'x', at, status: 'open', rating: 3, ...over,
+    });
+    expect(olderReviews([r('a'), r('b', { at: at + 1, pending: true })])).toEqual(new Set());
+    expect(olderReviews([r('a'), r('b', { at: at + 1, hidden: true })])).toEqual(new Set());
+    expect(olderReviews([r('a'), r('b', { at: at + 1 })])).toEqual(new Set(['a']));
+    // Two at the same moment: the later id wins, the same way every time.
+    expect(olderReviews([r('b'), r('a')])).toEqual(new Set(['a']));
+    // Somebody else's, or a bug, replaces nothing.
+    expect(olderReviews([r('a'), r('b', { at: at + 1, author: 'NQB' }), r('c', { at: at + 2, kind: 'bug' })])).toEqual(new Set());
   });
 
   it('never get a status, but can be answered and hidden', async () => {

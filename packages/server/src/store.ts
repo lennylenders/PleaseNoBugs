@@ -111,7 +111,7 @@ export interface ProjectStats {
   bugsDone: number;
   /** Ideas an owner has marked done: built. */
   ideasDone: number;
-  /** Reviews on the board. */
+  /** Reviews on the board: each person's newest, as the board counts them. */
   reviews: number;
   /** Their average, 1 to 5 to one decimal; null without reviews. */
   stars: number | null;
@@ -183,8 +183,6 @@ export interface Store {
   setShotOff(projectId: string, postId: string, off: boolean): Promise<void>;
   /** Removes a post's screenshot and nothing else. */
   deleteShot(projectId: string, postId: string): Promise<void>;
-  /** Whether this wallet has a post of this kind on this board, hidden ones included. */
-  hasPostOfKind(projectId: string, author: string, kind: PostKind): Promise<boolean>;
   /** Add or remove one wallet's vote, atomically. Answers the new count. */
   vote(projectId: string, id: string, voter: string, up: boolean): Promise<number>;
   /** How many posts this wallet wrote on this board after `since`. */

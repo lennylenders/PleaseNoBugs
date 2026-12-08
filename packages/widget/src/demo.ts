@@ -111,7 +111,7 @@ export function createDemoClient({
   const ok = <T>(data: T): Promise<Result<T>> => later({ ok: true, data });
   const no = (
     status: number,
-    error: 'not_found' | 'reviewed' | 'too_many' | 'not_owner' | 'not_yours' | 'bad_request' | 'not_your_turn' | 'closed',
+    error: 'not_found' | 'too_many' | 'not_owner' | 'not_yours' | 'bad_request' | 'not_your_turn' | 'closed',
   ) => later<never>({ ok: false, status, error });
   const find = (id: string) => posts.find((p) => p.id === id);
   /** A post's conversation changed: `reply` follows it, as the server's does. */
@@ -139,7 +139,7 @@ export function createDemoClient({
         ok: true,
         data: {
           project: { id: 'demo', name: 'Demo app', rules: { ...DEFAULT_RULES, kinds: [...DEFAULT_RULES.kinds] } },
-          posts: posts.map((p) => ({ ...p })),
+          posts: withOlder(posts),
           ...(guest ? {} : { me: { owner, left, face: myFace, short: myShort, ...(name ? { name } : {}) } }),
           updates: updates.length,
         },
@@ -149,7 +149,6 @@ export function createDemoClient({
 
     post(p) {
       if (left <= 0) return no(429, 'too_many');
-      if (p.kind === 'review' && posts.some((q) => q.mine && q.kind === 'review')) return no(409, 'reviewed');
       left -= 1;
       posts = [
         {
@@ -357,6 +356,28 @@ function later<T>(value: Result<T>): Promise<Result<T>> {
   return new Promise((resolve) => setTimeout(() => resolve(value), 250));
 }
 
+/**
+ * The board's posts as the server sends them: each person's reviews before
+ * their newest marked `older`. A person is their identicon here, or the
+ * visitor's own anonymous posts together; somebody else's anonymous review is
+ * nobody to line up with another one.
+ */
+function withOlder(posts: Post[]): Post[] {
+  const who = (p: Post) => (p.kind !== 'review' || p.hidden ? null : p.face ? `face|${p.face}` : p.mine ? 'mine' : null);
+  const newest = new Map<string, Post>();
+  for (const p of posts) {
+    const key = who(p);
+    const best = key ? newest.get(key) : undefined;
+    if (key && (!best || p.at > best.at)) newest.set(key, p);
+  }
+  return posts.map((p) => {
+    const { older: _, ...rest } = p;
+    const key = who(p);
+    const best = key ? newest.get(key) : undefined;
+    return best && best !== p ? { ...rest, older: true } : { ...rest };
+  });
+}
+
 /** A post a demo board starts with. Votes default to 1, and it was written an hour ago. */
 export interface DemoSample {
   kind: PostKind;
@@ -411,4 +432,9 @@ const SAMPLES: DemoSample[] = [
   { kind: 'review', text: 'Does what it says. The history screen could be clearer.', votes: 4, ago: 9 * DAY, rating: 4 },
   { kind: 'bug', text: 'Amounts over 1,000 overlap the currency on small phones', votes: 6, ago: 20 * HOUR, who: 'Sam', context: { version: '1.4.2', screen: 'Send' }, thread: [['app', 'Thanks! Which phone is it, and which currency?'], ['author', 'An iPhone SE, in euros.']] },
   { kind: 'idea', text: 'Export my history as a CSV file', votes: 3, ago: 12 * DAY, status: 'declined', reply: 'Not for now: it would mean storing more than we want to.' },
+  // Joost's earlier posts, for his page: the review he wrote before the one
+  // on the board (Older there), a bug that was fixed, and an idea.
+  { kind: 'review', text: 'Good start, but it crashed twice when I scanned a code.', votes: 2, ago: 80 * DAY, rating: 3, who: 'Joost' },
+  { kind: 'bug', text: 'The QR scanner closes when I turn my phone', votes: 5, ago: 95 * DAY, status: 'done', fix: '1.3.0', who: 'Joost', reply: 'Fixed in 1.3.0, thanks Joost.' },
+  { kind: 'idea', text: 'Show the fee before I confirm a payment', votes: 7, ago: 40 * DAY, who: 'Joost' },
 ];

@@ -202,7 +202,15 @@ The whole board: a `BoardRead`.
   under it.
 - Without a proof every post reads `voted: false, mine: false` and `me` is
   absent.
-- A review carries `rating`. A post whose screenshot is on the board carries
+- A review carries `rating`. A review whose author wrote a newer one since
+  carries `older: true` *(0.8.0)*: only each person's newest review counts,
+  and the widget shows the older ones only on that person's page. "Each
+  person" as others see them: a named review is replaced only by a newer named
+  one, an anonymous one only by a newer anonymous one, and only by one that is
+  on the board (not hidden, not waiting). An anonymous review that was
+  replaced reaches only its author and the owners, so nobody can line it up
+  with the one after it.
+- A post whose screenshot is on the board carries
   `shot: true` for everybody, read from its `/shot` route. Owners get
   `shot: true` on every post with a screenshot, plus `shotFor`: `board` (on
   the board), `off` (an owner took it off) or `owners` (its author never put it
@@ -350,8 +358,11 @@ waits.
   screen). The widget adds `host` (`nimiq-pay` or `browser`) by itself. It is
   shown to owners only.
 - Over the daily allowance: `429 too_many`, with `perDay` in the body.
-- **One review per wallet per project**, so the average counts people. A second
-  is `409 reviewed`; changing your mind is deleting yours and writing another.
+- **A review may be written again** *(0.8.0)*, within the daily allowance. None
+  is ever edited: the newest is the one that counts, the ones before it are
+  marked `older` (see reading the board), so the average still counts people.
+  Servers before 0.8.0 took one review per wallet and answered a second with
+  `409 reviewed`.
 - **A screenshot has to be the image it says it is**: its first bytes are
   checked against `type`, and SVG is not accepted, since it can carry script.
   The widget redraws a picked image as a JPEG of at most 1600 pixels a side
@@ -578,7 +589,7 @@ Every error is `{ error: ErrorCode }`, sometimes with extra fields.
 | 404 | `no_post` | No such post, or one hidden from you, still waiting for approval or private to its author and the owners. |
 | 404 | `no_update` | No such update. |
 | 409 | `duplicate` | A post, or an update, with this id exists. |
-| 409 | `reviewed` | This wallet has a review on this board already. |
+| 409 | `reviewed` | Servers before 0.8.0 only: this wallet has a review on this board already. |
 | 409 | `not_your_turn` | The conversation is not yours to write in now: wait for the app, or what you meant to change was answered already. |
 | 409 | `closed` | The post is done, not being done, or a review: its author no longer writes under it. |
 | 429 | `too_many` | The day's posts are used up. Carries `perDay`. |

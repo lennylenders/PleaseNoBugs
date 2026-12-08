@@ -172,6 +172,7 @@ export function Talk({
   logo,
   faceUrl,
   onBack,
+  onPerson,
   onSay,
   onEdit,
   onUnsay,
@@ -186,6 +187,8 @@ export function Talk({
   /** Where the server draws an identicon, before the author's messages. */
   faceUrl?: (code: string) => string;
   onBack: () => void;
+  /** Opens its author's page: absent on an anonymous post. */
+  onPerson?: () => void;
   /** Each resolves whether it landed. */
   onSay: (text: string) => Promise<boolean>;
   onEdit: (m: Message, text: string) => Promise<boolean>;
@@ -209,7 +212,15 @@ export function Talk({
       </header>
       <div class="scroll talk" style={{ paddingBottom: '24px' }}>
         <ul class="list">
-          <PostCard post={post} appName={appName} t={t} locale={locale} bare />
+          <PostCard
+            post={post}
+            appName={appName}
+            t={t}
+            locale={locale}
+            bare
+            faceUrl={post.face && faceUrl ? faceUrl(post.face) : undefined}
+            onPerson={onPerson}
+          />
         </ul>
         {post.private && <PrivateNote text={t('private.talkNote', { app: appName })} />}
 

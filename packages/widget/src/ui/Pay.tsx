@@ -527,12 +527,18 @@ export function PayRow({
   faceUrl,
   fresh,
   query = '',
+  onPerson,
 }: {
   post: Post;
   t: Translate;
   locale: string;
   /** Absent on the post's own page: the text is no button there, and shows whole. */
   onOpen?: () => void;
+  /**
+   * Opens its author's page, from their identicon: everything they wrote on
+   * this board. Absent on an anonymous post, and on that page itself.
+   */
+  onPerson?: () => void;
   /** Absent on a read-only board: the count shows, with nothing to tap. */
   onVote?: (up: boolean) => void;
   shotUrl?: string;
@@ -549,9 +555,20 @@ export function PayRow({
   const Open = onOpen ? 'button' : 'div';
   return (
     <li class={`pay-row${post.hidden || post.pending ? ' pay-row--off' : ''}${onOpen ? '' : ' pay-row--page'}`}>
-      <span class="pay-row__who" onClick={onOpen}>
-        {post.face ? <Face code={post.face} src={faceUrl} size={40} /> : <AnonFace />}
-      </span>
+      {onPerson && post.face ? (
+        <button
+          type="button"
+          class="pay-row__who"
+          aria-label={t('person.open', { who: post.who ?? post.short ?? '' })}
+          onClick={onPerson}
+        >
+          <Face code={post.face} src={faceUrl} size={40} />
+        </button>
+      ) : (
+        <span class="pay-row__who" onClick={onOpen}>
+          {post.face ? <Face code={post.face} src={faceUrl} size={40} /> : <AnonFace />}
+        </span>
+      )}
       <div class="pay-row__body">
         <Open {...(onOpen ? { type: 'button' as const, onClick: onOpen } : {})} class="pay-row__open">
           <span class="pay-row__text">
@@ -591,6 +608,13 @@ export function PayRow({
               </>
             )}
             <Dot />
+            {/* A review its author wrote a newer one after: "Older · 3 Oct". */}
+            {post.older && (
+              <>
+                <span>{t('board.older')}</span>
+                <Dot />
+              </>
+            )}
             <span>{shortWhen(post.at, locale, t)}</span>
             {talk > 0 && (
               <>

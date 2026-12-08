@@ -670,6 +670,32 @@ button {
   text-overflow: ellipsis;
 }
 
+/* Who wrote it, as the way to their page: the same look, a pill to tap. */
+.card__person {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.card__person:hover {
+  background: var(--pnb-surface);
+}
+
+.card__person:focus-visible {
+  outline: 2px solid var(--pnb-accent);
+  outline-offset: 1px;
+}
+
 /* ---- An identicon: the server's picture over a stand-in hexagon ---- */
 
 .face {
@@ -1084,13 +1110,8 @@ button {
   transition: transform 120ms ease;
 }
 
-.tile:active:not(:disabled) {
+.tile:active {
   transform: scale(0.97);
-}
-
-.tile:disabled {
-  opacity: var(--pnb-tile-off);
-  cursor: default;
 }
 
 .tile--bug { background: var(--pnb-tile-bug); color: var(--pnb-tile-ink-bug); --_dot: var(--pnb-tile-dot-bug); --_glyph: var(--pnb-tile-glyph-bug); }
@@ -1189,6 +1210,11 @@ button {
   margin: 12px 0 0;
   font-size: 14px;
   color: var(--pnb-form-quiet);
+}
+
+/* A second quiet line under it: only your newest review counts. */
+.public--more {
+  margin-top: 8px;
 }
 
 .field {
@@ -2037,6 +2063,39 @@ button {
 
 .settings__sub {
   font-size: 14px;
+  color: var(--pnb-text-quiet);
+}
+
+/* ---- A person's posts on this board ------------------------------------- */
+
+.person__who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 0 20px;
+  text-align: center;
+}
+
+.person__who > :first-child {
+  margin-bottom: 8px;
+}
+
+.person__name {
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.person__line {
+  font-size: 14px;
+  color: var(--pnb-text-quiet);
+}
+
+.person__head {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--pnb-text-quiet);
 }
 
@@ -3309,7 +3368,16 @@ button.card__talk:active {
   display: inline-flex;
   width: 40px;
   height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
+}
+
+.pay-row__who:focus-visible {
+  outline: 2px solid var(--pnb-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 
 .pay-row__body {
@@ -3916,21 +3984,8 @@ button.card__talk:active {
 .pay-tile--idea { background: var(--pnb-tile-idea); color: var(--pnb-tile-ink-idea); }
 .pay-tile--review { background: var(--pnb-tile-review); color: var(--pnb-tile-ink-review); }
 
-.pay-tile:active:not(:disabled) {
+.pay-tile:active {
   transform: scale(0.97);
-}
-
-.pay-tile:disabled {
-  opacity: var(--pnb-tile-off);
-  cursor: default;
-}
-
-.pay-tiles__note {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--pnb-text-quiet);
-  text-align: center;
 }
 
 /* Nearly the whole height, like Nimiq Pay's pushed pages: a strip of the
@@ -4892,6 +4947,27 @@ button.card__talk:active {
 .pay-note svg {
   flex: none;
   margin-top: 1px;
+}
+
+/* A calm word on what happens, in the accent's own light blue. */
+.pay-note--blue {
+  background: var(--pnb-accent-soft);
+}
+
+.pay-note--blue svg {
+  color: var(--pnb-accent);
+}
+
+/* ---- A person's posts on this board -------------------------------------- */
+
+.pay-person__who {
+  padding: 8px 0 16px;
+}
+
+.pay-person__line {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--pnb-text-quiet);
 }
 
 /* Which app version and device it was sent from, in Fira Mono. */

@@ -92,14 +92,18 @@ Events: `pleasenobugs:posted` (`detail: { id, kind }`) and `pleasenobugs:close`.
 Tapping **Send feedback**, at the foot of the board, opens three tiles: **Report a bug**, **Share an idea** and
 **Write a review**. A review is one to five stars and a few words, shown on the
 board with the average on top, so people can see what others like about your
-app. One review per wallet.
+app. Somebody whose mind changed writes a new one: only each person's newest
+counts, and the ones before it stay on their page.
 
 A post goes out with **the user's wallet identicon and a name**, never their
 whole address. The name is asked for once, as their first post goes up, and
 changed any time in **Settings**, behind their identicon in the top right;
 changing it changes it on their earlier posts too. Without a name, others see
 the address cut short (`NQ12 … AB34`). **"Post anonymously"**, also in
-Settings, leaves name and identicon off every post. Outside Nimiq Pay,
+Settings, leaves name and identicon off every post. Tapping somebody's
+identicon or name opens **their page**: how many bugs, ideas and reviews they
+wrote on this board, since when, and those posts. Only this board, never other
+apps', and never their anonymous or private posts. Outside Nimiq Pay,
 Settings also has **Log out**. Top or Newest is chosen in the **Filter**
 panel, with the kind and the status. The identicon is
 drawn by your PleaseNoBugs server (`/v1/identicons/…`), like screenshots, so

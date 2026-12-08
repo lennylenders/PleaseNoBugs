@@ -47,7 +47,8 @@ await store.putProject(
 // for the owner, one post hidden by the owner, a done idea that says where it
 // shipped, and three conversations: one where Alice answered and the owner is
 // next, one where the app asked Alice something and she is next, and a longer
-// one of three messages, where the app answered her answer.
+// one of three messages, where the app answered her answer. Alice wrote two
+// reviews, so her page shows the older one.
 const key = (w) => w.address.replace(/\s+/g, '').toUpperCase();
 const ago = (h) => Date.now() - h * 3_600_000;
 const seed = [
@@ -66,6 +67,10 @@ const seed = [
   { id: 's11', author: 'bob', kind: 'bug', text: 'The keyboard covers the amount field.', at: ago(120), votes: ['alice'], status: 'done', fix: { version: '1.4.2', link: 'https://github.com/lennylenders/PleaseNoBugs/releases' } },
   { id: 's12', author: 'bob', kind: 'bug', text: 'The QR scanner stays dark after a phone call.', at: ago(40), votes: [], status: 'done', fix: { version: '1.5.0', link: 'https://github.com/lennylenders/PleaseNoBugs/releases' } },
   { id: 's13', author: 'alice', kind: 'bug', text: 'Scanning a QR code fails when my screen is very dark.', at: ago(26), votes: ['bob'], status: 'planned', anon: false, thread: [['app', 'Sorry about that! Does it happen with the brightness all the way down?', 2], ['author', 'Yes, only then. With a bit more light it scans fine.', 5], ['app', 'Thanks, we found it. The fix comes in the next update.', 24]] },
+  // Alice's earlier posts, for her page: the review she wrote before s7
+  // (marked Older there, off the board) and an idea from months ago.
+  { id: 's14', author: 'alice', kind: 'review', rating: 3, text: 'Nice idea, but it crashed twice when I opened my wallet.', at: ago(24 * 80), votes: [], status: 'open', anon: false },
+  { id: 's15', author: 'alice', kind: 'idea', text: 'Let me pin my favourite contacts to the top.', at: ago(24 * 95), votes: ['bob'], status: 'open', anon: false },
 ];
 await store.setName('demo', key(WALLETS.alice), 'Alice');
 for (const p of seed) {

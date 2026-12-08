@@ -273,7 +273,14 @@ export class SqliteStore implements Store {
          SUM(kind = 'idea' AND status = 'done') AS ideas_done,
          SUM(kind = 'review' AND rating IS NOT NULL) AS reviews,
          AVG(CASE WHEN kind = 'review' THEN rating END) AS stars
-       FROM posts WHERE project_id = ? AND hidden = 0 AND pending = 0 AND private = 0`,
+       FROM posts p WHERE project_id = ? AND hidden = 0 AND pending = 0 AND private = 0
+         -- Each person's newest review, as on the board (see olderReviews).
+         AND NOT (kind = 'review' AND EXISTS (
+           SELECT 1 FROM posts n
+           WHERE n.project_id = p.project_id AND n.author = p.author AND n.anon = p.anon
+             AND n.kind = 'review' AND n.hidden = 0 AND n.pending = 0 AND n.private = 0
+             AND (n.at > p.at OR (n.at = p.at AND n.id > p.id))
+         ))`,
       projectId,
     );
     const reviews = Number(row?.reviews ?? 0);
@@ -476,15 +483,6 @@ export class SqliteStore implements Store {
 
   async deleteShot(projectId: string, postId: string) {
     this.run('DELETE FROM shots WHERE project_id = ? AND post_id = ?', projectId, postId);
-  }
-
-  async hasPostOfKind(projectId: string, author: string, kind: PostKind) {
-    return !!this.get(
-      'SELECT 1 FROM posts WHERE project_id = ? AND author = ? AND kind = ? LIMIT 1',
-      projectId,
-      author,
-      kind,
-    );
   }
 
   async vote(projectId: string, id: string, voter: string, up: boolean) {

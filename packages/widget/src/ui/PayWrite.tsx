@@ -41,45 +41,32 @@ const glyph = (kind: PostKind, size: number) => (kind === 'review' ? <N.Star siz
 
 /**
  * What do you want to share?, over the board: a tile per kind, the first
- * across the row when there are three. A review already written cannot be
- * picked; its tile keeps its colour and the line under the tiles says why.
+ * across the row when there are three. A review too, as often as you like:
+ * the newest is the one that counts (the writing sheet says so).
  */
 export function PayChooseSheet({
   t,
   kinds,
-  appName,
-  reviewed,
   onPick,
   onClose,
 }: {
   t: Translate;
   kinds: PostKind[];
-  appName: string;
-  /** This reader has a review on the board already; a second is refused. */
-  reviewed: boolean;
   onPick: (kind: PostKind) => void;
   onClose: () => void;
 }) {
-  const done = reviewed && kinds.includes('review');
   return (
     <Sheet label={t('board.sendFeedback')} onClose={onClose} pay>
       <PayHeader title={t('board.sendFeedback')} sub={t('board.chooseTitle')} t={t} onClose={onClose} />
       <div class="pay-tiles">
         <div class={`pay-tiles__grid${kinds.length % 2 ? ' pay-tiles__grid--odd' : ''}`}>
           {kinds.map((k) => (
-            <button
-              key={k}
-              type="button"
-              class={`pay-tile pay-tile--${k}`}
-              disabled={k === 'review' && reviewed}
-              onClick={() => onPick(k)}
-            >
+            <button key={k} type="button" class={`pay-tile pay-tile--${k}`} onClick={() => onPick(k)}>
               {glyph(k, 32)}
               <span>{t(WORDS[k].title)}</span>
             </button>
           ))}
         </div>
-        {done && <p class="pay-tiles__note">{t('board.tileReviewDone', { app: appName })}</p>}
       </div>
     </Sheet>
   );
@@ -139,6 +126,7 @@ function PayCompose({
   onSend,
   onBack,
   onClose,
+  reviewNote,
 }: {
   t: Translate;
   kind: PostKind;
@@ -154,6 +142,8 @@ function PayCompose({
   onSend: (draft: Draft) => Promise<{ key: CopyKey | null; vars?: Record<string, string | number> } | null>;
   onBack: () => void;
   onClose: () => void;
+  /** On a review, after one of yours: only the newest counts, and where the last one goes. */
+  reviewNote?: string;
 }) {
   const d = useDraft({ kind, posts, likeThis, left, screenshots, onSend });
   const words = WORDS[kind];
@@ -190,6 +180,12 @@ function PayCompose({
                 </button>
               ))}
             </div>
+          )}
+          {d.review && reviewNote && (
+            <p class="pay-note pay-note--blue">
+              <N.Star size={16} />
+              <span>{reviewNote}</span>
+            </p>
           )}
 
           <textarea

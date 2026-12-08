@@ -43,10 +43,9 @@
   --pnb-star-off: #d2d3da;
   /* The tiles you pick a kind on: bugs and ideas in their kind's Nimiq
      gradient, red and green; reviews flat in the logo's gold, like their
-     disc. A tile you cannot pick keeps its colour: its note says why. */
+     disc. */
   --pnb-tile-bug: radial-gradient(100% 100% at bottom right, #cc3047, #d94432);
   --pnb-tile-idea: radial-gradient(100% 100% at bottom right, #41a38e, #21bca5);
-  --pnb-tile-off: 1;
   /* Orange, Nimiq Pay's warning: an error that is nobody's fault, or an
      answer that waits. Never red. */
   --pnb-warn: #fc8702;

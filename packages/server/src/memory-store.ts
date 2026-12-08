@@ -1,4 +1,5 @@
-import type { Answer, Message, PostKind, Project, Update } from '@pleasenobugs/core';
+import type { Answer, Message, Project, Update } from '@pleasenobugs/core';
+import { olderReviews } from './board.js';
 import { shotFor } from './store.js';
 import type { PostPatch, PostRow, PostWithVotes, ProjectStats, Shot, Store, StoredShot, TelemetryRow } from './store.js';
 
@@ -37,8 +38,11 @@ export class MemoryStore implements Store {
   async projectStats(projectId: string): Promise<ProjectStats> {
     const out: ProjectStats = { bugs: 0, ideas: 0, bugsDone: 0, ideasDone: 0, reviews: 0, stars: null };
     let starSum = 0;
-    for (const row of this.board(projectId).values()) {
-      if (row.hidden || row.pending || row.private) continue;
+    const rows = [...this.board(projectId).values()];
+    // Each person's newest review, as on the board.
+    const older = olderReviews(rows);
+    for (const row of rows) {
+      if (row.hidden || row.pending || row.private || older.has(row.id)) continue;
       const done = row.status === 'done';
       if (row.kind === 'bug') {
         out.bugs++;
@@ -169,13 +173,6 @@ export class MemoryStore implements Store {
 
   async deleteShot(projectId: string, postId: string) {
     this.shots.delete(`${projectId}|${postId}`);
-  }
-
-  async hasPostOfKind(projectId: string, author: string, kind: PostKind) {
-    for (const row of this.board(projectId).values()) {
-      if (row.author === author && row.kind === kind) return true;
-    }
-    return false;
   }
 
   async vote(projectId: string, id: string, voter: string, up: boolean) {

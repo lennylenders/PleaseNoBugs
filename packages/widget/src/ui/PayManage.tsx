@@ -37,6 +37,7 @@ export function PayManage({
   onSave,
   onHideMessage,
   onBack,
+  onPerson,
   onClose,
 }: {
   t: Translate;
@@ -56,6 +57,8 @@ export function PayManage({
   /** Takes an author's message off the board, or puts it back. */
   onHideMessage: (m: Message, hidden: boolean) => void;
   onBack: () => void;
+  /** Opens its author's page: absent on an anonymous post. */
+  onPerson?: () => void;
   onClose?: () => void;
 }) {
   const m = useManage(post);
@@ -102,6 +105,7 @@ export function PayManage({
                 locale={locale}
                 onVote={onVote}
                 faceUrl={post.face ? faceUrl(post.face) : undefined}
+                onPerson={onPerson}
               />
             </ul>
             {context.length > 0 && (

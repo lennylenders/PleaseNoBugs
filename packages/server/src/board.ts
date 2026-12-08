@@ -7,10 +7,45 @@ import type { PostRow, PostWithVotes } from './store.js';
  * author included. One waiting for approval, and one sent privately to the
  * owners, is its author's alone. Owners see everything and never ask.
  */
-export function mayRead(row: PostRow, reader: string | null): boolean {
+export function mayRead(row: Pick<PostRow, 'author' | 'hidden' | 'pending' | 'private'>, reader: string | null): boolean {
   if (row.hidden) return false;
   if (!row.pending && !row.private) return true;
   return reader !== null && row.author === reader;
+}
+
+/** What `olderReviews` needs to know about a stored post. */
+type ReviewRow = Pick<PostRow, 'id' | 'author' | 'anon' | 'kind' | 'at' | 'hidden' | 'pending' | 'private'>;
+
+/**
+ * The reviews whose author wrote a newer one since, by id: only each
+ * person's newest review counts, and only that one is on the board.
+ *
+ * A review is replaced only by a newer one everybody can see, so writing one
+ * that waits for approval, or one an owner took off, leaves the last one
+ * standing. And only by one of the same kind of author as others see them: a
+ * named review by a newer named one, an anonymous one by a newer anonymous
+ * one. Otherwise a named review marked older with no newer named one beside
+ * it would point at the anonymous review that replaced it.
+ *
+ * @example
+ * // Mila's 3 stars in May, then her 5 in June: May's is older.
+ * olderReviews([may, june])   // → Set { may.id }
+ */
+export function olderReviews(rows: ReviewRow[]): Set<string> {
+  const newest = new Map<string, ReviewRow>();
+  const reviews = rows.filter((row) => row.kind === 'review');
+  for (const row of reviews) {
+    if (!mayRead(row, null)) continue;
+    const key = `${row.anon ? 'anon' : 'named'}|${row.author}`;
+    const best = newest.get(key);
+    if (!best || row.at > best.at || (row.at === best.at && row.id > best.id)) newest.set(key, row);
+  }
+  const out = new Set<string>();
+  for (const row of reviews) {
+    const best = newest.get(`${row.anon ? 'anon' : 'named'}|${row.author}`);
+    if (best && best !== row && (best.at > row.at || (best.at === row.at && best.id > row.id))) out.add(row.id);
+  }
+  return out;
 }
 
 /**
@@ -28,6 +63,7 @@ export function mayRead(row: PostRow, reader: string | null): boolean {
  * @param name    the author's display name, if they have one
  * @param owner   whether the reader owns the project, which adds the
  *                owner-only fields
+ * @param older   a review whose author wrote a newer one (`olderReviews`)
  *
  * @example
  * // An anonymous post keeps its text and loses its author entirely:
@@ -38,6 +74,7 @@ export function toVisible(
   reader: string | null,
   name: string | undefined,
   owner: boolean,
+  older = false,
 ): Post {
   const out: Post = {
     id: row.id,
@@ -67,6 +104,7 @@ export function toVisible(
   // read as a promise on something still open.
   if (row.fix && row.status === 'done') out.fix = row.fix;
   if (row.rating !== undefined) out.rating = row.rating;
+  if (older && row.kind === 'review') out.older = true;
   // A screenshot on the board is the board's, like the text under it. Any
   // other one, and who sees it, is for owners only.
   if (row.shot === 'board') out.shot = true;

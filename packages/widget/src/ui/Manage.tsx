@@ -173,6 +173,7 @@ export function Manage({
   onSave,
   onHideMessage,
   onBack,
+  onPerson,
 }: {
   t: Translate;
   post: Post;
@@ -189,6 +190,8 @@ export function Manage({
   /** Takes an author's message off the board, or puts it back. */
   onHideMessage: (m: Message, hidden: boolean) => void;
   onBack: () => void;
+  /** Opens its author's page: absent on an anonymous post. */
+  onPerson?: () => void;
 }) {
   const {
     status,
@@ -232,7 +235,15 @@ export function Manage({
       </header>
       <div class="scroll talk manage" style={{ paddingBottom: '24px' }}>
         <ul class="list">
-          <PostCard post={post} appName={appName} t={t} locale={locale} bare />
+          <PostCard
+            post={post}
+            appName={appName}
+            t={t}
+            locale={locale}
+            bare
+            faceUrl={post.face && faceUrl ? faceUrl(post.face) : undefined}
+            onPerson={onPerson}
+          />
         </ul>
         {post.private && <PrivateNote text={t('private.manageNote', { who })} />}
 
