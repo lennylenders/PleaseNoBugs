@@ -1,10 +1,10 @@
 /**
- * The home page's tour. The page is a pretend app: the heading, its line
- * and "Watch demo", and the real widget in `demo` mode, its round button
- * kept out of sight until the tour needs it (site.css). "Watch demo" turns
- * the page into the configurator's pretend
- * app ("Your app" and its skeleton) and plays one story through, once,
- * then the heading is back.
+ * The home page's tour, in a dialog over the page (`#demo`): "Watch demo"
+ * under the heading, or the billboard's demo poster, opens it and the story
+ * starts at once; Close, Esc or a click beside it closes it and stops the
+ * story. Inside is a pretend app, "Your app" and its skeleton, and the real
+ * widget in `demo` mode, its round button kept out of sight until the tour
+ * needs it (site.css). It plays one story through, once, then its end stays.
  *
  * It starts with why PleaseNoBugs is there, in six short scenes drawn on
  * the pretend app (`INTRO`; the drawing is site.css's), each with its big
@@ -64,6 +64,8 @@ const skip = document.getElementById('tour-skip');
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const said = document.getElementById('ti-said');
+const demo = document.getElementById('demo');
+const demoClose = document.getElementById('demo-close');
 
 /**
  * The intro's scenes: the big line, typed out; the small one under it;
@@ -178,8 +180,8 @@ function widget(pov) {
 
 /**
  * The widget sizes its corner panel to the window (at most 640px high), and
- * the box is shorter: without this its top would be cut off. As `fitPanel`
- * in customize.js, put in from here rather than in the widget. And no
+ * the box is shorter: without this its top would be cut off. Put in from
+ * here rather than in the widget. And no
  * "Said already, maybe?" while the bug is typed: the sample board has one
  * like it, and in a tour it is one thing too many. And what the tour taps
  * comes forward a little (`lift`), a soft shadow under it, and is pressed
@@ -840,7 +842,7 @@ function app(on) {
   }
 }
 
-/** Back to the heading and "Watch demo", with a fresh widget, closed. */
+/** Back to the start, with a fresh widget, closed: ready for the dialog to open again. */
 function rest() {
   frame.classList.remove('tour--playing', 'tour--end');
   endCard.hidden = true;
@@ -873,7 +875,8 @@ async function play(from = 0) {
 
 /**
  * The end, over the app as the story left it: the whole story in three
- * steps, and where to go next. It stays until the visitor picks, or Esc.
+ * steps, and where to go next. It stays until the visitor picks, or closes
+ * the dialog.
  */
 function end() {
   frame.classList.remove('tour--playing');
@@ -912,7 +915,7 @@ function side(e) {
   return x < 1 / 3 ? -1 : x > 2 / 3 ? 1 : 0;
 }
 
-if (box && frame && page && subtitle && watch && titleCard && endCard && again && intro && caption && skip && said) {
+if (box && frame && page && subtitle && watch && titleCard && endCard && again && intro && caption && skip && said && demo && demoClose) {
   await customElements.whenDefined('please-no-bugs');
   mount('user');
   watchSight();
@@ -966,19 +969,27 @@ if (box && frame && page && subtitle && watch && titleCard && endCard && again &
   });
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    // At the end, Esc goes back to the heading.
-    if (e.key === 'Escape' && !endCard.hidden) {
-      e.preventDefault();
-      return rest();
-    }
+    // Esc closes the dialog (its own `cancel`), which stops the story.
     if (!frame.classList.contains('tour--playing')) return;
     if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       jump(e.key === 'ArrowLeft' ? -1 : 1);
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      stop();
     }
   });
+
+  // The dialog: open, the story starts; closed (Close, Esc, a click on the
+  // dimmed page beside it), it stops and is ready to start over. Focus goes
+  // back to what opened it (the browser does that for a modal dialog).
+  for (const way of document.querySelectorAll('[data-demo]')) {
+    way.addEventListener('click', () => {
+      if (!demo.open) demo.showModal();
+      void play();
+    });
+  }
+  demoClose.addEventListener('click', () => demo.close());
+  demo.addEventListener('click', (e) => {
+    if (e.target === demo) demo.close();
+  });
+  demo.addEventListener('close', () => stop());
 }

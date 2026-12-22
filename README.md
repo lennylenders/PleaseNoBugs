@@ -23,7 +23,7 @@ address: they sign in with the Nimiq wallet they already have.
   <img src="docs/images/tiles.png" width="250" alt="The three tiles behind Send feedback: report a bug, share an idea, write a review">
 </p>
 
-> **Status: 0.7.0, early.** It runs the board on its own website. This is a
+> **Status: 0.8.0, early.** It runs the board on its own website. This is a
 > community project, not an official Nimiq product.
 
 ## Features
@@ -74,7 +74,7 @@ project id and address filled in.
 ```
 [pleasenobugs] created project "My app". Project id: k3v9q2xw7m
 [pleasenobugs] paste into your app:
-  <script src="https://unpkg.com/pleasenobugs@0.7"></script>
+  <script src="https://unpkg.com/pleasenobugs@0.8"></script>
   <please-no-bugs project="k3v9q2xw7m" server="https://pleasenobugs-production-1234.up.railway.app" mode="floating"></please-no-bugs>
 ```
 
@@ -145,15 +145,16 @@ Every setting the server reads is listed in
 
 ## Telemetry
 
-Once a day, your server sends each project's **name** and a few **numbers**:
-how many bugs and ideas it has, how many of each are done, and how many
-reviews it has with their average stars. Set `PNB_PROJECT_URL` to your app's
-https address and that goes along too. **They are public**: the
-[Apps page](https://pleasenobugs.com/apps.html) lists every app that reported
-in the last 30 days, ranked by the share of bugs fixed, with a link when you
-gave one. It never sends post text, wallet addresses, names of people or
-votes. The server prints exactly this when it starts, and `PNB_TELEMETRY=off`
-switches it off, which also keeps your app off the list.
+Once a day, your server sends each project's **name**, how many **reviews**
+it has and their average **stars**. Set `PNB_PROJECT_URL` to your app's https
+address and your app gets a card on the
+[Apps page](https://pleasenobugs.com/apps.html), for people to try it: then
+the server also sends that link, one line, a colour and a logo read from your
+app's page, the screenshot at `PNB_PROJECT_IMAGE` if you set one, and each
+review's stars, words and date. **All of that is public there.** It never
+sends who wrote a review, wallet addresses, names of people, bugs, ideas or
+votes. Without a link your app is not on the page. The server prints exactly
+this when it starts, and `PNB_TELEMETRY=off` switches it off.
 
 ## Packages
 

@@ -51,7 +51,8 @@ message since 2026-11-25, the app's address since 2026-12-02, with 0.6.0):
 | Variable | Description |
 |---|---|
 | `PNB_PROJECT_LOGIN_MESSAGE` | Optional. Your app's own wallet login sentence, so its users never sign twice. If it changes every time (a date, a code), its fixed start followed by *. |
-| `PNB_PROJECT_URL` | Optional. Your app's https address, shown as a link beside its name on pleasenobugs.com/apps.html. |
+| `PNB_PROJECT_URL` | Optional. Your app's https address. Puts your app on pleasenobugs.com/apps.html, with its reviews, for people to try. |
+| `PNB_PROJECT_IMAGE` | Optional. An https address of a screenshot of your app, for its card there. Without one your logo shows. |
 
 Set, not asked:
 

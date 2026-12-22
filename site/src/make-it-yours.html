@@ -4,12 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Make it yours · PleaseNoBugs</title>
-    <meta name="description" content="Get the PleaseNoBugs widget: see it play, pick light or dark, and hand the prompt to your AI agent." />
+    <meta name="description" content="Get the PleaseNoBugs feedback widget: pick a brand and a widget, copy one prompt, and your AI agent adds it to your app." />
     <!-- How a shared link looks in chats and social apps (see index.html). -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PleaseNoBugs" />
     <meta property="og:title" content="Make it yours · PleaseNoBugs" />
-    <meta property="og:description" content="Get the PleaseNoBugs widget: see it play, pick light or dark, and hand the prompt to your AI agent." />
+    <meta property="og:description" content="Get the PleaseNoBugs feedback widget: pick a brand and a widget, copy one prompt, and your AI agent adds it to your app." />
     <meta property="og:url" content="https://pleasenobugs.com/make-it-yours.html" />
     <meta property="og:image" content="https://pleasenobugs.com/assets/share.png?v=3" />
     <meta property="og:image:width" content="1200" />
@@ -21,10 +21,11 @@
     <script src="assets/menu.js" defer></script>
     <link rel="stylesheet" href="assets/site.css" />
     <script src="widget/pleasenobugs.iife.js" defer></script>
-    <script src="assets/customize.js" defer></script>
+    <script src="assets/make-it-yours.js" defer></script>
     <script src="assets/board.js" type="module"></script>
+    <script src="assets/pattern.js" type="module"></script>
   </head>
-  <body class="page--get">
+  <body class="page--get page--pattern">
     <header class="top">
       <div class="wrap top__inner">
         <a class="brand" href="./">
@@ -32,7 +33,7 @@
           <span>PleaseNoBugs</span>
         </a>
         <nav class="nav" id="site-nav" aria-label="Main">
-          <a href="why-pleasenobugs.html">Why PleaseNoBugs</a>
+          <a href="./#how-it-works">How it works</a>
           <a href="make-it-yours.html" aria-current="page">Make it yours</a>
           <a href="apps.html">Apps</a>
           <a href="releases.html">Releases</a>
@@ -48,45 +49,37 @@
       </div>
     </header>
 
-    <main class="wrap get" id="get">
-      <h1 class="get__title">Make it yours</h1>
-
-      <!-- The widget's style: PleaseNoBugs, the one there is, and more to come. -->
-      <div class="get__styles" role="radiogroup" aria-label="Widget style">
-        <button type="button" class="get-style" role="radio" aria-checked="true">
-          <img src="assets/logo.svg" alt="" width="28" height="31" />
-          <span>PleaseNoBugs</span>
-        </button>
-        <span class="get-style get-style--soon" aria-disabled="true">
-          <span class="get-style__plus" aria-hidden="true">+</span>
-          <span>More soon</span>
-        </span>
-      </div>
-
-      <!-- A phone with an app on it, where the real widget plays somebody sending a bug (customize.js, `story`). -->
-      <div class="get__stage" aria-hidden="true">
-        <div class="phone" id="phone">
-          <div class="screen__app phone__app">
-            <b>Your app</b>
-            <i></i><i></i><i></i><i></i>
+    <main class="wrap get ms" id="get">
+      <!-- One frame, a step at a time: a brand, a widget of it, and the widget ready (assets/make-it-yours.js). -->
+      <div class="editor get__frame">
+        <div class="screen ms-screen" id="screen">
+          <button type="button" class="ms-back" id="back" aria-hidden="true" tabindex="-1">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            Back
+          </button>
+          <!-- The step on show; the next one slides in beside it. -->
+          <div class="ms-track" id="track"></div>
+          <!-- The phone, beside the step that shows the widget: an app, with the real widget on it. -->
+          <div class="ms-stage" id="stage" aria-hidden="true" hidden>
+            <p class="get__said" id="phone-said"></p>
+            <div class="phone" id="phone">
+              <div class="phone__screen" id="phone-screen">
+                <div class="screen__app phone__app">
+                  <b>Your app</b>
+                  <i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <p class="get__said" id="phone-said"></p>
       </div>
 
-      <div class="get__switch" id="theme-switch" role="radiogroup" aria-label="Theme">
-        <button type="button" data-theme="light" role="radio" aria-checked="true">Light</button>
-        <button type="button" data-theme="dark" role="radio" aria-checked="false">Dark</button>
-      </div>
-
-      <button type="button" class="btn get__copy" data-copy="ai">Copy prompt for your AI agent</button>
-      <p class="get__more">
-        Paste it into Claude, Cursor or ChatGPT: it asks you the rest.
-        <span><button type="button" data-peek="prompt" aria-expanded="false">See the prompt</button> · <button type="button" data-peek="code" aria-expanded="false">Show the code</button></span>
-      </p>
-
-      <!-- The prompt or the code, for who wants to read it first. -->
-      <div class="get__peek" id="peek" hidden>
+      <!-- The prompt, or the code for who adds it by hand, opened under the frame. -->
+      <section class="get__peek" id="peek" aria-label="The prompt and the code" hidden>
+        <div class="get__tabs" role="tablist" aria-label="Show">
+          <button type="button" role="tab" data-peek="prompt" aria-selected="true">The prompt</button>
+          <button type="button" role="tab" data-peek="code" aria-selected="false">The code</button>
+        </div>
         <div data-part="prompt">
           <pre class="code"><code data-code="ai"></code></pre>
         </div>
@@ -103,7 +96,7 @@
             <button type="button" class="btn btn--small btn--quiet" data-copy="npm">Copy npm steps</button>
           </div>
         </div>
-      </div>
+      </section>
     </main>
 
     <footer class="foot">

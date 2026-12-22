@@ -10,6 +10,57 @@ shows above the list.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-20
+
+A second style, Nimiq Pay, for mini apps that live in Nimiq Pay, more than
+one review per person, and an Apps page of apps to try.
+
+### Added
+
+- `theme="nimiq-pay"`: the widget in the look of the Nimiq Pay app, for mini
+  apps that live in it. Light only. Not just its colours: the board is laid
+  out the way Nimiq Pay draws its own screens, with the rating in the header,
+  flat rows, a bar at the foot and Nimiq Pay's sheets, in every part of the
+  widget: reading and voting, search and filter, signing in, writing, the
+  "Your bug is fixed" note and Updates, settings, and the owner's side. The
+  tiles take the red, green and gold of Nimiq's own style, and Fixed its
+  blue. It wants Mulish and Fira Mono on the page (the README says how) and
+  takes the app's own font without them.
+- A person's page: tap somebody's identicon or name to see their posts on
+  this board, newest first, with how many of each kind and since when.
+- `PNB_PROJECT_IMAGE`, a screenshot of your app for its card on the Apps page;
+  `PNB_PROJECT_DESCRIPTION` and `PNB_PROJECT_LOGO` to replace the line and
+  logo read from your page.
+- On the collector: `GET /telemetry/apps/:id/reviews`, `/logo` and `/image`,
+  so the Apps page loads every picture from pleasenobugs and none from the
+  apps' own sites.
+
+### Changed
+
+- Anyone may write a review again, within the daily allowance; a review is
+  never edited. Only each person's newest review counts in the average and
+  stands on the board; the ones before it stay on that person's page,
+  marked Older (`older: true` in the API). A named review is only replaced
+  by a newer named one and an anonymous one by a newer anonymous one, so
+  nothing ties an anonymous review to a name. The review tile is never
+  greyed out any more.
+- **The Apps page on pleasenobugs.com shows apps to try, no longer a ranking
+  of fixed bugs.** Each app gets a card: its screenshot (or its logo), one
+  line, its stars, its newest review and a Try it button, best rated first
+  from 3 reviews; a tap on the review opens all of them. Only apps whose
+  server sends `PNB_PROJECT_URL` are on it.
+- **What the daily telemetry report carries.** No bug or idea counts any more.
+  With `PNB_PROJECT_URL` set it now carries, for the app's card, one line, a
+  colour and a logo read from that page, the screenshot at
+  `PNB_PROJECT_IMAGE`, and **each review's stars, words and date. They are
+  public on the Apps page**, without who wrote them. Without a link it sends
+  only the name, the number of reviews and their stars (each person's newest
+  review), as before.
+- The collector's `GET /telemetry/summary` answers `{ installations, projects,
+  listed }`, and `GET /telemetry/apps` gives each app's card and newest review
+  instead of bug counts. The SQLite database moves to schema 9; what servers
+  reported before is kept.
+
 ### Fixed
 
 - On a computer, the question "How should others see you?" before a first
@@ -234,7 +285,8 @@ The first release: a board of bugs and ideas with votes, on your own server.
 - Daily telemetry of four numbers per project, `PNB_TELEMETRY=off` to stop
   it.
 
-[Unreleased]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.4.0...v0.5.0

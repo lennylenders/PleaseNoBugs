@@ -212,3 +212,28 @@ stood on the list seven times); the podium only for apps that fixed at least
 one bug, so a 0% app is never first; and Shitti, the makers' own stopped app
 whose board still runs on the collector, left out. The collector's list
 itself stays as it is.
+
+### Since 0.8: apps to try, with their reviews
+
+The Apps page stopped ranking apps by the share of bugs fixed: the owner
+wanted a page of the apps that use the widget, for people to try, and for
+developers to see who uses it. Bug and idea counts are no longer sent. A card
+shows the app's screenshot (the maker's choice, `PNB_PROJECT_IMAGE`; without
+one its logo on its colour), its line, its stars, its newest review and a Try
+it button. From 3 reviews an app stands under "Best rated", most stars first;
+the others under "New here", the newest first. Only apps with a link are on
+it: the page is for trying apps.
+
+The reviews' words are public there, chosen knowingly: they are already
+public on each app's own board, and they show whether people like the app.
+Never who wrote them. The report sends every review (only a person's newest
+counts, as on the board), so the page can open them all; the collector keeps
+the words and pictures of the 200 most recent apps with a link and forgets
+the rest.
+
+The line, colour and logo are read from the app's page by its own server,
+with `PNB_PROJECT_DESCRIPTION` and `PNB_PROJECT_LOGO` to replace them. The
+server fetches the pictures and sends them along, and the collector serves
+them itself, checked by their first bytes and size, so a visitor's browser
+never loads anything from an app's site and the apps learn nothing about who
+looks at the page.

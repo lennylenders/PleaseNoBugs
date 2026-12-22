@@ -5,8 +5,11 @@
    the foot): the element draws those parts when it sees this name. Wants
    Mulish and Fira Mono on the page, and takes the app's own font without. */
 :host([theme='nimiq-pay']) {
-  /* Type: Mulish, and Fira Mono for numbers (votes, the rating, counts). */
+  /* Type: Mulish, and Fira Mono for numbers (votes, the rating, counts).
+     Plain text (what you type in a field, too) in Mulish's regular weight,
+     as in Nimiq Pay, however heavy the page around it writes. */
   --pnb-font: 'Mulish', 'Muli', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-weight: 400;
   --pnb-font-numbers: 'Fira Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   /* Surfaces: white, a navy 6% wash, and Nimiq Pay's own light grey. */
   --pnb-bg: #ffffff;

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type {
   Answer,
   Message,
@@ -103,18 +104,25 @@ export interface PostPatch {
   answeredAt?: number;
 }
 
-/** How much one board has had, for telemetry. Hidden posts, those still waiting for approval and private ones are not counted. */
+/**
+ * A board's reviews, for telemetry: each person's newest, as the board counts
+ * them. Hidden reviews, those still waiting for approval and private posts are
+ * not counted.
+ */
 export interface ProjectStats {
-  bugs: number;
-  ideas: number;
-  /** Bugs an owner has marked done: fixed. */
-  bugsDone: number;
-  /** Ideas an owner has marked done: built. */
-  ideasDone: number;
-  /** Reviews on the board: each person's newest, as the board counts them. */
   reviews: number;
   /** Their average, 1 to 5 to one decimal; null without reviews. */
   stars: number | null;
+}
+
+/**
+ * One review as the Apps page on pleasenobugs.com shows it: its stars, its
+ * words and when. Never who wrote it.
+ */
+export interface ListedReview {
+  rating: number;
+  text: string;
+  at: number;
 }
 
 /** The latest telemetry one installation sent about one of its projects. */
@@ -123,16 +131,34 @@ export interface TelemetryRow {
   project: string;
   version: string;
   receivedAt: number;
-  bugs: number;
-  ideas: number;
-  bugsDone: number;
-  ideasDone: number;
   /** Null from a server older than 0.6, which did not send reviews. */
   reviews: number | null;
   stars: number | null;
   /** The app's address, when its maker set `PNB_PROJECT_URL`. */
   url: string | null;
+  /** Since 0.8, with a link only: one line about the app, read from its page or `PNB_PROJECT_DESCRIPTION`. */
+  about: string | null;
+  /** Since 0.8, with a link only: the app's colour, `#rrggbb`, read from its page's `theme-color`. */
+  color: string | null;
+  /** Since 0.8, with a link only: every review on its board, newest first. */
+  reviewList: ListedReview[] | null;
 }
+
+/** What the collector keeps of an app's row, plus when it first heard of it and which pictures it has. */
+export interface StoredTelemetry extends TelemetryRow {
+  firstSeen: number;
+  /** A short hash of the logo or the screenshot, or null when there is none. */
+  logo: string | null;
+  image: string | null;
+}
+
+/** An app's logo or screenshot, as its server sent it. */
+export interface TelemetryImage {
+  type: string;
+  data: Uint8Array;
+}
+
+export type TelemetryImageKind = 'logo' | 'image';
 
 export interface Store {
   // ---- Projects ----
@@ -143,6 +169,8 @@ export interface Store {
   /** Every project on this server. */
   projects(): Promise<Project[]>;
   projectStats(projectId: string): Promise<ProjectStats>;
+  /** The reviews `projectStats` counts, with their words, newest first. */
+  projectReviews(projectId: string): Promise<ListedReview[]>;
 
   // ---- This installation ----
   /** A small key-value table: the installation's own id lives here. */
@@ -152,7 +180,16 @@ export interface Store {
   // ---- Telemetry received (a collecting server only) ----
   /** Keeps only the latest row per installation and project name. */
   putTelemetry(row: TelemetryRow): Promise<void>;
-  telemetry(): Promise<TelemetryRow[]>;
+  telemetry(): Promise<StoredTelemetry[]>;
+  /** Keep an app's logo or screenshot, or with null take it away. */
+  putTelemetryImage(instance: string, project: string, kind: TelemetryImageKind, image: TelemetryImage | null): Promise<void>;
+  telemetryImage(instance: string, project: string, kind: TelemetryImageKind): Promise<TelemetryImage | null>;
+  /**
+   * Forget the pictures and the reviews' words of every app but the `keep`
+   * that reported last, and of any that has not reported since `since`: what
+   * the Apps page does not show is not kept.
+   */
+  pruneTelemetry(since: number, keep: number): Promise<void>;
 
   // ---- Posts ----
   /** Every post on a board, hidden ones included; the router filters. */
@@ -208,4 +245,9 @@ export interface Store {
   // ---- What an owner has seen ----
   getSeen(projectId: string, owner: string): Promise<number>;
   setSeen(projectId: string, owner: string, at: number): Promise<void>;
+}
+
+/** A short hash of a picture: the Apps page puts it in the picture's address, so a new one is fetched anew. */
+export function imageHash(data: Uint8Array): string {
+  return createHash('sha256').update(data).digest('hex').slice(0, 12);
 }

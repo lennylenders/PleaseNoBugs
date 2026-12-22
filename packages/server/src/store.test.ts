@@ -295,30 +295,34 @@ describe.each(STORES)('%s', (_name, make) => {
     await s.setShotOff('p1', 'nope', true);
   });
 
-  it('counts a board for telemetry: done is fixed or built, hidden, waiting or private is not counted', async () => {
+  it('counts a board’s reviews for telemetry: each person’s newest, hidden, waiting or private ones not', async () => {
     const s = make();
-    expect(await s.projectStats('p1')).toEqual({ bugs: 0, ideas: 0, bugsDone: 0, ideasDone: 0, reviews: 0, stars: null });
+    expect(await s.projectStats('p1')).toEqual({ reviews: 0, stars: null });
+    expect(await s.projectReviews('p1')).toEqual([]);
     await s.createPost(row({ id: 'b1', kind: 'bug', status: 'done' }));
-    await s.createPost(row({ id: 'b2', kind: 'bug', status: 'planned' }));
-    await s.createPost(row({ id: 'b3', kind: 'bug', status: 'done', hidden: true }));
-    await s.createPost(row({ id: 'b4', kind: 'bug', pending: true }));
-    await s.createPost(row({ id: 'b5', kind: 'bug', status: 'done', private: true }));
-    await s.createPost(row({ id: 'i1', kind: 'idea', status: 'done' }));
-    await s.createPost(row({ id: 'i2', kind: 'idea', status: 'declined' }));
-    await s.createPost(row({ id: 'other', projectId: 'p2', kind: 'bug' }));
-    // Reviews count apart, with their average to one decimal; hidden ones do not.
-    await s.createPost(row({ id: 'r1', kind: 'review', rating: 5, author: 'NQA' }));
-    await s.createPost(row({ id: 'r2', kind: 'review', rating: 4, author: 'NQB' }));
-    await s.createPost(row({ id: 'r3', kind: 'review', rating: 4, author: 'NQC' }));
+    await s.createPost(row({ id: 'other', projectId: 'p2', kind: 'review', rating: 1 }));
+    // Reviews count with their average to one decimal; hidden ones do not.
+    await s.createPost(row({ id: 'r1', kind: 'review', rating: 5, author: 'NQA', text: 'Great', at: 10 }));
+    await s.createPost(row({ id: 'r2', kind: 'review', rating: 4, author: 'NQB', text: 'Good', at: 30 }));
+    await s.createPost(row({ id: 'r3', kind: 'review', rating: 4, author: 'NQC', text: 'Fine', at: 20 }));
     await s.createPost(row({ id: 'r4', kind: 'review', rating: 1, author: 'NQD', hidden: true }));
-    expect(await s.projectStats('p1')).toEqual({ bugs: 2, ideas: 2, bugsDone: 1, ideasDone: 1, reviews: 3, stars: 4.3 });
+    await s.createPost(row({ id: 'r8', kind: 'review', rating: 1, author: 'NQE', private: true }));
+    expect(await s.projectStats('p1')).toEqual({ reviews: 3, stars: 4.3 });
+    // Newest first, with their words, and never who wrote them.
+    expect(await s.projectReviews('p1')).toEqual([
+      { rating: 4, text: 'Good', at: 30 },
+      { rating: 4, text: 'Fine', at: 20 },
+      { rating: 5, text: 'Great', at: 10 },
+    ]);
     // Only each person's newest review counts: NQA's 2 replaces their 5.
-    await s.createPost(row({ id: 'r5', kind: 'review', rating: 2, author: 'NQA', at: 200 }));
-    expect(await s.projectStats('p1')).toMatchObject({ reviews: 3, stars: 3.3 });
+    await s.createPost(row({ id: 'r5', kind: 'review', rating: 2, author: 'NQA', at: 200, text: 'Worse now' }));
+    expect(await s.projectStats('p1')).toEqual({ reviews: 3, stars: 3.3 });
+    expect((await s.projectReviews('p1')).map((r) => r.text)).toEqual(['Worse now', 'Good', 'Fine']);
     // But one that waits, or another kind of author (named, not anonymous), replaces nothing.
     await s.createPost(row({ id: 'r6', kind: 'review', rating: 5, author: 'NQB', at: 300, pending: true }));
     await s.createPost(row({ id: 'r7', kind: 'review', rating: 1, author: 'NQC', at: 300, anon: false }));
-    expect(await s.projectStats('p1')).toMatchObject({ reviews: 4, stars: 2.8 });
+    expect(await s.projectStats('p1')).toEqual({ reviews: 4, stars: 2.8 });
+    expect(await s.projectReviews('p1')).toHaveLength(4);
   });
 
   it('keeps a little metadata', async () => {
@@ -329,16 +333,61 @@ describe.each(STORES)('%s', (_name, make) => {
     expect(await s.getMeta('instance')).toBe('def');
   });
 
-  it('keeps the latest telemetry per installation and project', async () => {
+  it('keeps the latest telemetry per installation and project, and when it first came', async () => {
     const s = make();
-    const t = { instance: 'i1', project: 'My app', version: '0.1.0', bugs: 1, ideas: 2, bugsDone: 0, ideasDone: 1, reviews: null, stars: null, url: null, receivedAt: 10 };
+    const t = { instance: 'i1', project: 'My app', version: '0.1.0', reviews: null, stars: null, url: null, about: null, color: null, reviewList: null, receivedAt: 10 };
     await s.putTelemetry(t);
-    await s.putTelemetry({ ...t, bugs: 5, reviews: 2, stars: 4.5, url: 'https://my.app/', receivedAt: 20 });
-    await s.putTelemetry({ ...t, project: 'Other' });
+    const words = [{ rating: 5, text: 'Two taps', at: 5 }];
+    await s.putTelemetry({ ...t, reviews: 2, stars: 4.5, url: 'https://my.app/', about: 'Pay in NIM.', color: '#112233', reviewList: words, receivedAt: 20 });
+    await s.putTelemetry({ ...t, project: 'Other', receivedAt: 15 });
     const rows = await s.telemetry();
     expect(rows).toHaveLength(2);
-    expect(rows.find((r) => r.project === 'My app')).toMatchObject({ bugs: 5, reviews: 2, stars: 4.5, url: 'https://my.app/', receivedAt: 20 });
-    expect(rows.find((r) => r.project === 'Other')).toMatchObject({ reviews: null, stars: null, url: null });
+    expect(rows.find((r) => r.project === 'My app')).toEqual({
+      ...t,
+      reviews: 2,
+      stars: 4.5,
+      url: 'https://my.app/',
+      about: 'Pay in NIM.',
+      color: '#112233',
+      reviewList: words,
+      receivedAt: 20,
+      firstSeen: 10,
+      logo: null,
+      image: null,
+    });
+    expect(rows.find((r) => r.project === 'Other')).toMatchObject({ reviews: null, url: null, reviewList: null, firstSeen: 15 });
+  });
+
+  it('keeps an app’s pictures, and forgets them and its reviews’ words when the page no longer shows it', async () => {
+    const s = make();
+    const t = { instance: 'i1', project: 'A', version: '0.8.0', reviews: 1, stars: 5, url: 'https://a.app/', about: null, color: null, reviewList: [{ rating: 5, text: 'Yes', at: 1 }], receivedAt: 100 };
+    await s.putTelemetry(t);
+    await s.putTelemetry({ ...t, instance: 'i2', project: 'B', receivedAt: 200 });
+    await s.putTelemetry({ ...t, instance: 'i3', project: 'C', receivedAt: 300 });
+    const png = { type: 'image/png', data: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4]) };
+    for (const [i, p] of [['i1', 'A'], ['i2', 'B'], ['i3', 'C']]) await s.putTelemetryImage(i, p, 'logo', png);
+    await s.putTelemetryImage('i1', 'A', 'image', { type: 'image/jpeg', data: new Uint8Array([0xff, 0xd8, 0xff, 0, 1, 2, 3, 4]) });
+    expect(await s.telemetryImage('i1', 'A', 'logo')).toEqual(png);
+    expect(await s.telemetryImage('i1', 'A', 'nope' as 'logo')).toBeNull();
+    const a = (await s.telemetry()).find((r) => r.project === 'A');
+    expect(a?.logo).toMatch(/^[0-9a-f]{12}$/);
+    expect(a?.image).toMatch(/^[0-9a-f]{12}$/);
+    expect(a?.logo).not.toBe(a?.image);
+
+    await s.putTelemetryImage('i1', 'A', 'image', null);
+    expect(await s.telemetryImage('i1', 'A', 'image')).toBeNull();
+
+    // Keep the two that reported last, and only those since 150: B and C.
+    await s.pruneTelemetry(150, 2);
+    const rows = await s.telemetry();
+    expect(rows.map((r) => [r.project, r.logo !== null, r.reviewList !== null]).sort()).toEqual([
+      ['A', false, false],
+      ['B', true, true],
+      ['C', true, true],
+    ]);
+    await s.pruneTelemetry(0, 1);
+    expect(await s.telemetryImage('i2', 'B', 'logo')).toBeNull();
+    expect(await s.telemetryImage('i3', 'C', 'logo')).toEqual(png);
   });
 
   it('remembers what each owner has seen', async () => {
@@ -380,7 +429,7 @@ describe('SqliteStore, opening a file an older version wrote', () => {
     try {
       expect((await s.getProject('p1'))?.rules.kinds).toEqual(['bug', 'idea', 'review']);
       expect((await s.getProject('p2'))?.rules.kinds).toEqual(['bug']);
-      expect(await s.getMeta('schema')).toBe('8');
+      expect(await s.getMeta('schema')).toBe('9');
       expect((await s.posts('p1', null))[0]).toMatchObject({ id: 'old' });
       // Shown before anybody could ask for approval, so it stays shown.
       expect((await s.posts('p1', null))[0].pending).toBeUndefined();
@@ -426,10 +475,58 @@ describe('SqliteStore, opening a file an older version wrote', () => {
 
     const s = new SqliteStore(file);
     try {
-      expect(await s.getMeta('schema')).toBe('8');
+      expect(await s.getMeta('schema')).toBe('9');
       expect((await s.posts('p1', null))[0].shot).toBe('owners');
       await s.setShotOff('p1', 'b1', false);
       expect((await s.getShot('p1', 'b1'))?.for).toBe('owners');
+    } finally {
+      s.close();
+    }
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('keeps what servers reported before the Apps page showed apps', async () => {
+    const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+    const dir = mkdtempSync(join(tmpdir(), 'pnb-'));
+    const file = join(dir, 'telemetry.db');
+    // Schema 8: counts of bugs and ideas, no card, no pictures.
+    const fresh = new SqliteStore(file);
+    fresh.close();
+    const old = new DatabaseSync(file);
+    old.exec(`
+      DROP TABLE telemetry_images;
+      ALTER TABLE telemetry DROP COLUMN about;
+      ALTER TABLE telemetry DROP COLUMN color;
+      ALTER TABLE telemetry DROP COLUMN review_list;
+      ALTER TABLE telemetry DROP COLUMN first_seen;
+      INSERT INTO telemetry (instance, project, version, bugs, ideas, bugs_done, ideas_done, reviews, stars, url, received_at)
+        VALUES ('i1', 'Old', '0.7.0', 4, 1, 3, 0, 2, 4.5, 'https://old.app/', 77);
+      UPDATE meta SET value = '8' WHERE key = 'schema';
+    `);
+    old.close();
+
+    const s = new SqliteStore(file);
+    try {
+      expect(await s.getMeta('schema')).toBe('9');
+      expect(await s.telemetry()).toEqual([
+        {
+          instance: 'i1',
+          project: 'Old',
+          version: '0.7.0',
+          reviews: 2,
+          stars: 4.5,
+          url: 'https://old.app/',
+          about: null,
+          color: null,
+          reviewList: null,
+          receivedAt: 77,
+          firstSeen: 77,
+          logo: null,
+          image: null,
+        },
+      ]);
+      await s.putTelemetryImage('i1', 'Old', 'logo', { type: 'image/png', data: new Uint8Array([0x89, 0x50, 0x4e, 0x47]) });
+      expect((await s.telemetry())[0].logo).not.toBeNull();
     } finally {
       s.close();
     }
@@ -455,7 +552,7 @@ describe('SqliteStore, opening a file an older version wrote', () => {
 
     const s = new SqliteStore(file);
     try {
-      expect(await s.getMeta('schema')).toBe('8');
+      expect(await s.getMeta('schema')).toBe('9');
       expect((await s.getPost('p1', 'r1'))?.thread).toEqual([{ id: 'reply', from: 'app', text: 'Soon', at: 50 }]);
       expect((await s.getPost('p1', 'r2'))?.thread).toBeUndefined();
     } finally {

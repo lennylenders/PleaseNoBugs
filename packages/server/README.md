@@ -25,10 +25,13 @@ starts the API on port 8787 with its data in `./pleasenobugs.db`.
 | `PNB_PROJECT_SCREENSHOTS` | `board` | With the variables above: `owners` keeps every screenshot for the owners, `off` refuses them. The server enforces it, whatever a widget sends. On a server with one project, also applied on every later start. |
 | `PNB_PROJECT_APPROVE` | `off` | With the variables above: `on` makes new posts wait until an owner approves them. For a board on a public page. On a server with one project, also applied on every later start. |
 | `PNB_POSTS_PER_IP_DAY` | none | How many posts one IP address may send a day, over every board. Counted in memory, as a hash, never stored or logged. Off by default: on a phone network many people share one address. |
-| `PNB_PROJECT_URL` | none | Your app's https address. Sent with the daily counts and shown as a link on the [Apps page](https://pleasenobugs.com/apps.html). Only on a server with one project. |
-| `PNB_TELEMETRY` | on | `off` stops the daily counts, and keeps your app off the public Apps page (see the main README). |
-| `PNB_TELEMETRY_URL` | the PleaseNoBugs collector | Where the daily counts go. |
-| `PNB_COLLECT` | off | `on` receives other servers' counts and answers `GET /telemetry/summary` and the public list `GET /telemetry/apps`. Only the makers' server needs it. |
+| `PNB_PROJECT_URL` | none | Your app's https address. Puts your app on the [Apps page](https://pleasenobugs.com/apps.html) with a card: its line, colour and logo are read from this page, and the daily report then carries its reviews' stars, words and dates (never who wrote them). Only on a server with one project. |
+| `PNB_PROJECT_IMAGE` | none | With `PNB_PROJECT_URL`: an https address of a screenshot of your app (PNG, JPEG, WebP, GIF or SVG, up to 1 MB), shown on its card. Without one the card shows your logo. |
+| `PNB_PROJECT_DESCRIPTION` | your page's description | With `PNB_PROJECT_URL`: the card's one line, when the one your page gives is not the one you want. Up to 140 characters. |
+| `PNB_PROJECT_LOGO` | your page's icon | With `PNB_PROJECT_URL`: an https address of your logo (up to 100 kB), when the icon your page gives is not the one you want. |
+| `PNB_TELEMETRY` | on | `off` stops the daily report, and keeps your app off the public Apps page (see the main README). |
+| `PNB_TELEMETRY_URL` | the PleaseNoBugs collector | Where the daily report goes. |
+| `PNB_COLLECT` | off | `on` receives other servers' reports and answers `GET /telemetry/summary`, the public list `GET /telemetry/apps`, and each listed app's `GET /telemetry/apps/:id/reviews`, `/logo` and `/image`. Only the makers' server needs it. |
 
 Node prints one `ExperimentalWarning` about SQLite at start. That is Node's
 label for `node:sqlite`, which ships inside Node; nothing is wrong.

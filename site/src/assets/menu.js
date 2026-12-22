@@ -42,6 +42,21 @@
     if (button) button.focus();
   });
 
+  // A link to a part of this same page ("How it works" on the home page):
+  // glide down to it, rather than jump, and close the menu on the way.
+  document.addEventListener('click', function (e) {
+    var target = e.target;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var link = target && target.closest && target.closest('a[href^="#"]');
+    var part = link && document.getElementById(link.getAttribute('href').slice(1));
+    if (!part) return;
+    e.preventDefault();
+    setOpen(false);
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    part.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+    if (location.hash !== link.getAttribute('href')) history.pushState(null, '', link.getAttribute('href'));
+  });
+
   window.matchMedia('(min-width: 721px)').addEventListener('change', function (e) {
     if (e.matches) setOpen(false);
   });
