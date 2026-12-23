@@ -61,7 +61,8 @@ export interface ClientOptions {
    * Which address the wallet is on right now, without a prompt. A stored proof
    * for another address is dropped, so a user who switched accounts is not
    * spoken for by the old one. Defaults to Nimiq Pay's current account inside
-   * it, with its own signer.
+   * it, with its own signer; that one may prompt, so it waits for the first
+   * vote or post.
    */
   account?: () => Promise<string | null>;
   /** For tests and unusual runtimes. */
@@ -113,12 +114,20 @@ export function createClient(options: ClientOptions) {
   const account = options.account ?? (options.signer === undefined && inPay ? nimiqPayAccount : undefined);
   /** When the wallet's account was last compared with the stored proof. */
   let accountCheckedAt = 0;
+  /**
+   * Whether the wallet says its account without asking the user. Nimiq Pay
+   * does once it has said it on this page, so not before.
+   */
+  let accountIsQuiet = options.account !== undefined;
 
   let proof: LoginProof | null = read();
   /** One signature at a time: two taps must not open two wallet prompts. */
   let signing: Promise<Result<string>> | null = null;
   /** Set once the server turned the app login down; it is not offered again. */
   let appLoginRefused = false;
+  /** Set while the server says this page's origin is not on the project's list. */
+  let originRefused = false;
+  let originExplained = false;
 
   /** The app's own login as a proof, if there is one worth offering. */
   function fromApp(): LoginProof | null {
@@ -150,12 +159,18 @@ export function createClient(options: ClientOptions) {
 
   /**
    * Drop the stored proof when the wallet has moved to another account. At
-   * most every half minute: the board polls, and the account rarely changes.
+   * most every half minute: the account rarely changes.
+   *
+   * Only looking never puts a question from the wallet in front of anybody,
+   * nor waits for the answer: a read skips this until the wallet can say it
+   * without asking, and the first vote or post is what asks.
    */
-  async function sameAccount(): Promise<void> {
+  async function sameAccount(reading: boolean): Promise<void> {
     if (!account || !proof || Date.now() - accountCheckedAt < 30_000) return;
+    if (reading && !accountIsQuiet) return;
     accountCheckedAt = Date.now();
     const now = await account();
+    if (now) accountIsQuiet = true;
     if (now && proof && normalizeAddress(now) !== normalizeAddress(proof.address)) remember(null);
   }
 
@@ -181,6 +196,8 @@ export function createClient(options: ClientOptions) {
         const issued = Date.now();
         const signed = await signer(loginMessage({ project, origin, issued }));
         remember({ ...signed, origin, issued });
+        // Nimiq Pay's signer listed the accounts on the way.
+        if (account) accountIsQuiet = true;
         return { ok: true, data: normalizeAddress(signed.address) };
       } catch (e) {
         if (e instanceof SignerError && e.reason === 'no_wallet') {
@@ -194,12 +211,27 @@ export function createClient(options: ClientOptions) {
     return signing;
   }
 
+  /**
+   * The mistake everybody makes once: the app runs somewhere the board does
+   * not list, a new domain or localhost. Said in the console in full, once,
+   * because "that did not go through" sends a developer looking everywhere
+   * but there.
+   */
+  function explainOrigin() {
+    if (originExplained) return;
+    originExplained = true;
+    console.warn(
+      `[pleasenobugs] The board "${project}" does not take sign-ins, votes or posts from ${origin}, because that address is not on its list. ` +
+        `Add it to PNB_PROJECT_ORIGINS on your server, separated from the others by a comma, and restart the server (0.8.0 or newer).`,
+    );
+  }
+
   async function request<T>(
     method: string,
     path: string,
     opts: { body?: unknown; auth: 'none' | 'optional' | 'required'; blob?: boolean },
   ): Promise<Result<T>> {
-    if (opts.auth !== 'none') await sameAccount();
+    if (opts.auth !== 'none') await sameAccount(method === 'GET');
     const attempt = async (p: LoginProof | null): Promise<Result<T>> => {
       const headers: Record<string, string> = {};
       if (opts.body !== undefined) headers['content-type'] = 'application/json';
@@ -233,6 +265,13 @@ export function createClient(options: ClientOptions) {
       p = current();
     }
     const first = await attempt(p);
+    if (p) originRefused = !first.ok && first.error === 'origin_not_allowed';
+    if (originRefused) {
+      explainOrigin();
+      // Anybody may read the board, from anywhere: as a stranger, then. The
+      // proof stays, and works as soon as the address is on the list.
+      return opts.auth === 'optional' ? attempt(null) : first;
+    }
     if (first.ok || first.status !== 401 || !p) return first;
 
     // The proof we had stopped working. Forget it, then: a read goes on as a
@@ -259,6 +298,13 @@ export function createClient(options: ClientOptions) {
     address(): string | null {
       const p = current();
       return p ? normalizeAddress(p.address) : null;
+    },
+    /**
+     * Whether the server last turned the user away because this page's origin
+     * is not on the project's list. The board still reads, as a stranger's.
+     */
+    get originRefused() {
+      return originRefused;
     },
     signIn,
     /** Forget the stored proof. The next write asks the wallet again. */

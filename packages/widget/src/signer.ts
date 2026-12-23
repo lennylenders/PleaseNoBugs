@@ -59,16 +59,36 @@ declare global {
   }
 }
 
-/** How long to wait for Nimiq Pay to inject its provider. It is normally there
- *  before the page's first script; this covers the times it is a tick late. */
-const WAIT_MS = 2_000;
+/** How long to wait for Nimiq Pay to inject its wallet: as long as Nimiq's own
+ *  Mini App SDK does. It can come after the page's first script. */
+const WAIT_MS = 10_000;
 
 /**
- * Whether the page is running inside Nimiq Pay, right now. Synchronous, so it
- * can decide what to draw; {@link nimiqPaySigner} waits a little longer.
+ * Whether the page is running inside Nimiq Pay. Synchronous, so it can decide
+ * what to draw.
+ *
+ * The wallet itself (`window.nimiq`) may come a moment after the page's first
+ * script, but what Nimiq Pay says about itself (`window.nimiqPay`) is there
+ * before it, so either one will do. {@link nimiqPaySigner} waits for the
+ * wallet; {@link onNimiqPay} is for a Nimiq Pay too old to say who it is.
  */
 export function insideNimiqPay(): boolean {
-  return typeof window !== 'undefined' && !!window.nimiq;
+  return typeof window !== 'undefined' && !!(window.nimiq || window.nimiqPay);
+}
+
+/**
+ * Calls `found` once if this turns out to be Nimiq Pay after all: an older
+ * one, whose wallet came late and which had not said anything before. Looks
+ * for as long as {@link nimiqPaySigner} waits. Answers what stops it.
+ */
+export function onNimiqPay(found: () => void, timeout: number = WAIT_MS): () => void {
+  const started = Date.now();
+  const tick = setInterval(() => {
+    const there = insideNimiqPay();
+    if (there || Date.now() - started > timeout) clearInterval(tick);
+    if (there) found();
+  }, 100);
+  return () => clearInterval(tick);
 }
 
 function provider(timeout: number): Promise<NimiqProvider> {
@@ -110,9 +130,12 @@ export function nimiqPaySigner(timeout: number = WAIT_MS): Signer {
 
 /**
  * The address Nimiq Pay is on right now, or null outside it (or with no
- * account). No prompt: listing accounts is not signing. Used to notice a user
- * who switched accounts in Nimiq Pay, so the board stops speaking for the old
- * one.
+ * account). Used to notice a user who switched accounts in Nimiq Pay, so the
+ * board stops speaking for the old one.
+ *
+ * **It may ask the user**, the first time on a page: Nimiq Pay wants a yes
+ * before it shares addresses, and answers without asking after that. So never
+ * for somebody who is only looking (see `sameAccount` in client.ts).
  */
 export async function nimiqPayAccount(): Promise<string | null> {
   try {

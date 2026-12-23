@@ -64,7 +64,7 @@ Sign in to Railway and fill in three fields:
 | Field | What to put there |
 |---|---|
 | `PNB_PROJECT_NAME` | Your app's name, as your users know it. Your answers are signed with it. |
-| `PNB_PROJECT_ORIGINS` | Where your app runs, like `https://my.app`. Separate several with commas, e.g. `https://my.app,http://localhost:5173` to try it while developing. |
+| `PNB_PROJECT_ORIGINS` | Where your app runs, like `https://my.app`. Separate several with commas, e.g. `https://my.app,http://localhost:5173` to try it while developing. Forgot one? Add it here later and restart the server. |
 | `PNB_PROJECT_OWNER` | The Nimiq address (`NQ…`) you will answer with. Whoever signs in with this wallet is the owner. |
 
 Railway builds the server and gives it a disk and a web address. When it is

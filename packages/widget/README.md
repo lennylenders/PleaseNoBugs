@@ -322,6 +322,10 @@ document.querySelector('please-no-bugs').signer = async (message) => {
 };
 ```
 
+Inside Nimiq Pay, leave the signer off: the widget signs with the user's own
+wallet there. `insideNimiqPay()`, from the package (or on `PleaseNoBugs` with
+the script tag), says where you are.
+
 With a signer and outside Nimiq Pay, somebody who is not signed in reads the
 board first; **Send feedback** or a vote opens a sheet that asks them to sign
 in, since signing opens a wallet window there, and then carries on. Without a

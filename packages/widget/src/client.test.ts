@@ -1,11 +1,11 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import { createApp } from '../../server/src/app.js';
 import { MemoryStore } from '../../server/src/memory-store.js';
 import { newProject } from '../../server/src/projects.js';
 import { wallet } from '../../server/src/test-helpers.js';
 import { signedHash } from '../../server/src/auth.js';
-import { createClient } from './client.js';
+import { createClient, insideNimiqPay } from './client.js';
 import type { Signer } from './signer.js';
 import { SignerError } from './signer.js';
 
@@ -82,6 +82,71 @@ describe('createClient', () => {
     expect(await after.vote('nope', true)).toMatchObject({ ok: false });
     expect(second.asked()).toBe(1);
     expect(after.address()).toBe(wallet('b2').key);
+  });
+
+  it('never puts a question from Nimiq Pay in front of somebody who only reads', async () => {
+    const { url } = await server();
+    const s = signerFor('a1');
+    const storage = memoryStorage();
+    let listed = 0;
+    const g = globalThis as unknown as { window?: { nimiq?: unknown } };
+    g.window = {
+      nimiq: {
+        // Nimiq Pay asks the user before it shares addresses, the first time on a page.
+        listAccounts: async () => {
+          listed++;
+          return [wallet('a1').address];
+        },
+        sign: s.sign,
+      },
+    };
+    try {
+      const make = () => createClient({ server: url, project: 'board1', origin: APP, storage });
+      const first = make();
+      expect((await first.post({ id: 'p1', kind: 'idea', text: 'Dark mode' })).ok).toBe(true);
+
+      // The next visit, signed in from before: reading asks nothing, the first vote does.
+      listed = 0;
+      const later = make();
+      const board = await later.board();
+      expect(board.ok && board.data.me?.left).toBe(4);
+      expect(listed).toBe(0);
+      expect((await later.vote('p1', false)).ok).toBe(true);
+      expect(listed).toBe(1);
+      expect(s.asked()).toBe(1);
+    } finally {
+      delete g.window;
+    }
+  });
+
+  it('knows Nimiq Pay before its wallet is there', () => {
+    const g = globalThis as unknown as { window?: { nimiqPay?: unknown } };
+    try {
+      g.window = {};
+      expect(insideNimiqPay()).toBe(false);
+      g.window = { nimiqPay: { language: 'en' } };
+      expect(insideNimiqPay()).toBe(true);
+    } finally {
+      delete g.window;
+    }
+  });
+
+  it('says in the console which address is missing, once, and still reads', async () => {
+    const { url } = await server();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const s = signerFor('a1');
+      const client = createClient({ server: url, project: 'board1', origin: 'http://localhost:5173', signer: s.sign, storage: null });
+      expect(await client.vote('p1', true)).toMatchObject({ ok: false, status: 403, error: 'origin_not_allowed' });
+      expect(client.originRefused).toBe(true);
+      const board = await client.board();
+      expect(board.ok && board.data.posts).toEqual([]);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toContain('http://localhost:5173');
+      expect(warn.mock.calls[0][0]).toContain('PNB_PROJECT_ORIGINS');
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('reads without asking the wallet', async () => {

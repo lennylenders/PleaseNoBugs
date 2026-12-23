@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import { createApp } from './app.js';
-import { addLoginMessage, applyRules, bootstrapProject, describeBootstrapProblem, type BootstrapProblem } from './bootstrap.js';
+import { addLoginMessage, addOrigins, applyRules, bootstrapProject, describeBootstrapProblem, type BootstrapProblem } from './bootstrap.js';
 import { MemoryStore } from './memory-store.js';
 import { newProject } from './projects.js';
 import type { StoredTelemetry } from './store.js';
@@ -488,6 +488,21 @@ describe('bootstrapProject', () => {
     });
   });
 
+  it('adds an address to a board that already runs, and never takes one off', async () => {
+    const store = new MemoryStore();
+    await store.putProject(newProject({ name: 'My app', origins: ['https://my.app'], owner: OWNER.address }));
+    const more = await addOrigins(store, { PNB_PROJECT_ORIGINS: 'https://my.app, http://localhost:5173' });
+    expect('added' in more && more.added).toEqual(['http://localhost:5173']);
+    expect((await store.projects())[0].origins).toEqual(['https://my.app', 'http://localhost:5173']);
+    expect(await addOrigins(store, { PNB_PROJECT_ORIGINS: 'https://my.app' })).toEqual({ skipped: 'already' });
+    expect((await store.projects())[0].origins).toEqual(['https://my.app', 'http://localhost:5173']);
+    expect(await addOrigins(store, {})).toEqual({ skipped: 'not_set' });
+    expect(await addOrigins(store, { PNB_PROJECT_ORIGINS: 'my app' })).toMatchObject({ invalid: 'PNB_PROJECT_ORIGINS' });
+    const many = Array.from({ length: 9 }, (_, i) => `https://a${i}.app`).join(',');
+    expect(await addOrigins(store, { PNB_PROJECT_ORIGINS: many })).toEqual({ skipped: 'full' });
+    expect((await store.projects())[0].origins).toHaveLength(2);
+  });
+
   it('changes the rules of a board that already runs, when the environment says so', async () => {
     const store = new MemoryStore();
     await bootstrapProject(store, { ...env, PNB_PROJECT_APPROVE: 'on', PNB_PROJECT_SCREENSHOTS: 'off' });
@@ -504,6 +519,7 @@ describe('bootstrapProject', () => {
     await store.putProject(newProject({ name: 'One', origins: ['https://one.app'], owner: OWNER.address }));
     await store.putProject(newProject({ name: 'Two', origins: ['https://two.app'], owner: OWNER.address }));
     expect(await addLoginMessage(store, { PNB_PROJECT_LOGIN_MESSAGE: 'Sign in to My app' })).toEqual({ skipped: 'not_one_project' });
+    expect(await addOrigins(store, { PNB_PROJECT_ORIGINS: 'https://three.app' })).toEqual({ skipped: 'not_one_project' });
     expect(await applyRules(store, { PNB_PROJECT_APPROVE: 'off' })).toEqual({ skipped: 'not_one_project' });
   });
 });

@@ -32,6 +32,7 @@
   ],
   "sideEffects": [
     "./dist/index.js",
+    "./dist/chunks/index-*.js",
     "./dist/pleasenobugs.iife.js"
   ],
   "keywords": [

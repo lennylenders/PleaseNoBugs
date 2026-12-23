@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { POST_KINDS, type AppLogin, type PostContext, type PostKind } from '@pleasenobugs/core';
 import { createClient, type Client } from './client.js';
 import { translator, type Strings } from './i18n.js';
-import type { Signer } from './signer.js';
+import { insideNimiqPay, onNimiqPay, type Signer } from './signer.js';
 import { App, type View } from './ui/App.js';
 import type { Screenshots } from './ui/Compose.js';
 import type { DemoSample } from './demo.js';
@@ -12,6 +12,15 @@ import css from './styles.css?inline';
 import { lookOf, themeCss } from './themes/index.js';
 
 export const TAG = 'please-no-bugs';
+
+/**
+ * What the element is built on. On a server there is no `HTMLElement`, and a
+ * framework that draws pages there first (Nuxt, Next, SvelteKit) loads this
+ * file there too: then it is an empty stand-in that is never registered, and
+ * the real one comes with the page.
+ */
+const Base: typeof HTMLElement =
+  typeof HTMLElement === 'undefined' ? (class {} as unknown as typeof HTMLElement) : HTMLElement;
 
 /**
  * `<please-no-bugs>`: the whole board as one tag.
@@ -55,7 +64,7 @@ export const TAG = 'please-no-bugs';
  * break it and its CSS cannot leak out. Theming goes through the `--pnb-*`
  * custom properties, which do cross that boundary on purpose.
  */
-export class PleaseNoBugsElement extends HTMLElement {
+export class PleaseNoBugsElement extends Base {
   static observedAttributes = [
     'project',
     'server',
@@ -84,6 +93,7 @@ export class PleaseNoBugsElement extends HTMLElement {
   #noise?: string[];
   #strings?: Strings;
   #warnLater?: ReturnType<typeof setTimeout>;
+  #stopLooking?: () => void;
   #samples?: DemoSample[];
   /** The demo board's code, fetched the first time `demo` is set. */
   #demo?: typeof import('./demo.js');
@@ -164,9 +174,19 @@ export class PleaseNoBugsElement extends HTMLElement {
       this.#root.append(style, this.#mount);
     }
     this.#render();
+    // An older Nimiq Pay whose wallet comes after the page: a new client then,
+    // which signs with it. What somebody is typing stays.
+    this.#stopLooking?.();
+    if (!insideNimiqPay()) {
+      this.#stopLooking = onNimiqPay(() => {
+        if (!this.hasAttribute('demo')) this.#clientKey = '';
+        this.#render();
+      });
+    }
   }
 
   disconnectedCallback() {
+    this.#stopLooking?.();
     if (this.#mount) render(null, this.#mount);
   }
 

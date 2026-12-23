@@ -40,6 +40,21 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The app's font and size come in, so the widget looks like it belongs. How
+   the app sets its own text does not: many apps centre everything, or write
+   their headings in capitals, and a board is a list to read. On the element
+   inside rather than on the host, where the page's own rules would win. */
+:host > div {
+  text-align: start;
+  text-indent: 0;
+  text-shadow: none;
+  text-transform: none;
+  letter-spacing: normal;
+  word-spacing: normal;
+  white-space: normal;
+  font-style: normal;
+}
+
 *,
 *::before,
 *::after {

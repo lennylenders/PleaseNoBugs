@@ -128,6 +128,7 @@ export function createDemoClient({
   return {
     project: 'demo',
     canSign: true,
+    originRefused: false,
     address: () => (guest ? null : DEMO_ADDRESS),
     signIn: () => ok(DEMO_ADDRESS),
     signOut() {},

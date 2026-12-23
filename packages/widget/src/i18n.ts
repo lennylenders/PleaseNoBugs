@@ -208,6 +208,9 @@ const COPY = {
   // Two ways a post can be refused, because the answer to one is "go again"
   // and the answer to the other is "come back tomorrow".
   'board.failed': 'That did not go through. Try again.',
+  // The app runs at an address its developer has not put on the board's list,
+  // which is mostly the developer trying it out. The console says how to add it.
+  'board.wrongSite': 'This board does not know {site} yet. Its owner can add that address.',
   'board.failedFull': 'Not posted: you’ve sent your maximum for today. Come back tomorrow.',
   // From a server before 0.8.0, which took one review per wallet.
   'board.reviewed': 'You reviewed {app} already. Throw yours away to write a new one.',

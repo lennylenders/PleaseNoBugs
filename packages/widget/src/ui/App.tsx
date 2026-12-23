@@ -128,8 +128,8 @@ type Over =
   | { kind: 'delete'; post: Post }
   | { kind: 'shot'; post: Post }
   | { kind: 'filter' }
-  /** Somebody not signed in tapped Send feedback or a vote: sign in first, then `then`. */
-  | { kind: 'signin'; why: 'feedback' | 'vote'; then: () => void }
+  /** Somebody not signed in tapped Send feedback or a vote: sign in first, then `then`, with the board as it reads to them now. */
+  | { kind: 'signin'; why: 'feedback' | 'vote'; then: (board: BoardRead | null) => void }
   | { kind: 'logout' }
   /**
    * Their first post, asking for a name before it goes up. `answer` lets the
@@ -468,22 +468,37 @@ export function App({
   /** A refusal that is not about the post itself, said the same way everywhere. */
   const sayRefusal = (error: string) => {
     if (error === 'no_signer') setToast(t('board.needWallet', { app: name }));
+    else if (error === 'origin_not_allowed') setToast(t('board.wrongSite', { site: location.origin }));
     else if (error !== 'declined') setToast(t('board.failed'));
   };
 
-  const vote = async (id: string, up: boolean) => {
-    const before = posts.find((p) => p.id === id);
+  /**
+   * `now` is the board as it reads right after signing in for this very vote.
+   * It is handed in because this function still sees the board from before:
+   * without it, it would ask to sign in all over again.
+   */
+  const vote = async (id: string, up: boolean, now?: BoardRead) => {
+    const board = now ?? read;
+    const before = board?.posts.find((p) => p.id === id);
     if (!before) return;
-    if (signInFirst) {
-      setOver({ kind: 'signin', why: 'vote', then: () => void vote(id, up) });
+    if (signInFirst && !now) {
+      setOver({
+        kind: 'signin',
+        why: 'vote',
+        then: (fresh) => (fresh ? void vote(id, up, fresh) : setToast(t('board.failed'))),
+      });
       return;
     }
+    // Signing in showed that they had voted for it already, on an earlier visit.
+    if (now && before.voted === up) return;
+    const as = client.address();
     patch(id, { votes: Math.max(0, before.votes + (up ? 1 : -1)), voted: up });
     const res = await client.vote(id, up);
     if (res.ok) {
       patch(id, { votes: res.data.votes, voted: res.data.voted });
-      // The first write is often the one that signed in: pick up `me` with it.
-      if (!read?.me) void pull();
+      // The first write is often the one that signed in, or signed in as
+      // another account of the same wallet: pick up `me` with it.
+      if (!board?.me || client.address() !== as) void pull();
     } else {
       patch(id, { votes: before.votes, voted: before.voted });
       sayRefusal(res.error);
@@ -542,6 +557,7 @@ export function App({
     if (!res.ok) {
       if (res.error === 'declined') return { key: null };
       if (res.error === 'no_signer') return { key: 'board.needWallet', vars: { app: name } };
+      if (res.error === 'origin_not_allowed') return { key: 'board.wrongSite', vars: { site: location.origin } };
       // A server before 0.8.0, which took one review per wallet.
       if (res.error === 'reviewed') {
         void pull();
@@ -582,8 +598,11 @@ export function App({
    */
   const signIn = async () => {
     const res = await client.signIn();
-    if (res.ok) await pull();
-    else sayRefusal(res.error);
+    if (!res.ok) return sayRefusal(res.error);
+    await pull();
+    // The wallet signed, but the board does not know this site: say so, or it
+    // looks as if signing in did nothing.
+    if (client.originRefused) sayRefusal('origin_not_allowed');
   };
 
   const remove = async (post: Post) => {
@@ -719,12 +738,13 @@ export function App({
   };
 
   /** From the sign-in sheet: the wallet, then on to what was tapped. A "no" closes it and says nothing. */
-  const signInThen = async (then: () => void) => {
+  const signInThen = async (then: (board: BoardRead | null) => void) => {
     setOver(null);
     const res = await client.signIn();
     if (!res.ok) return sayRefusal(res.error);
-    await pull();
-    then();
+    const board = await pull();
+    if (client.originRefused) return sayRefusal('origin_not_allowed');
+    then(board);
   };
 
   /** Posting anonymously, from Settings: remembered in this browser, sent with every post. */

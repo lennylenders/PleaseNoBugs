@@ -38,10 +38,10 @@ export interface BootstrapProblem {
  *   PNB_PROJECT_APPROVE         optional: `on` makes new posts wait for an owner
  *
  * **Only on an empty server.** Once any project exists these variables never
- * make a second project, and a server restored from a backup keeps its name,
- * origins and owner. The login message and the two rules are the exception:
- * on a server with one project they are also read later (`addLoginMessage`,
- * `applyRules`).
+ * make a second project, and a server restored from a backup keeps its name
+ * and owner. The origins, the login message and the two rules are the exception:
+ * on a server with one project they are also read later (`addOrigins`,
+ * `addLoginMessage`, `applyRules`).
  *
  * Answers what happened, so the caller can say it (`describeBootstrapProblem`);
  * never throws.
@@ -75,7 +75,7 @@ export async function bootstrapProject(
   };
   const name = cleanName(PNB_PROJECT_NAME);
   if (!name) return problem('PNB_PROJECT_NAME');
-  const origins = cleanOrigins((PNB_PROJECT_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean));
+  const origins = cleanOrigins(splitOrigins(PNB_PROJECT_ORIGINS));
   if (!origins) return problem('PNB_PROJECT_ORIGINS');
   if (!isNimiqAddress(PNB_PROJECT_OWNER)) return problem('PNB_PROJECT_OWNER');
   const loginMessages = cleanLoginMessages(PNB_PROJECT_LOGIN_MESSAGE ? [PNB_PROJECT_LOGIN_MESSAGE] : []);
@@ -120,7 +120,7 @@ export function describeBootstrapProblem({ invalid, got, lookalike }: BootstrapP
 /**
  * `PNB_PROJECT_LOGIN_MESSAGE` on a server that already has its project.
  *
- * Every other `PNB_PROJECT_*` is only read on an empty server, but an app
+ * The name and the owner are only read on an empty server, but an app
  * login is often added later: the board runs, then the app wires in its own
  * login so its users stop signing twice. So on a server with exactly one
  * project, a login message set here is added to that project's list on start,
@@ -146,6 +146,41 @@ export async function addLoginMessage(
   const updated = { ...project, loginMessages: next };
   await store.putProject(updated);
   return { added: message, project: updated };
+}
+
+/**
+ * `PNB_PROJECT_ORIGINS` on a server that already has its project.
+ *
+ * Everybody forgets an address once: localhost while building, the new domain
+ * later. Without this the board could not be told, short of starting over. So
+ * like a login message, on a server with exactly one project the addresses
+ * set here that it does not list yet are added on start. Only added: taking
+ * one off the list would sign out everybody there, which a variable somebody
+ * shortened should not do by itself.
+ */
+export async function addOrigins(
+  store: Store,
+  env: Record<string, string | undefined>,
+): Promise<{ added: string[]; project: Project } | { skipped: 'not_set' | 'not_one_project' | 'already' | 'full' } | BootstrapProblem> {
+  const got = env.PNB_PROJECT_ORIGINS;
+  if (!got?.trim()) return { skipped: 'not_set' };
+  const all = await store.projects();
+  if (all.length !== 1) return { skipped: 'not_one_project' };
+  const [project] = all;
+  const asked = cleanOrigins(splitOrigins(got));
+  if (!asked) return { invalid: 'PNB_PROJECT_ORIGINS', got };
+  const added = asked.filter((o) => !project.origins.includes(o));
+  if (!added.length) return { skipped: 'already' };
+  const origins = cleanOrigins([...project.origins, ...added]);
+  if (!origins) return { skipped: 'full' };
+  const updated = { ...project, origins };
+  await store.putProject(updated);
+  return { added, project: updated };
+}
+
+/** The addresses in `PNB_PROJECT_ORIGINS`, separated by commas. */
+function splitOrigins(v: string | undefined): string[] {
+  return (v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 }
 
 /**

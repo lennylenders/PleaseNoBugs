@@ -39,6 +39,14 @@ full of apps to try.
 
 - "Save and post" no longer drops off the bottom of a short panel on a
   computer.
+- **Signing in to vote now votes.** The sign-in used to come back instead.
+- **Nimiq Pay:** the widget finds the wallet when it comes a moment later,
+  and just looking at a board never brings up a question from the wallet.
+- **Installing with npm:** the widget no longer goes missing from an app
+  built with Vite, and it loads in Nuxt and Next.
+- **Forgot your app's address?** The board now says so, and you can add it
+  later on your server.
+- The widget no longer centres its text when your app does.
 
 <details>
 <summary>For developers: every change in full</summary>
@@ -94,6 +102,28 @@ full of apps to try.
 - On a computer, the question "How should others see you?" before a first
   post no longer hides its "Save and post" button below a short panel: the
   panel grows to hold it.
+- Outside Nimiq Pay, a vote by somebody not signed in is cast once they have
+  signed in. The sheet used to open again, for ever.
+- `insideNimiqPay()` is true as soon as Nimiq Pay says who it is
+  (`window.nimiqPay`), not only once its wallet (`window.nimiq`) is there,
+  and the wallet is waited for as long as Nimiq's own SDK does (10 seconds).
+  A widget drawn before that could not sign in for the whole visit, or used
+  the Hub inside Nimiq Pay.
+- Inside Nimiq Pay, reading no longer calls `listAccounts()`, which may ask
+  the user and held the board back until they answered. The first vote or
+  post does, and notices another account then.
+- `import 'pleasenobugs'` kept working in development but was dropped from a
+  production build by Vite: the file that registers the element is now listed
+  under `sideEffects`. The package also loads where there is no
+  `HTMLElement`, as when Nuxt or Next draws a page on the server.
+- From an address that is not among the project's origins the board still
+  reads, also with a login remembered, a vote or post says which address is
+  unknown, and the console says how to add it.
+- On a server with one project, addresses in `PNB_PROJECT_ORIGINS` that it
+  does not list yet are added on the next start. None is ever taken off.
+- How the page sets its own text (`text-align`, `text-transform`,
+  `letter-spacing` and such) no longer reaches into the widget. Its font and
+  size still do.
 
 </details>
 
