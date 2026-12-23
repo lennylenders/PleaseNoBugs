@@ -227,6 +227,7 @@ function playPreset() {
   const mine = ++round;
   onPhone = `preset:${state.preset}`;
   phone.classList.toggle('phone--dark', preset().theme === 'dark');
+  phone.classList.toggle('phone--pay', preset().theme === 'nimiq-pay');
   if (reduce.matches) {
     mountPreset();
     widget.setAttribute('screen', 'board');

@@ -1483,13 +1483,33 @@ a.bill__in:hover .bill__phone,
   transition: background-color 300ms ease, box-shadow 300ms ease;
 }
 .phone__screen { position: absolute; inset: 0; }
-.phone__app { padding: 36px 22px; }
-.phone__app i:nth-of-type(3) { width: 100%; }
+/* The app on it: a sketch in greys. It goes with the widget's look, not with
+   the site's light or dark: a light widget sits in a light app. */
+.phone { --app-ink: #111111; --app-soft: #f3f3f4; --app-line: #e6e6e8; --app-mid: #dcdcdf; }
+.phone--dark { --app-ink: #ffffff; --app-soft: #1c1c1e; --app-line: #2a2a2d; --app-mid: #38383c; }
+.phone--pay { --app-ink: #1f2348; }
+.phone__app { display: grid; align-content: start; gap: 12px; padding: 26px 22px; color: var(--app-ink); }
+.phone__app p { margin: 0; }
+.phone__app i { display: block; height: 12px; border-radius: 6px; background: var(--app-line); }
+.phone__bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.phone__bar b { flex: 1; font-size: 18px; font-weight: 800; line-height: 1.3; }
+.phone--pay .phone__bar b { font-family: Mulish, var(--font); font-weight: 700; }
+.phone__bar i { flex: none; width: 30px; height: 30px; border-radius: 50%; }
+.phone__bar i:first-child { border-radius: 9px; background: var(--app-mid); }
+.phone__hero { display: grid; gap: 12px; padding: 26px 22px; border-radius: 18px; background: var(--app-soft); }
+.phone__hero i { width: 62%; background: var(--app-mid); }
+.phone__hero i:nth-child(2) { width: 42%; }
+.phone__hero i:nth-child(3) { width: 104px; height: 34px; margin-top: 8px; border-radius: 17px; }
+.phone__tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.phone__tiles i { height: 96px; border-radius: 16px; background: var(--app-soft); }
+.phone__lines { display: grid; gap: 12px; padding-top: 4px; }
+.phone__lines i { width: 52%; }
+.phone__lines i:nth-child(2) { width: 78%; }
+.phone__lines i:nth-child(3) { width: 66%; }
 .phone--dark { background: #111111; box-shadow: 0 0 0 1px #2e2e32, 0 28px 56px -20px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.06); }
-.phone--dark .phone__app { color: #ffffff; }
-.phone--dark .phone__app i { background: #2a2a2d; }
-.phone--dark .phone__app i:nth-of-type(3) { background: #1c1c1e; }
-.phone .tour-tap { z-index: 2147483647; }
+/* A tap shows against the phone, whatever the site's light or dark. */
+.ms-stage .phone .tour-tap { z-index: 2147483647; border-color: rgba(0, 0, 0, 0.5); background: rgba(0, 0, 0, 0.12); }
+.ms-stage .phone--dark .tour-tap { border-color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.15); }
 
 /* The prompt or the code, opened under the frame. */
 .get__peek {
