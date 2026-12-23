@@ -441,9 +441,11 @@ const COPY = {
   'pay.whoSees': 'Who sees it',
   'pay.nudge': 'This looks personal. Should only {app} see it? Tap Everyone to change it.',
   'pay.privateLine': 'Only {app} sees this post and its conversation.',
-  // Once, on the first post: how others see you.
-  'pay.nameTitle': 'How others see you',
-  'pay.nameSub': 'Only once. Change it in Settings.',
+  // Once, on the first post: how others see you. Short enough for one line on a small phone.
+  'pay.nameTitle': 'Your name',
+  'pay.nameSub': 'Others see this. Change it in Settings.',
+  // The line under Settings.
+  'pay.settingsSub': 'How others see you',
   'pay.anonNote': 'Others see a grey hexagon instead of your name.',
   // After sending: on the board now, or once the app approved it.
   'pay.sent': 'Feedback sent',

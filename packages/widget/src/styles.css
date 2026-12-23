@@ -2196,10 +2196,32 @@ button {
   margin-top: 24px;
 }
 
+/* The status of a post: one grey bar with the four side by side, the chosen
+   one filled, so it reads as a choice of one and fits a small phone. */
 .states {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--pnb-surface);
+}
+
+.states .chip-pick {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+  padding: 8px 4px;
+  border-radius: 18px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.states .chip-pick[aria-checked='false'] {
+  background: none;
+}
+
+.states .chip-pick[aria-checked='true'] {
+  background: var(--pnb-accent);
+  color: var(--pnb-on-accent);
 }
 
 .context {
@@ -3273,6 +3295,18 @@ button.card__talk:active {
   box-shadow: var(--pnb-lift);
 }
 
+/* Four words of very different lengths (a post's status): each takes the room
+   its word needs, so they stay on one line on a small phone. */
+.pay-seg--status {
+  gap: 0;
+}
+
+.pay-seg--status .pay-seg__opt {
+  flex: 1 1 auto;
+  padding: 0 2px;
+  letter-spacing: 0.4px;
+}
+
 /* The list, and what sits over it, with the sheet's own 24 px sides. A
    column, so a note in place of the list can sit in its middle. */
 .pay-scroll {
@@ -3397,9 +3431,10 @@ button.card__talk:active {
   text-align: left;
 }
 
+/* What somebody wrote is plain text: the regular weight, like the message it is. */
 .pay-row__text {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.5;
   color: var(--pnb-text);
   display: -webkit-box;
@@ -4277,7 +4312,7 @@ button.card__talk:active {
 
 .pay-alike__text {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.4;
   color: var(--pnb-text);
   display: -webkit-box;
@@ -5001,12 +5036,6 @@ button.card__talk:active {
   max-height: 240px;
   border: 1px solid var(--pnb-line);
   border-radius: var(--pnb-radius);
-}
-
-/* Where it stands: chips, light blue once picked. */
-.pay-chip[aria-checked='true'] {
-  background: var(--pnb-accent-soft);
-  color: var(--pnb-accent);
 }
 
 /* An author's message the developer took off the board. */

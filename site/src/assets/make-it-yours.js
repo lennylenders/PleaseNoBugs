@@ -260,6 +260,13 @@ const LIVE_SAMPLES = [
   { kind: 'bug', text: 'The send button does nothing after I switch accounts', votes: 4, ago: 20 * 3_600_000, who: 'Sam' },
 ];
 
+/** Nimiq Pay's rows are flatter than PleaseNoBugs' cards: a few more, so its board is as full. */
+const LIVE_MORE = [
+  { kind: 'idea', text: 'Remember the last amount I sent', votes: 11, ago: 4 * 86_400_000, who: 'Noor' },
+  { kind: 'bug', text: 'The total jumps when I change the currency', votes: 2, ago: 9 * 86_400_000, status: 'done', who: 'Ben' },
+  { kind: 'idea', text: 'Let me pick my own colour', votes: 1, ago: 12 * 86_400_000, who: 'Lena' },
+];
+
 /** The widget filling its little screen: no sheet edge, no round button, nothing behind it. */
 const LIVE_CSS = `
   .overlay, .overlay--leaving { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important;
@@ -424,7 +431,7 @@ async function live(el) {
     board?.remove();
     const w = document.createElement('please-no-bugs');
     for (const [a, v] of Object.entries({ demo: '', mode: 'floating', screenshots: 'off', server: BOARD_SERVER, theme, start: 'board', screen: 'board', 'data-own-theme': '' })) w.setAttribute(a, v);
-    w.samples = LIVE_SAMPLES;
+    w.samples = brand === 'nimiq-pay' ? [...LIVE_SAMPLES, ...LIVE_MORE] : LIVE_SAMPLES;
     w.inert = true;
     // Its clicks come from here: they stay in the widget, and do not open the box it is in.
     w.addEventListener('click', (e) => {

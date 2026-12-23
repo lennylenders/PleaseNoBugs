@@ -54,7 +54,7 @@ export function PaySettings({
     <>
       <PayHeader
         title={t('settings.title')}
-        sub={t('pay.nameTitle')}
+        sub={t('pay.settingsSub')}
         t={t}
         onBack={() => leave(onBack)}
         onClose={onClose ? () => leave(onClose) : undefined}

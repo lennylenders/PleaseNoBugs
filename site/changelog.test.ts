@@ -52,6 +52,12 @@ describe('parseChangelog', () => {
     // The first release has no heading over its list: all of it was added.
     expect(v[1].parts).toEqual([{ key: 'added', items: ['A board.', 'Votes, see [the docs](docs/api.md).'] }]);
   });
+
+  it('leaves out what is folded for developers', () => {
+    const folded = SAMPLE.replace('## [0.1.0]', '<details>\n<summary>For developers</summary>\n\n**Changed**\n\n- Every detail, in\n  full.\n\n</details>\n\n## [0.1.0]');
+    expect(parseChangelog(folded)).toEqual(parseChangelog(SAMPLE));
+    expect(renderReleases(folded)).not.toContain('For developers');
+  });
 });
 
 describe('renderReleases', () => {

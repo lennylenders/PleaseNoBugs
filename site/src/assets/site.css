@@ -31,6 +31,41 @@
   src: url('fonts/museo-sans-rounded-900.otf') format('opentype');
 }
 
+/* The Nimiq Pay widget's fonts, for its previews on Make it yours: without
+   them they would show in the visitor's own system font. Only a page with
+   that widget on it loads them. */
+@font-face {
+  font-family: 'Mulish';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('fonts/mulish-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Mulish';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('fonts/mulish-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Mulish';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('fonts/mulish-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Fira Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('fonts/fira-mono-latin-500-normal.woff2') format('woff2');
+}
+
 :root {
   color-scheme: light;
   /* Minimal: a light grey page, white cards, near-black words and buttons,
@@ -551,6 +586,16 @@ a.bill__in:hover .bill__phone,
 .bill__tab[aria-selected='true'] .bill__time::after { transform: scaleX(var(--p, 0)); }
 .bill__pick--stopped .bill__tab[aria-selected='true'] .bill__time::after { transform: scaleX(1); }
 .bill__tab:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+/* For a finger: 44 px high without moving anything, and 24 px wide. */
+@media (pointer: coarse) {
+  .bill__tab { position: relative; width: 24px; }
+  .bill__tab[aria-selected='true'] { width: 42px; }
+  .bill__tab::before { content: ''; position: absolute; inset: -7px 0 -13px; }
+}
+
+/* What PleaseNoBugs is, in one line, for who only sees a poster. */
+.bill__what { margin: 14px 0 0; color: var(--ink); font-size: clamp(17px, 1.6vw, 20px); font-weight: 700; line-height: 1.4; text-align: center; text-wrap: balance; }
 
 @media (prefers-reduced-motion: reduce) {
   .bill__new { animation: none; }
@@ -1210,7 +1255,7 @@ a.bill__in:hover .bill__phone,
 .foot__links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
 .foot__links a { color: var(--sub); text-decoration: none; transition: color 140ms ease; }
 .foot__links a:hover { color: var(--ink); }
-.foot__note { margin: 14px 0 0; color: var(--faint); font-size: 13px; }
+.foot__note { margin: 14px 0 0; color: var(--quiet); font-size: 13px; }
 
 /* ---- The stage: a pretend app in a box (Home's demo) ------------------- */
 
@@ -2037,8 +2082,9 @@ body.real-aside > please-no-bugs[project] {
 .w-like { display: flex; align-items: center; gap: 1em; padding: 0.8em 0.8em 0.8em 1.1em; border-radius: 0.9em; box-shadow: inset 0 0 0 1px var(--w-line); font-size: 1.2em; font-weight: 700; line-height: 1.35; }
 .w-like .w-vote { flex: none; margin-left: auto; font-size: 0.9em; }
 .w-btn { display: grid; place-items: center; height: 3.1em; margin-top: 1em; border-radius: 999px; background: var(--w-accent); color: var(--w-on-accent); font-size: 1.3em; font-weight: 800; }
-.w-pills { display: flex; flex-wrap: wrap; gap: 0.6em; }
-.w-pills span { padding: 0.5em 1em; border-radius: 999px; background: var(--w-chip); font-size: 1.2em; font-weight: 700; }
+/* The status, as the widget has it: one bar, the chosen one filled. */
+.w-pills { display: flex; padding: 0.35em; border-radius: 999px; background: var(--w-chip); }
+.w-pills span { flex: 1 1 auto; padding: 0.5em 0.4em; border-radius: 999px; font-size: 1.2em; font-weight: 700; text-align: center; white-space: nowrap; }
 .w-pills .w-pills__on { background: var(--w-accent); color: var(--w-on-accent); }
 
 /* -- 4. Trust: three lines, each with its tile --------------------------- */
@@ -2207,11 +2253,11 @@ body.real-aside > please-no-bugs[project] {
 .sc-card__names { display: grid; gap: 2px; min-width: 0; }
 .sc-card__names h3 { overflow: hidden; font-size: 19px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
 .sc-card__names span,
-.reviews__names span { overflow: hidden; color: var(--faint); font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.reviews__names span { overflow: hidden; color: var(--quiet); font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .sc-card__about { margin: 0; color: var(--sub); font-size: 15px; line-height: 1.5; }
 .sc-card__rating { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; font-size: 14px; }
 .sc-card__rating b { margin-left: 4px; font-weight: 700; }
-.sc-card__rating span { color: var(--faint); font-size: 13px; font-weight: 500; }
+.sc-card__rating span { color: var(--quiet); font-size: 13px; font-weight: 500; }
 /* Try it at the foot of every card, so the buttons in a row line up. */
 .sc-card__try { width: 100%; min-height: 38px; margin-top: auto; }
 
@@ -2229,7 +2275,7 @@ body.real-aside > please-no-bugs[project] {
 /* The newest review, on grey: its words, when, and the way to all of them. */
 .sc-review { display: grid; gap: 6px; margin: 0; padding: 12px; border-radius: 12px; background: var(--card-2); }
 .sc-review blockquote { display: -webkit-box; overflow: hidden; margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow-wrap: anywhere; }
-.sc-review figcaption { color: var(--faint); font-size: 13px; font-weight: 500; }
+.sc-review figcaption { color: var(--quiet); font-size: 13px; font-weight: 500; }
 .sc-review__more { justify-self: start; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .sc-review__more:hover { text-decoration: underline; }
 .sc-out { flex: none; width: 16px; height: 16px; }
@@ -2249,7 +2295,7 @@ body.real-aside > please-no-bugs[project] {
 .sc__empty h3 { font-size: 19px; font-weight: 900; }
 .sc__empty > p { max-width: 500px; margin: 0; color: var(--sub); font-size: 15px; line-height: 1.55; }
 .sc__empty h3 + p { margin-bottom: 4px; }
-.sc__empty .sc__optional { color: var(--faint); font-size: 13px; }
+.sc__empty .sc__optional { color: var(--quiet); font-size: 13px; }
 .sc__tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #8b5cf6; color: #ffffff; }
 .sc__tile svg { width: 22px; height: 22px; }
 @media (max-width: 640px) { .sc__empty { padding: 40px 20px; } }
@@ -2301,7 +2347,7 @@ body.real-aside > please-no-bugs[project] {
 .reviews__summary { display: flex; gap: 28px; padding: 0 24px 24px; border-bottom: 1px solid var(--line); }
 .reviews__avg { display: grid; flex: none; align-content: start; gap: 6px; }
 .reviews__avg b { font-size: 40px; font-weight: 900; line-height: 1; }
-.reviews__avg > span:last-child { color: var(--faint); font-size: 13px; font-weight: 500; }
+.reviews__avg > span:last-child { color: var(--quiet); font-size: 13px; font-weight: 500; }
 .reviews__bars { display: grid; flex: 1; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .reviews__bars li { display: grid; grid-template-columns: 10px 1fr 28px; align-items: center; gap: 10px; color: var(--sub); font-size: 13px; font-weight: 500; }
 .reviews__bars li span:last-child { text-align: right; }
@@ -2309,12 +2355,12 @@ body.real-aside > please-no-bugs[project] {
 .reviews__track i { display: block; height: 100%; border-radius: 4px; background: #e9a00b; }
 .reviews__listhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 16px 24px 4px; }
 .reviews__listhead b { font-size: 14px; }
-.reviews__listhead span { color: var(--faint); font-size: 13px; font-weight: 500; }
+.reviews__listhead span { color: var(--quiet); font-size: 13px; font-weight: 500; }
 .reviews__state { margin: 0; padding: 16px 24px; color: var(--sub); font-size: 14px; }
 .reviews__list { margin: 0; padding: 0 24px; list-style: none; }
 .reviews__item { display: grid; gap: 8px; padding: 16px 0; }
 .reviews__item + .reviews__item { border-top: 1px solid var(--line); }
-.reviews__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--faint); font-size: 13px; font-weight: 500; }
+.reviews__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--quiet); font-size: 13px; font-weight: 500; }
 .reviews__item p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
 .reviews__more { padding: 16px 24px; }
 .reviews__foot { display: grid; gap: 12px; padding: 16px 24px 24px; border-top: 1px solid var(--line); }

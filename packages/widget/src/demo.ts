@@ -138,7 +138,7 @@ export function createDemoClient({
       Promise.resolve<Result<BoardRead>>({
         ok: true,
         data: {
-          project: { id: 'demo', name: 'Demo app', rules: { ...DEFAULT_RULES, kinds: [...DEFAULT_RULES.kinds] } },
+          project: { id: 'demo', name: 'Your app', rules: { ...DEFAULT_RULES, kinds: [...DEFAULT_RULES.kinds] } },
           posts: withOlder(posts),
           ...(guest ? {} : { me: { owner, left, face: myFace, short: myShort, ...(name ? { name } : {}) } }),
           updates: updates.length,

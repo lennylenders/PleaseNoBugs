@@ -145,14 +145,14 @@ export function PayManage({
               <span class="pay-filter__label" id="pnb-pay-status">
                 {t('pay.status')}
               </span>
-              <div class="pay-filter__chips" role="radiogroup" aria-labelledby="pnb-pay-status">
+              <div class="pay-seg pay-seg--status" role="radiogroup" aria-labelledby="pnb-pay-status">
                 {STATUSES.map((s) => (
                   <button
                     key={s.status}
                     type="button"
                     role="radio"
                     aria-checked={m.status === s.status}
-                    class="pay-chip"
+                    class="pay-seg__opt"
                     onClick={() => {
                       m.setStatus(s.status);
                       if (s.status !== 'done') {

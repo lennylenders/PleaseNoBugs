@@ -10,7 +10,7 @@
  *   kind's question under its title, one field, Add screenshot, posts that
  *   sound alike while you type, and at the foot who sees it and the one
  *   gradient button, which says what it does ("Post bug").
- * - **How others see you** asks once, on the very first post, in the same
+ * - **Your name** asks once, on the very first post, in the same
  *   sheet, and then posts.
  * - **Feedback sent** is calm: one tick, a title, one line, and back to the
  *   board by itself.
@@ -353,7 +353,7 @@ function PayCompose({
 }
 
 /**
- * How others see you, once, on the very first post: your identicon, a name
+ * Your name, once, on the very first post: your identicon, a name
  * to show, and posting anonymously. Save and post sends it; an empty name
  * means others see a short address, as with Skip in the standard layout.
  */

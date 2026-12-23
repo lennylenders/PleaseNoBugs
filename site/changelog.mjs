@@ -10,6 +10,9 @@
  * `###` (the first release has those) count as Added. A version with an item
  * that starts **Breaking:** gets a Breaking label.
  *
+ * A `<details>` block is left out too: what only a developer needs, folded on
+ * GitHub, where the page's link goes.
+ *
  * Only what the changelog uses is understood: `code`, **bold** and [links].
  * Everything else is plain text, escaped.
  */
@@ -25,6 +28,7 @@ export function parseChangelog(md) {
   let part = null;
   let item = null;
   let skipping = true;
+  let folded = false;
   const endItem = () => {
     if (item !== null && current) partFor(current, part ?? 'added').push(item.trim());
     item = null;
@@ -34,12 +38,19 @@ export function parseChangelog(md) {
     if (version || line.startsWith('## ')) {
       endItem();
       skipping = !version;
+      folded = false;
       current = version ? { version: version[1], date: version[2], summary: '', parts: [] } : null;
       if (current) versions.push(current);
       part = null;
       continue;
     }
     if (skipping || !current) continue;
+    if (/^<\/?details>/.test(line)) {
+      endItem();
+      folded = line.startsWith('<details>');
+      continue;
+    }
+    if (folded) continue;
     if (/^\[[^\]]+\]: /.test(line)) continue; // link references at the end
     const heading = /^### (\w+)/.exec(line);
     if (heading) {

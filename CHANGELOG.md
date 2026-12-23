@@ -12,10 +12,38 @@ shows above the list.
 
 ## [0.8.0] - 2026-12-20
 
-A second style, Nimiq Pay, for mini apps that live in Nimiq Pay, more than
-one review per person, and an Apps page of apps to try.
+A Nimiq Pay look for the widget, a page for every person, and an Apps page
+full of apps to try.
 
 ### Added
+
+- **Nimiq Pay style.** The whole widget in the look of Nimiq Pay, for mini
+  apps that live in it. Set `theme="nimiq-pay"`.
+- **A page for every person.** Tap somebody's name to see what they posted on
+  your board.
+- **Your app on the Apps page.** Add a link and a screenshot, and your app
+  gets its own card.
+
+### Changed
+
+- **Write another review.** Changed your mind? Write a new one. Only your
+  newest review counts.
+- **The Apps page shows apps to try,** best rated first, with their stars and
+  newest review.
+- **Reviews of apps on that page are public there:** the stars, the words and
+  the date, never who wrote them. Without a link to your app, no words are
+  shared.
+- **Bugs and ideas are no longer counted** in the daily report.
+
+### Fixed
+
+- "Save and post" no longer drops off the bottom of a short panel on a
+  computer.
+
+<details>
+<summary>For developers: every change in full</summary>
+
+**Added**
 
 - `theme="nimiq-pay"`: the widget in the look of the Nimiq Pay app, for mini
   apps that live in it. Light only. Not just its colours: the board is laid
@@ -35,7 +63,7 @@ one review per person, and an Apps page of apps to try.
   so the Apps page loads every picture from pleasenobugs and none from the
   apps' own sites.
 
-### Changed
+**Changed**
 
 - Anyone may write a review again, within the daily allowance; a review is
   never edited. Only each person's newest review counts in the average and
@@ -61,11 +89,13 @@ one review per person, and an Apps page of apps to try.
   instead of bug counts. The SQLite database moves to schema 9; what servers
   reported before is kept.
 
-### Fixed
+**Fixed**
 
 - On a computer, the question "How should others see you?" before a first
   post no longer hides its "Save and post" button below a short panel: the
   panel grows to hold it.
+
+</details>
 
 ## [0.7.0] - 2026-12-04
 

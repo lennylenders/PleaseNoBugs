@@ -27,6 +27,7 @@ const TYPES = {
   '.woff2': 'font/woff2',
   '.otf': 'font/otf',
   '.png': 'image/png',
+  '.webp': 'image/webp',
 };
 
 createServer(async (req, res) => {

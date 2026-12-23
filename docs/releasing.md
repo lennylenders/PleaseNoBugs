@@ -17,6 +17,9 @@ For maintainers. The three packages always share one version number.
    work it out from `version` themselves.
 2. Move the entries under **Unreleased** in [CHANGELOG.md](../CHANGELOG.md)
    to a new heading for the version, with today's date.
+   Keep them to short, plain sentences: the website's Releases page shows
+   them. What only a developer needs goes in a `<details>` block under them,
+   which GitHub folds and the website leaves out.
 3. Check that `site/board.json` names the home page's board: the website's
    build stops without it.
 4. Run the checks:
