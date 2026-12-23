@@ -10,7 +10,7 @@ shows above the list.
 
 ## [Unreleased]
 
-## [0.8.0] - 2026-12-20
+## [0.8.0] - 2026-12-23
 
 A Nimiq Pay look for the widget, a page for every person, and an Apps page
 full of apps to try.

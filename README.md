@@ -100,8 +100,10 @@ opens when you tap it: set its status, reply, or take it off the board.
 
 ## Hosting
 
-You run your own PleaseNoBugs server, so your users' feedback never leaves
-infrastructure you control. Nobody else holds it, the makers included.
+You run your own PleaseNoBugs server, so posts stay on infrastructure you
+control. Add a link to your app, and its reviews also show on our
+[Apps page](https://pleasenobugs.com/apps.html); [Telemetry](#telemetry) says
+exactly what is sent.
 
 The server is one container, and everything is in one file,
 `pleasenobugs.db`, so moving is copying that file.
