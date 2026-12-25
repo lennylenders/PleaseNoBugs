@@ -344,7 +344,9 @@ is waiting for an owner's approval (`rules.approve`); an owner's own post never
 waits.
 
 - The id is the client's so a post can appear on the board in the same frame as
-  the tap. A second write with the same id is `409 duplicate`.
+  the tap. A second write with the same id is `409 duplicate`, also once the
+  daily allowance is used up. So after no answer, send it again with the same
+  id: `duplicate` means it had arrived.
 - **Anonymous unless asked otherwise.** Leaving `anon` out keeps the name and
   identicon off: getting it wrong in that direction costs a name on a card,
   the other direction puts somebody's name where they did not want it. The

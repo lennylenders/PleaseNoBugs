@@ -2015,13 +2015,12 @@ body.real-aside > please-no-bugs[project] {
 .w-sheet p { margin: 0; }
 [data-mode='dark'] .w-sheet { box-shadow: var(--w-shadow), inset 0 0 0 1px var(--w-line); }
 
-/* Picture 2: what do you want to share. */
-.w-choose { height: 34em; }
+/* Picture 2: share your feedback. */
+.w-choose { height: 26em; }
 .w-bar { display: grid; grid-template-columns: 1.4em 1fr 1.4em; align-items: center; font-size: 1.1em; text-align: center; }
 .w-bar svg { width: 1.3em; height: 1.3em; }
 .w-bar b { font-weight: 700; }
-.w-sheet .w-q { margin: 1.3em 0 1em; font-size: 1.45em; font-weight: 900; text-align: center; }
-.w-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; }
+.w-sheet .w-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; margin-top: 1.4em; }
 .w-tile { display: grid; place-items: center; align-content: center; gap: 0.5em; height: 8.7em; border-radius: 0.9em; color: #ffffff; font-size: 1.1em; font-weight: 700; }
 .w-tile svg { width: 2em; height: 2em; }
 .w-tile--bug { grid-column: span 2; background: #e5484d; }

@@ -4,20 +4,24 @@
  * drawn as Nimiq Pay draws its modals. From the owner's Figma design ("📱
  * Widget · Nimiq Pay", Flow 4: 4.1–4.10; who sees it from Flow 8: 8.1–8.3).
  *
- * - **What do you want to share?** rises over the board as a sheet: three
- *   tiles in Nimiq's own colours, the bug across the top.
- * - **Writing** takes nearly the whole height, with Back to the tiles: the
- *   kind's question under its title, one field, Add screenshot, posts that
- *   sound alike while you type, and at the foot who sees it and the one
- *   gradient button, which says what it does ("Post bug").
+ * - **Share your feedback** has a tile per kind in Nimiq's own colours, the
+ *   bug across the top. It is what the round button opens, with the board
+ *   one tap under them (`PayChoose`); from the board it rises over it
+ *   (`PayChooseSheet`).
+ * - **Writing** is the same sheet, as high, with the same title line, so from
+ *   a tile to its field and back only what is in it changes: one field, Add
+ *   screenshot, posts that sound alike while you type, and at the foot who
+ *   sees it and the one gradient button, which says what it does ("Post
+ *   bug"). On a phone the field takes all the room there is and the foot
+ *   stays right above the keyboard; nothing else moves for it.
  * - **Your name** asks once, on the very first post, in the same
  *   sheet, and then posts.
  * - **Feedback sent** is calm: one tick, a title, one line, and back to the
  *   board by itself.
  *
- * The button sits at the foot while the post is short and moves down with
- * it when it is long, inside the part that scrolls, so a phone's keyboard
- * never covers it for good (see `Compose`).
+ * Elsewhere the button sits at the foot while the post is short and moves
+ * down with it when it is long, inside the part that scrolls, so nothing
+ * covers it for good (see `Compose`).
  */
 import { useState } from 'preact/hooks';
 import { NAME_MAX, takesShot, type Post, type PostKind } from '@pleasenobugs/core';
@@ -25,11 +29,12 @@ import type { CopyKey, Translate } from '../i18n.js';
 import { useDraft, type Draft, type Screenshots } from './Compose.js';
 import { Face } from './Face.js';
 import { KIND } from './PostCard.js';
-import { PayClose, PayHeader, longWhen } from './Pay.js';
+import { PayClose, PayEmpty, PayHeader, longWhen } from './Pay.js';
 import { Sheet } from './Sheets.js';
 import * as N from './nimiq-icons.js';
+import { keepTyping, useTypeNow } from './typing.js';
 
-/** Each kind's title, its question, its empty field and its button. */
+/** Each kind's title, its question (for who hears the field), its empty field and its button. */
 const WORDS: Record<PostKind, { title: CopyKey; ask: CopyKey; placeholder: CopyKey; post: CopyKey }> = {
   bug: { title: 'board.tileBug', ask: 'pay.askBug', placeholder: 'pay.placeholderBug', post: 'pay.postBug' },
   idea: { title: 'board.tileIdea', ask: 'pay.askIdea', placeholder: 'pay.placeholderIdea', post: 'pay.postIdea' },
@@ -40,10 +45,76 @@ const WORDS: Record<PostKind, { title: CopyKey; ask: CopyKey; placeholder: CopyK
 const glyph = (kind: PostKind, size: number) => (kind === 'review' ? <N.Star size={size} /> : KIND[kind].icon(size));
 
 /**
- * What do you want to share?, over the board: a tile per kind, the first
- * across the row when there are three. A review too, as often as you like:
- * the newest is the one that counts (the writing sheet says so).
+ * A tile per kind, the first across the row when there are three. A review
+ * too, as often as you like: the newest is the one that counts (the writing
+ * sheet says so).
  */
+function Tiles({ t, kinds, onPick }: { t: Translate; kinds: PostKind[]; onPick: (kind: PostKind, byHand: boolean) => void }) {
+  return (
+    <div class={`pay-tiles__grid${kinds.length % 2 ? ' pay-tiles__grid--odd' : ''}`}>
+      {kinds.map((k) => (
+        <button key={k} type="button" class={`pay-tile pay-tile--${k}`} onClick={(e) => onPick(k, e.isTrusted)}>
+          {glyph(k, 32)}
+          <span>{t(WORDS[k].title)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The tiles, as the first and only thing the button opens,
+ * with a quiet way on to the board under the tiles.
+ */
+export function PayChoose({
+  t,
+  kinds,
+  failed,
+  onRetry,
+  onPick,
+  onBoard,
+  onClose,
+}: {
+  t: Translate;
+  /** Null until the board has said which kinds it takes. */
+  kinds: PostKind[] | null;
+  failed: boolean;
+  onRetry: () => void;
+  onPick: (kind: PostKind, byHand: boolean) => void;
+  onBoard: () => void;
+  onClose?: () => void;
+}) {
+  return (
+    <>
+      <PayHeader title={t('board.chooseTitle')} write t={t} onClose={onClose} />
+      <div class="pay-tiles pay-tiles--first">
+        {kinds ? (
+          <Tiles t={t} kinds={kinds} onPick={onPick} />
+        ) : failed ? (
+          <PayEmpty
+            tone="warn"
+            icon={<N.Offline size={28} />}
+            title={t('pay.failedTitle')}
+            text={t('pay.failedText')}
+            action={{ label: t('board.retry'), onClick: onRetry }}
+          />
+        ) : (
+          // As tall as the tiles that are coming, so the sheet does not jump.
+          <div class="pay-tiles__wait" aria-busy="true">
+            <span class="spinner" style={{ display: 'inline-block' }} />
+          </div>
+        )}
+        {!failed && (
+          <button type="button" class="pay-tiles__board" onClick={onBoard}>
+            {t('board.seeBoard')}
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** The tiles, from Send feedback on the board, which stays in view behind it. */
 export function PayChooseSheet({
   t,
   kinds,
@@ -52,21 +123,14 @@ export function PayChooseSheet({
 }: {
   t: Translate;
   kinds: PostKind[];
-  onPick: (kind: PostKind) => void;
+  onPick: (kind: PostKind, byHand: boolean) => void;
   onClose: () => void;
 }) {
   return (
-    <Sheet label={t('board.sendFeedback')} onClose={onClose} pay>
-      <PayHeader title={t('board.sendFeedback')} sub={t('board.chooseTitle')} t={t} onClose={onClose} />
+    <Sheet label={t('board.chooseTitle')} onClose={onClose} pay tall screen>
+      <PayHeader title={t('board.chooseTitle')} write t={t} onClose={onClose} />
       <div class="pay-tiles">
-        <div class={`pay-tiles__grid${kinds.length % 2 ? ' pay-tiles__grid--odd' : ''}`}>
-          {kinds.map((k) => (
-            <button key={k} type="button" class={`pay-tile pay-tile--${k}`} onClick={() => onPick(k)}>
-              {glyph(k, 32)}
-              <span>{t(WORDS[k].title)}</span>
-            </button>
-          ))}
-        </div>
+        <Tiles t={t} kinds={kinds} onPick={onPick} />
       </div>
     </Sheet>
   );
@@ -113,6 +177,7 @@ function PayAudienceSheet({
 /** The writing part of the sheet, with its own header. */
 function PayCompose({
   t,
+  project,
   kind,
   posts,
   likeThis,
@@ -127,8 +192,10 @@ function PayCompose({
   onBack,
   onClose,
   reviewNote,
+  typeNow = false,
 }: {
   t: Translate;
+  project: string;
   kind: PostKind;
   posts: Post[];
   likeThis: (posts: Post[], text: string) => Post[];
@@ -142,10 +209,13 @@ function PayCompose({
   onSend: (draft: Draft) => Promise<{ key: CopyKey | null; vars?: Record<string, string | number> } | null>;
   onBack: () => void;
   onClose: () => void;
-  /** On a review, after one of yours: only the newest counts, and where the last one goes. */
+  /** On a review, after one of yours: only the newest counts. */
   reviewNote?: string;
+  /** Opened by a tap: the field takes the focus, and a phone its keyboard. */
+  typeNow?: boolean;
 }) {
-  const d = useDraft({ kind, posts, likeThis, left, screenshots, onSend });
+  const field = useTypeNow(typeNow);
+  const d = useDraft({ project, kind, posts, likeThis, left, screenshots, onSend });
   const words = WORDS[kind];
   const only = t('private.only', { app: appName });
   // One line under the button, empty unless there is something to say.
@@ -157,11 +227,11 @@ function PayCompose({
         ? t('board.left', { n: left, max: perDay })
         : d.priv
           ? t('pay.privateLine', { app: appName })
-          : '';
+          : (d.review && reviewNote) || '';
 
   return (
     <>
-      <PayHeader title={t(words.title)} sub={t(words.ask, { app: appName })} t={t} onBack={onBack} onClose={onClose} />
+      <PayHeader title={t(words.title)} kind={kind} write t={t} onBack={onBack} onClose={onClose} />
       <div class="scroll pay-write">
         <div class="pay-write__body">
           {d.review && (
@@ -174,6 +244,7 @@ function PayCompose({
                   class={`pay-rate__star${n <= d.rating ? ' pay-rate__star--on' : ''}`}
                   aria-checked={d.rating === n}
                   aria-label={t('board.stars', { n })}
+                  {...keepTyping}
                   onClick={() => d.setRating(n)}
                 >
                   <N.Star size={36} />
@@ -181,14 +252,9 @@ function PayCompose({
               ))}
             </div>
           )}
-          {d.review && reviewNote && (
-            <p class="pay-note pay-note--blue">
-              <N.Star size={16} />
-              <span>{reviewNote}</span>
-            </p>
-          )}
 
           <textarea
+            ref={field}
             class="pay-field"
             value={d.text}
             maxLength={textMax}
@@ -379,7 +445,7 @@ function PayName({
   const save = () => onSave(name.trim() || null, anon);
   return (
     <>
-      <PayHeader title={t('pay.nameTitle')} sub={t('pay.nameSub')} t={t} onBack={onBack} onClose={onClose} />
+      <PayHeader title={t('pay.nameTitle')} write sub={t('pay.nameSub')} t={t} onBack={onBack} onClose={onClose} />
       <div class="scroll pay-write">
         <div class="pay-name">
           <Face code={face} src={face && faceUrl ? faceUrl(face) || undefined : undefined} size={64} />
@@ -422,17 +488,21 @@ function PayName({
 }
 
 /**
- * Writing, as a tall sheet over the board. While the first post asks how
- * others see you, the writing stays where it is underneath, so Back finds
- * the words as they were.
+ * Writing, as a tall sheet over the board, or as the panel itself (`page`)
+ * when the board has not been opened. While the first post asks how others
+ * see you, the writing stays where it is underneath, so Back finds the words
+ * as they were.
  */
 export function PayWriteSheet({
+  page = false,
   naming,
   face,
   faceUrl,
   suggestName,
   ...props
 }: Parameters<typeof PayCompose>[0] & {
+  /** On its own, with no board behind it. */
+  page?: boolean;
   /** Present while the first post asks for a name: the answer to give. */
   naming?: (name: string | null | undefined, anon?: boolean) => void;
   face?: string;
@@ -440,8 +510,8 @@ export function PayWriteSheet({
   suggestName?: string;
 }) {
   const { t, kind, onClose } = props;
-  return (
-    <Sheet label={t(WORDS[kind].title)} onClose={onClose} pay tall onScrim={null}>
+  const pages = (
+    <>
       <div class="pay-write-page" style={naming ? { display: 'none' } : undefined}>
         <PayCompose {...props} />
       </div>
@@ -461,6 +531,12 @@ export function PayWriteSheet({
           />
         </div>
       )}
+    </>
+  );
+  if (page) return pages;
+  return (
+    <Sheet label={t(WORDS[kind].title)} onClose={onClose} pay tall screen onScrim={null}>
+      {pages}
     </Sheet>
   );
 }
@@ -471,28 +547,35 @@ export function PayWriteSheet({
  * an hourglass and what happens next.
  */
 export function PaySentSheet({
+  page = false,
   t,
   waiting,
   appName,
   onClose,
 }: {
+  /** On its own, with no board behind it. */
+  page?: boolean;
   t: Translate;
   waiting: boolean;
   appName: string;
   onClose: () => void;
 }) {
   const title = t(waiting ? 'pay.sentWaiting' : 'pay.sent');
+  const said = (
+    <div class="pay-sent" role="status">
+      <PayClose t={t} onClose={onClose} />
+      <span class={`pay-sent__icon${waiting ? ' pay-sent__icon--waiting' : ''}`} aria-hidden="true">
+        {waiting ? <N.Planned size={36} /> : <N.Check size={36} />}
+      </span>
+      <h3 class="pay-sent__title">{title}</h3>
+      <p class="pay-sent__text">{t(waiting ? 'pay.sentWaitingText' : 'pay.sentText', { app: appName })}</p>
+      <p class="pay-sent__back">{t('pay.sentBack')}</p>
+    </div>
+  );
+  if (page) return said;
   return (
-    <Sheet label={title} onClose={onClose} pay tall>
-      <div class="pay-sent" role="status">
-        <PayClose t={t} onClose={onClose} />
-        <span class={`pay-sent__icon${waiting ? ' pay-sent__icon--waiting' : ''}`} aria-hidden="true">
-          {waiting ? <N.Planned size={36} /> : <N.Check size={36} />}
-        </span>
-        <h3 class="pay-sent__title">{title}</h3>
-        <p class="pay-sent__text">{t(waiting ? 'pay.sentWaitingText' : 'pay.sentText', { app: appName })}</p>
-        <p class="pay-sent__back">{t('pay.sentBack')}</p>
-      </div>
+    <Sheet label={title} onClose={onClose} pay tall screen>
+      {said}
     </Sheet>
   );
 }

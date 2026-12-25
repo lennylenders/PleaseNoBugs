@@ -10,7 +10,7 @@ shows above the list.
 
 ## [Unreleased]
 
-## [0.8.0] - 2026-12-23
+## [0.8.0] - 2026-12-25
 
 A Nimiq Pay look for the widget, a page for every person, and an Apps page
 full of apps to try.
@@ -34,9 +34,29 @@ full of apps to try.
   the date, never who wrote them. Without a link to your app, no words are
   shared.
 - **Bugs and ideas are no longer counted** in the daily report.
+- **More room on a phone.** The widget now comes up to nearly the top of the
+  screen.
+- **Start typing right away.** Pick bug, idea or review and the keyboard is
+  there, with the send button right above it. The sheet, the field and the
+  button get there in one movement.
+- **Smooth from screen to screen.** The tiles and writing are equally high, so
+  the sheet stays put when you pick one. The next screen comes in from the
+  right, and going back brings the last one in from the left. Small windows,
+  like Filter, go down again when you close them. With the keyboard only the
+  send button moves.
+- **A vote you can feel.** The button springs back when you vote, with a short
+  tick on Android.
+- **Nothing you typed is lost.** Go back or close the widget, and your words
+  are still there when you return.
+- **The phone's back button works.** It goes one screen back, and closes the
+  widget from the first one.
+- **See all reviews.** Tap the rating above the list to read only the reviews.
 
 ### Fixed
 
+- **No more posting twice** when the connection drops while you send.
+- **No more endless waiting.** Without an answer, the widget says so after 15
+  seconds.
 - "Save and post" no longer drops off the bottom of a short panel on a
   computer.
 - **Signing in to vote now votes.** The sign-in used to come back instead.
@@ -46,7 +66,10 @@ full of apps to try.
   built with Vite, and it loads in Nuxt and Next.
 - **Forgot your app's address?** The board now says so, and you can add it
   later on your server.
+- "Save and post" and "Skip" are in view above a phone's keyboard, and "Send
+  privately" stays on one line.
 - The widget no longer centres its text when your app does.
+- With a phone's keyboard open, the title and the close button stay in view.
 
 <details>
 <summary>For developers: every change in full</summary>
@@ -97,8 +120,80 @@ full of apps to try.
   instead of bug counts. The SQLite database moves to schema 9; what servers
   reported before is kept.
 
+- On a phone the sheet comes up to 12 px under the top of the screen, in every
+  style (`--pnb-sheet-top`, was 48 px). Inside Nimiq Pay on Android the height
+  of the status bar is left out, as Pay's own bar is already above the page.
+- Picking a kind puts the focus in the field, within the tap, so an iPhone
+  opens its keyboard as well. Only on a trusted click: a page that clicks the
+  widget by itself opens nobody's keyboard. A tap on a star leaves it open.
+- On a phone the writing screen is laid out for the keyboard from the tap on,
+  not once more when it arrives (`ui/phone.ts`). Its height is the last one
+  seen on that phone (`pleasenobugs.keyboard` in `localStorage`: the screen's
+  size and a number of pixels), or 43% of the screen; when none comes within
+  900 ms the button goes back to the foot.
+- The sheet keeps its height while the keyboard comes and goes; the keyboard
+  just covers its foot. Writing looks the same with one as without, in every
+  style, so only its foot moves: who sees it beside the button, and what there
+  is to say over them. Add screenshot is the small button everywhere now.
+- The tiles and writing share one height and one title line, in every style.
+  On a phone that is the whole sheet; on a computer the panel is at least
+  420 px high for both, and the field takes the room. In the Nimiq Pay style
+  the title is 20 px on both, and the question under the title of the writing
+  screen is gone: the empty field asks it.
+- A change of screen takes 240 ms: the old one fades within 90 ms, the new one
+  comes in over 24 px, from the right or, going back, from the left. On a
+  computer the panel grows or shrinks along. Every sheet goes down again when
+  it closes, in 220 ms, also on an inline board (`ui/leave.ts`); what is under
+  it can be used at once. Not with `prefers-reduced-motion`.
+- In the Nimiq Pay style the title of the writing screen carries the mark of
+  what you write, as in the standard layout.
+- The tiles have one title, "Share your feedback" (`board.chooseTitle`), in
+  every style, where two stood under each other. `board.composeTitle` is gone.
+- A vote springs its button and calls `navigator.vibrate(12)` where there is
+  one; taking it back slides the count down. Not with
+  `prefers-reduced-motion`.
+- `theme="nimiq-pay"` opens on the tiles alone, with "See the board" under
+  them. The board is not behind them until it has been opened. While writing on a phone, the button stays right above the
+  keyboard and the field takes the room between. It keeps that height once
+  the keyboard is gone.
+- `theme="nimiq-pay"` always has the megaphone at the board's foot. Before the
+  first update its page says "No updates yet" and what will be there.
+- The field grows with what is written in it, in every style.
+- On a phone, a tap on the field brings it up under the title when the form is
+  longer than the screen, as with a screenshot under it. It gets there in one
+  movement, from the tap on, and a phone that scrolls to the field by itself
+  no longer moves it.
+- A review no longer says "Everyone using {app} can see this." above the field.
+  "Only your newest review counts." stands by the button.
+- What to look out for in a screenshot is said once it is there, no longer
+  under Add screenshot before.
+- The writing screen of the standard layout has the kind as its title, with its
+  mark ("Report a bug", "Share an idea", "Write a review"), instead of "Your
+  feedback" with the kind on a line of its own under it.
+- The standard layout counts the letters left from the last 20 on, in the
+  field's own corner.
+- The standard layout's rating is a button that shows only the reviews, as "2
+  reviews" already was in `theme="nimiq-pay"`. Not where the board takes
+  reviews only, or while a kind is already picked in the filter.
+- What is typed and not sent is kept, one draft per kind and per conversation:
+  the words, the stars and who may see it in `sessionStorage` (gone with the
+  tab), a screenshot in memory only. Sending, "Me too" and logging out clear
+  it. Nothing of it goes to the server, and `project="demo"` keeps nothing.
+- On a touch screen, an open widget puts one entry per screen in the page's
+  history, at the same address and with the page's own `history.state` copied,
+  so back goes one screen back and closes the widget from the first. They are
+  gone once it is closed. Not in `mode="inline"`, and not when the page has
+  not been touched yet.
+
 **Fixed**
 
+- A post, message or update sent again with the same content after its answer
+  got lost keeps its id, so it lands once; after no answer the widget looks on
+  the board first whether it is there. `POST /posts` says `409 duplicate`
+  before it counts the daily allowance, so the last post of the day sent again
+  is no longer `too_many`.
+- The client gives up on a request after 15 seconds, or 60 with a screenshot,
+  and answers `network`. New text: `board.failedNetwork`.
 - On a computer, the question "How should others see you?" before a first
   post no longer hides its "Save and post" button below a short panel: the
   panel grows to hold it.
@@ -124,6 +219,9 @@ full of apps to try.
 - How the page sets its own text (`text-align`, `text-transform`,
   `letter-spacing` and such) no longer reaches into the widget. Its font and
   size still do.
+- With a phone's keyboard open, a sheet shorter than 320 px scrolled as a whole
+  and took its header out of sight. On an iPhone, where the keyboard lies over
+  the page, the sheet now ends where the keyboard starts.
 
 </details>
 

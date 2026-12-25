@@ -107,7 +107,7 @@ const COPY = {
   'name.skip': 'Skip',
 
   // ---- Choosing what to write ----
-  'board.chooseTitle': 'What do you want to share?',
+  'board.chooseTitle': 'Share your feedback',
   'board.tileBug': 'Report a bug',
   'board.tileBugNote': 'Something does not work',
   'board.tileIdea': 'Share an idea',
@@ -117,7 +117,6 @@ const COPY = {
   'board.seeBoard': 'See the board',
 
   // ---- Writing one ----
-  'board.composeTitle': 'Your feedback',
   'board.whatKind': 'What is it?',
   // On a bug; an idea and a review each ask their own question.
   'board.placeholder': 'What’s broken?',
@@ -125,10 +124,8 @@ const COPY = {
   'board.placeholderReview': 'What do you think of {app}?',
   'board.yourRating': 'Your rating',
   'board.public': 'Everyone using {app} can see this.',
-  // Writing a review after an earlier one: only the newest counts. The one
-  // before stays on your page, or, anonymous, goes off the board.
-  'review.newest': 'Only your newest review counts. Your review from {date} stays on your page.',
-  'review.newestAnon': 'Only your newest review counts. Your review from {date} goes off the board.',
+  // Writing a review after an earlier one.
+  'review.newest': 'Only your newest review counts.',
   'board.postAnon': 'Post anonymously',
   'board.namePlaceholder': 'Your name',
   // Under the name field: what others see, and that a new name reaches back.
@@ -142,7 +139,7 @@ const COPY = {
   // ---- A screenshot ----
   'board.shotAdd': 'Add screenshot',
   'board.shotRemove': 'Remove screenshot',
-  // Said before somebody picks one, because a screenshot of a wallet app is
+  // Said under the picture, before it goes anywhere, because a screenshot of a wallet app is
   // the easiest way to give away a balance without noticing. On a board that
   // shows screenshots, and the one for `screenshots="owners"`. The address
   // line is there because posting anonymously is undone by a picture of it.
@@ -208,6 +205,7 @@ const COPY = {
   // Two ways a post can be refused, because the answer to one is "go again"
   // and the answer to the other is "come back tomorrow".
   'board.failed': 'That did not go through. Try again.',
+  'board.failedNetwork': 'No answer from the board. Check your connection and try again.',
   // The app runs at an address its developer has not put on the board's list,
   // which is mostly the developer trying it out. The console says how to add it.
   'board.wrongSite': 'This board does not know {site} yet. Its owner can add that address.',
@@ -465,7 +463,8 @@ const COPY = {
   'pay.updatesSub': 'What changed in {app}',
   'pay.updatesSubPlain': 'What changed',
   'pay.updatesNone': 'No updates yet',
-  'pay.updatesEmpty': '{app} writes here what changed, and which bugs and ideas it fixed.',
+  'pay.updatesEmpty': 'When {app} fixes a bug or adds something new, you’ll read it here.',
+  'pay.updatesEmptyPlain': 'When a bug is fixed or something new is added, you’ll read it here.',
   'pay.updatesEmptyOwner': 'Write the first one with New update.',
   'pay.version': 'Version {version}',
   'pay.bugFixed': '1 bug fixed',

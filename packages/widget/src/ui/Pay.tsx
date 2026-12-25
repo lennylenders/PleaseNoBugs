@@ -21,6 +21,7 @@ import { Stars, statusLabel } from './PostCard.js';
 import { FILTER_STATUSES, Sheet, filterLabel } from './Sheets.js';
 import * as Icon from './icons.js';
 import * as N from './nimiq-icons.js';
+import { useVoteFeel } from './vote.js';
 
 /**
  * A sheet's header, like Nimiq Pay's: the title in the middle, one quiet
@@ -29,6 +30,8 @@ import * as N from './nimiq-icons.js';
  */
 export function PayHeader({
   title,
+  kind,
+  write = false,
   sub,
   t,
   onClose,
@@ -36,6 +39,10 @@ export function PayHeader({
   lead,
 }: {
   title: string;
+  /** The low title line that the tiles and writing share. */
+  write?: boolean;
+  /** On a post being written: the kind's mark before the title. */
+  kind?: Post['kind'];
   sub?: preact.ComponentChildren;
   t: Translate;
   onClose?: () => void;
@@ -44,14 +51,21 @@ export function PayHeader({
   lead?: preact.ComponentChildren;
 }) {
   return (
-    <header class="pay-head">
+    <header class={`pay-head${write ? ' pay-head--write' : ''}`}>
       {lead}
       {onBack && (
         <button type="button" class="pay-head__back" aria-label={t('board.back')} onClick={onBack}>
           <N.Back size={24} />
         </button>
       )}
-      <h2 class="pay-head__title">{title}</h2>
+      <h2 class={`pay-head__title${kind ? ' pay-head__title--kind' : ''}`}>
+        {kind && (
+          <span class={`pay-tag__disc pay-tag__disc--${kind}`} aria-hidden="true">
+            {KIND_TAG[kind].icon()}
+          </span>
+        )}
+        {title}
+      </h2>
       {sub && <p class="pay-head__sub">{sub}</p>}
       {onClose && <PayClose t={t} onClose={onClose} />}
     </header>
@@ -634,16 +648,7 @@ export function PayRow({
         )}
       </div>
       {post.private ? null : onVote ? (
-        <button
-          type="button"
-          class="pay-vote"
-          aria-label={t(post.kind === 'review' ? 'board.helpful' : 'board.upvote')}
-          aria-pressed={post.voted}
-          onClick={() => onVote(!post.voted)}
-        >
-          <N.Vote size={14} />
-          <span class="pay-num">{post.votes}</span>
-        </button>
+        <PayVote post={post} onVote={onVote} t={t} />
       ) : (
         <span class="pay-vote pay-vote--count" role="img" aria-label={t('board.votes', { n: post.votes })}>
           <N.Vote size={14} />
@@ -651,6 +656,28 @@ export function PayRow({
         </span>
       )}
     </li>
+  );
+}
+
+/** The vote on a row: the arrow over the count, light blue once given. */
+function PayVote({ post, onVote, t }: { post: Post; onVote: (up: boolean) => void; t: Translate }) {
+  const feel = useVoteFeel(!!post.voted);
+  return (
+    <button
+      ref={feel.button}
+      {...feel.press}
+      type="button"
+      class="pay-vote"
+      aria-label={t(post.kind === 'review' ? 'board.helpful' : 'board.upvote')}
+      aria-pressed={post.voted}
+      onClick={() => {
+        feel.tapped();
+        onVote(!post.voted);
+      }}
+    >
+      <N.Vote size={14} />
+      <span class="pay-num">{post.votes}</span>
+    </button>
   );
 }
 
@@ -702,7 +729,7 @@ export function PayBar({
   updates: boolean;
   updatesNew: boolean;
   onUpdates: () => void;
-  onSend: () => void;
+  onSend: (byHand: boolean) => void;
   sendable: boolean;
   /** Who is signed in: their identicon. Absent when nobody is. */
   me?: { face?: string; src?: string };
@@ -724,7 +751,7 @@ export function PayBar({
       ) : (
         <span class="pay-bar__space" />
       )}
-      <button type="button" class="pay-button" disabled={!sendable} onClick={onSend}>
+      <button type="button" class="pay-button" disabled={!sendable} onClick={(e) => onSend(e.isTrusted)}>
         {t('board.sendFeedback')}
       </button>
       {onMe ? (

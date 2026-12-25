@@ -7,7 +7,9 @@ import { insideNimiqPay, onNimiqPay, type Signer } from './signer.js';
 import { App, type View } from './ui/App.js';
 import type { Screenshots } from './ui/Compose.js';
 import type { DemoSample } from './demo.js';
+import { BackContext, phoneBack, type BackSteps } from './ui/back.js';
 import * as Icon from './ui/icons.js';
+import { fitPhone, type Turn } from './ui/phone.js';
 import css from './styles.css?inline';
 import { lookOf, themeCss } from './themes/index.js';
 
@@ -324,8 +326,8 @@ function readScreen(v: string | null): Screen | undefined {
  * The board over the page, which slides away before it says it is gone.
  *
  * **On a phone it is a sheet from the bottom**: nearly the whole screen, but a
- * strip of the app stays in view above it, dimmed (`--pnb-sheet-top`). A tap
- * on that strip closes it, and so does a swipe down on the sheet's top (its
+ * sliver of the app stays in view above it, dimmed (`--pnb-sheet-top`). A tap
+ * on that sliver closes it, and so does a swipe down on the sheet's top (its
  * grip and bar, see {@link swipe}). **On a wider screen it is a panel in the
  * bottom-right corner**, where the button was, over a dimmed page: a click
  * beside the panel or Escape closes it. Which of the two is decided by the
@@ -351,16 +353,27 @@ function Overlay({
 }) {
   const [leaving, setLeaving] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
+  // The phone's back button. Not in the demo, whose screens move by themselves.
+  const [back, setBack] = useState<BackSteps | null>(null);
+  const leaveNow = useRef(() => {});
+  useLayoutEffect(() => {
+    const steps = app.client.project === 'demo' ? null : phoneBack(() => leaveNow.current());
+    setBack(steps);
+    return () => steps?.close();
+  }, []);
   const leave = () => {
     if (leaving) return;
+    back?.close();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onGone();
     setLeaving(true);
     const from = button?.();
     if (from && panel.current) morph(panel.current, from, 'close').then(onGone);
   };
+  leaveNow.current = leave;
   /** Swiped down far enough: it goes on down from where the finger left it. */
   const swipedAway = () => {
     if (leaving) return;
+    back?.close();
     setLeaving(true);
     const el = panel.current;
     if (!el || typeof el.animate !== 'function') return onGone();
@@ -373,6 +386,14 @@ function Overlay({
   };
   useEffect(() => (panel.current ? swipe(panel.current, swipedAway) : undefined), []);
 
+  // Before it is first drawn, and before the button grows into it.
+  const fitted = useRef<ReturnType<typeof fitPhone> | null>(null);
+  useLayoutEffect(() => {
+    if (panel.current) fitted.current = fitPhone(panel.current);
+    return () => fitted.current?.stop();
+  }, []);
+  const turn: Turn = (keyboard, draw, way) => (fitted.current ? fitted.current.turn(keyboard, draw, way) : draw());
+
   useLayoutEffect(() => {
     const from = button?.();
     if (grow && from && panel.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -383,7 +404,7 @@ function Overlay({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // A sheet inside closes first, on its own Escape.
-      if (e.key === 'Escape' && !panel.current?.querySelector('.scrim')) leave();
+      if (e.key === 'Escape' && !panel.current?.querySelector('.scrim:not(.turned *)')) leave();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -402,7 +423,9 @@ function Overlay({
           if (leaving && e.target === e.currentTarget) onGone();
         }}
       >
-        <App {...app} onClose={leave} start={start} screen={screen} />
+        <BackContext.Provider value={back}>
+          <App {...app} onClose={leave} start={start} screen={screen} turn={turn} />
+        </BackContext.Provider>
         <span class="grip" aria-hidden="true" />
       </div>
     </>
@@ -438,8 +461,9 @@ function swipe(panel: HTMLElement, onAway: () => void): () => void {
     if (!phone.matches || id !== null || e.button > 0) return;
     const target = e.composedPath()[0];
     if (!(target instanceof Element) || !target.closest('.bar, .grip, .pay-head')) return;
-    // Only the sheet's own top bar, not the bar of a sheet inside it.
-    if (target.closest('.scrim')) return;
+    // Only the sheet's own top bar, not the bar of a sheet inside it. Nor the
+    // Nimiq Pay style's while writing: a swipe never throws away what somebody wrote.
+    if (target.closest('.scrim, .pay-write-page')) return;
     id = e.pointerId;
     startY = lastY = e.clientY;
     lastT = e.timeStamp;

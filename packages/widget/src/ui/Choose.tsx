@@ -25,17 +25,17 @@ export function Choose({
   t: Translate;
   kinds: PostKind[];
   appName: string;
-  onPick: (kind: PostKind) => void;
+  /** `byHand`: somebody tapped it, not a page that plays the widget by itself. */
+  onPick: (kind: PostKind, byHand: boolean) => void;
   /** Present when the tiles are the first screen: a way on to the board. */
   onBoard?: () => void;
 }) {
   return (
     <div class="choose">
-      <h3 class="choose__title">{t('board.chooseTitle')}</h3>
       <div class={`tiles${kinds.length % 2 ? ' tiles--odd' : ''}`}>
         {/* A review too, as often as you like: the newest is the one that counts. */}
         {kinds.map((k) => (
-          <button key={k} type="button" class={`tile tile--${k}`} onClick={() => onPick(k)}>
+          <button key={k} type="button" class={`tile tile--${k}`} onClick={(e) => onPick(k, e.isTrusted)}>
             <span class="tile__icon">{KIND[k].icon(28)}</span>
             <span class="tile__label">{t(KIND[k].tile)}</span>
             <span class="tile__note">{t(KIND[k].note, { app: appName })}</span>

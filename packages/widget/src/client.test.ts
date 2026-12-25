@@ -331,6 +331,28 @@ describe('createClient', () => {
     expect((await shown.arrayBuffer()).byteLength).toBe(32);
   });
 
+  it('answers network when the server never does, instead of waiting for good', async () => {
+    vi.useFakeTimers();
+    try {
+      const client = createClient({
+        server: 'http://board.example',
+        project: 'p',
+        origin: APP,
+        fetch: (_url, init) =>
+          new Promise((_, no) => init?.signal?.addEventListener('abort', () => no(new Error('aborted')))),
+      });
+      const asked = client.board();
+      let answered = false;
+      void asked.then(() => (answered = true));
+      await vi.advanceTimersByTimeAsync(14_000);
+      expect(answered).toBe(false);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(await asked).toMatchObject({ ok: false, error: 'network' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('answers network when there is no server', async () => {
     const client = createClient({ server: 'http://127.0.0.1:1', project: 'board1', origin: APP, storage: null });
     expect(await client.board()).toMatchObject({ ok: false, error: 'network' });

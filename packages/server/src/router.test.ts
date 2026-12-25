@@ -353,6 +353,14 @@ describe('posting', () => {
     expect((await post(A, { id: 'same' })).data.error).toBe('duplicate');
   });
 
+  it('says duplicate, not too many, when the last post of the day is sent again', async () => {
+    const { post } = await setup();
+    for (let i = 0; i < 4; i++) await post(A);
+    expect((await post(A, { id: 'last' })).status).toBe(200);
+    expect((await post(A, { id: 'last' })).data.error).toBe('duplicate');
+    expect((await post(A)).data.error).toBe('too_many');
+  });
+
   it('refuses what does not fit, rather than trimming it silently', async () => {
     const { post } = await setup();
     expect((await post(A, { text: '   ' })).status).toBe(400);

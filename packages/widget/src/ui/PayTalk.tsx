@@ -12,6 +12,7 @@
  */
 import { useState } from 'preact/hooks';
 import { authorMayAnswer, isClosed, lastWord, type Message, type Post } from '@pleasenobugs/core';
+import { useKeptText } from '../drafts.js';
 import type { CopyKey, Translate } from '../i18n.js';
 import { Face } from './Face.js';
 import { CodeLink, statusLabel } from './PostCard.js';
@@ -95,6 +96,7 @@ function PayAnswer({
   placeholder,
   max,
   initial = '',
+  keep,
   editing = false,
   onSend,
   onCancel,
@@ -104,12 +106,14 @@ function PayAnswer({
   placeholder: string;
   max: number;
   initial?: string;
+  /** Where what is typed waits when they leave without sending it (`draftPlace`). */
+  keep?: string;
   editing?: boolean;
   /** Resolves true once it landed, which empties the box. */
   onSend: (text: string) => Promise<boolean>;
   onCancel?: () => void;
 }) {
-  const [text, setText] = useState(initial);
+  const [text, setText] = useKeptText(keep, initial);
   const [sending, setSending] = useState(false);
   const said = text.trim();
   const send = async () => {
@@ -160,6 +164,7 @@ function PayAnswer({
  * change or take back what they said until the app answers.
  */
 export function PayTalk({
+  keep,
   post,
   appName,
   t,
@@ -177,6 +182,8 @@ export function PayTalk({
   onEdit,
   onUnsay,
 }: {
+  /** Where an answer that is not sent yet waits (`draftPlace`). */
+  keep?: string;
   post: Post;
   appName: string;
   t: Translate;
@@ -345,6 +352,7 @@ export function PayTalk({
           label={t('talk.answerLabel', { app: appName })}
           placeholder={t('pay.writeBack')}
           max={replyMax}
+          keep={keep}
           onSend={onSay}
         />
       ) : null}

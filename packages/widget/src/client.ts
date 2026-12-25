@@ -72,12 +72,17 @@ export interface ClientOptions {
 /**
  * Every call answers one of these rather than throwing, so a caller handles a
  * refusal with an `if` instead of a try. `network` is the server not
- * answering at all, `no_signer` is "there is no wallet to ask", `declined` is
+ * answering at all or not in time (15 seconds, a minute with a picture): what
+ * was sent may have arrived, so send it again with the same id, `no_signer` is "there is no wallet to ask", `declined` is
  * the user saying no to the signature.
  */
 export type Result<T> =
   | { ok: true; data: T }
   | { ok: false; status: number; error: ErrorCode | 'network' | 'no_signer' | 'declined'; body?: unknown };
+
+/** How long the server has to answer, and how long when a picture goes along. */
+const WAIT_MS = 15_000;
+const PICTURE_WAIT_MS = 60_000;
 
 /**
  * A talking-to-the-server object for one project. Everything the widget does
@@ -229,31 +234,35 @@ export function createClient(options: ClientOptions) {
   async function request<T>(
     method: string,
     path: string,
-    opts: { body?: unknown; auth: 'none' | 'optional' | 'required'; blob?: boolean },
+    opts: { body?: unknown; auth: 'none' | 'optional' | 'required'; blob?: boolean; picture?: boolean },
   ): Promise<Result<T>> {
     if (opts.auth !== 'none') await sameAccount(method === 'GET');
     const attempt = async (p: LoginProof | null): Promise<Result<T>> => {
       const headers: Record<string, string> = {};
       if (opts.body !== undefined) headers['content-type'] = 'application/json';
       if (p) headers.authorization = encodeProof(p);
-      let res: Response;
+      // A connection that hangs is no answer either, and nobody should be left
+      // looking at a spinner. The wallet's own question is not on this clock.
+      const late = new AbortController();
+      const clock = setTimeout(() => late.abort(), opts.picture ? PICTURE_WAIT_MS : WAIT_MS);
       try {
-        res = await doFetch(`${base}${path}`, {
+        const res = await doFetch(`${base}${path}`, {
           method,
           headers,
+          signal: late.signal,
           ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}),
         });
+        if (res.ok && opts.blob) return { ok: true, data: (await res.blob()) as T };
+        const body = await res.json().catch(() => null);
+        if (late.signal.aborted) return { ok: false, status: 0, error: 'network' };
+        if (res.ok) return { ok: true, data: body as T };
+        const error = (body && typeof body.error === 'string' ? body.error : 'internal') as ErrorCode;
+        return { ok: false, status: res.status, error, body };
       } catch {
         return { ok: false, status: 0, error: 'network' };
+      } finally {
+        clearTimeout(clock);
       }
-      if (res.ok && opts.blob) {
-        const blob = await res.blob().catch(() => null);
-        return blob ? { ok: true, data: blob as T } : { ok: false, status: 0, error: 'network' };
-      }
-      const body = await res.json().catch(() => null);
-      if (res.ok) return { ok: true, data: body as T };
-      const error = (body && typeof body.error === 'string' ? body.error : 'internal') as ErrorCode;
-      return { ok: false, status: res.status, error, body };
     };
 
     if (opts.auth === 'none') return attempt(null);
@@ -333,9 +342,9 @@ export function createClient(options: ClientOptions) {
       /** For the owners alone, never on the board. Bugs and ideas only. */
       private?: boolean;
       shot?: { type: ShotType; data: string; board?: boolean };
-    }) => request<{ ok: true; left: number; pending?: boolean }>('POST', at('/posts'), { body: p, auth: 'required' }),
+    }) => request<{ ok: true; left: number; pending?: boolean }>('POST', at('/posts'), { body: p, auth: 'required', picture: !!p.shot }),
     /** A post's screenshot: anybody's for one on the board, owners' for any. */
-    shot: (id: string) => request<Blob>('GET', `${post(id)}/shot`, { auth: 'optional', blob: true }),
+    shot: (id: string) => request<Blob>('GET', `${post(id)}/shot`, { auth: 'optional', blob: true, picture: true }),
     /**
      * Where a screenshot on the board can be read without a proof, for an
      * `<img>` to load by itself.

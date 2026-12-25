@@ -28,6 +28,7 @@ export function PayUpdates({
   appName,
   owner,
   posts,
+  none,
   fresh,
   onBack,
   onClose,
@@ -41,6 +42,8 @@ export function PayUpdates({
   owner: boolean;
   /** The board's posts: what an update fixed is counted in these, and an owner picks from them. */
   posts: Post[];
+  /** The board said there are none, so the page says so at once instead of loading first. */
+  none: boolean;
   /** How many of the newest updates this reader had not seen yet. */
   fresh: number;
   onBack: () => void;
@@ -89,15 +92,21 @@ export function PayUpdates({
             text={t('pay.failedText')}
             action={{ label: t('board.retry'), onClick: () => void load() }}
           />
-        ) : !list ? (
+        ) : !list && !none ? (
           <div class="empty" aria-busy="true">
             <span class="spinner" style={{ display: 'inline-block' }} />
           </div>
-        ) : list.length === 0 ? (
+        ) : !list?.length ? (
           <PayEmpty
             icon={<N.Updates size={28} />}
             title={t('pay.updatesNone')}
-            text={owner ? t('pay.updatesEmptyOwner') : t('pay.updatesEmpty', { app: appName || t('pay.boardSubPlain') })}
+            text={
+              owner
+                ? t('pay.updatesEmptyOwner')
+                : appName
+                  ? t('pay.updatesEmpty', { app: appName })
+                  : t('pay.updatesEmptyPlain')
+            }
           />
         ) : (
           <ul class="pay-updates__list">

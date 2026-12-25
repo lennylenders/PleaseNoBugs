@@ -13,6 +13,7 @@ import type { CopyKey, Translate } from '../i18n.js';
 import { whenLabel } from '../when.js';
 import * as Icon from './icons.js';
 import { Face } from './Face.js';
+import { useVoteFeel } from './vote.js';
 
 /** The glyph and the words for each kind. Exported because the compose screen
  *  and the tiles draw the same ones, and a kind that looked one way while you
@@ -187,8 +188,11 @@ function VoteButton({
   /** What seconding means here: wanting it too, or finding a review helpful. */
   label?: CopyKey;
 }) {
+  const feel = useVoteFeel(voted);
   return (
     <button
+      ref={feel.button}
+      {...feel.press}
       type="button"
       class="vote"
       aria-label={t(label)}
@@ -196,6 +200,7 @@ function VoteButton({
       onClick={(e) => {
         // Not a request to open the card, which for an owner is a button.
         e.stopPropagation();
+        feel.tapped();
         onVote(!voted);
       }}
     >

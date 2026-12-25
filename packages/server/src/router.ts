@@ -400,6 +400,10 @@ export function createRouter(options: RouterOptions): express.Router {
       // the newest is the one that counts (see `olderReviews`), so the
       // average still counts people, not keystrokes. None is ever edited.
 
+      // Sent before, and only the answer got lost. Said before the daily
+      // allowance is counted: that very post may have been the last one.
+      if (await store.getPost(p.id, body.id)) return fail(res, 409, 'duplicate');
+
       const at = now();
       // An owner's own post needs nobody's approval, and neither does a
       // private one: approving is about what goes on the board.

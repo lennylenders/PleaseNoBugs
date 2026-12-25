@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { authorMayAnswer, isClosed, lastWord, type Message, type Post } from '@pleasenobugs/core';
+import { useKeptText } from '../drafts.js';
 import type { Translate } from '../i18n.js';
 import { Face } from './Face.js';
 import { PostCard, PrivateNote } from './PostCard.js';
@@ -97,6 +98,7 @@ export function Answer({
   placeholder,
   max,
   initial = '',
+  keep,
   action,
   onSend,
   onCancel,
@@ -106,13 +108,15 @@ export function Answer({
   placeholder: string;
   max: number;
   initial?: string;
+  /** Where what is typed waits when they leave without sending it (`draftPlace`). */
+  keep?: string;
   /** The button's words. */
   action: string;
   /** Resolves true once it landed, which empties the box. */
   onSend: (text: string) => Promise<boolean>;
   onCancel?: () => void;
 }) {
-  const [text, setText] = useState(initial);
+  const [text, setText] = useKeptText(keep, initial);
   const [sending, setSending] = useState(false);
   const said = text.trim();
   return (
@@ -164,6 +168,7 @@ export function Answer({
  * may change or take back what they said.
  */
 export function Talk({
+  keep,
   post,
   appName,
   t,
@@ -177,6 +182,8 @@ export function Talk({
   onEdit,
   onUnsay,
 }: {
+  /** Where an answer that is not sent yet waits (`draftPlace`). */
+  keep?: string;
   post: Post;
   appName: string;
   t: Translate;
@@ -271,6 +278,7 @@ export function Talk({
             placeholder={t('talk.placeholder')}
             max={replyMax}
             action={t('talk.send')}
+            keep={keep}
             onSend={onSay}
           />
         ) : yours ? (

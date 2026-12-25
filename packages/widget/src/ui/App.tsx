@@ -13,17 +13,17 @@ import {
   type PostKind,
 } from '@pleasenobugs/core';
 import type { Client } from '../client.js';
+import { attemptId, draftPlace, forgetDrafts, keepDraft, landed } from '../drafts.js';
 import { NO_FILTER, filtersOn, findIn, matchesFilter, type BoardFilter, type Found, type OwnFilter } from '../filter.js';
 import { fixedNotes } from '../fixed.js';
 import { readAnon, readAsked, readUpdatesSeen, writeAnon, writeAsked, writeUpdatesSeen } from '../prefs.js';
 import { forReaders } from '../readonly.js';
 import { insideNimiqPay } from '../signer.js';
 import { freshCount } from '../updates.js';
-import { dateLabel } from '../when.js';
 import type { CopyKey, Translate } from '../i18n.js';
 import { Choose, Sent } from './Choose.js';
 import { Compose, type Draft, type Screenshots } from './Compose.js';
-import { PostCard, Stars } from './PostCard.js';
+import { KIND, PostCard, Stars } from './PostCard.js';
 import { FixedNote } from './FixedNote.js';
 import { Manage, type ManageChange } from './Manage.js';
 import { DeleteSheet, FilterSheet, LogOutSheet, NameSheet, ShotSheet, SignInSheet, filterLabel } from './Sheets.js';
@@ -31,7 +31,7 @@ import { Face } from './Face.js';
 import { Settings } from './Settings.js';
 import { Talk } from './Talk.js';
 import { PayDeleteSheet, PayTalk } from './PayTalk.js';
-import { PayChooseSheet, PaySentSheet, PayWriteSheet } from './PayWrite.js';
+import { PayChoose, PayChooseSheet, PaySentSheet, PayWriteSheet } from './PayWrite.js';
 import { PayUpdates } from './PayUpdates.js';
 import { PayLogOutSheet, PaySettings } from './PaySettings.js';
 import { PayManage } from './PayManage.js';
@@ -55,8 +55,13 @@ import {
   PaySignInSheet,
 } from './Pay.js';
 import type { Look } from '../themes/index.js';
+import { useBackStep } from './back.js';
+import type { Turn, Way } from './phone.js';
+import { drawNow } from './typing.js';
 
 const PER_PAGE = 15;
+/** How long to look on the board for something that got no answer. */
+const LOOK_MS = 5_000;
 
 /**
  * Whether a post's screenshot is on the board, so it can be shown as a plain
@@ -101,6 +106,8 @@ export interface AppProps {
   logo?: string | null;
   /** Present when the board is an overlay: draws the X. */
   onClose?: () => void;
+  /** Present when it is a sheet: draws the next screen as one movement of it (see `phone.ts`). */
+  turn?: Turn;
   /**
    * What opens first: the board, or the tiles that ask what to write. The
    * element starts every way on the tiles, the board one tap under them,
@@ -168,6 +175,7 @@ export function App({
   start: asked = 'board',
   screen,
   look = 'standard',
+  turn = (_, draw) => draw(),
 }: AppProps) {
   // The tiles are the way to writing, which a read-only board does not have.
   // Nor does somebody not signed in where signing in is a step of its own
@@ -175,10 +183,20 @@ export function App({
   const start = readonly || (asked === 'choose' && !screen && !insideNimiqPay() && !client.address()) ? 'board' : asked;
   const [read, setRead] = useState<BoardRead | null>(null);
   const [failed, setFailed] = useState(false);
-  const [view, setView] = useState<View>(screen ?? start);
+  const [view, drawView] = useState<View>(screen ?? start);
+  /** The screen in view now, also to something that began on another one. */
+  const inView = useRef(view);
+  inView.current = view;
+  /** On to another screen, or back to one. A keyboard goes with its field. */
+  const setView = (next: View, way: Way = 1) => {
+    if (inView.current === next) drawView(next);
+    else turn('shut', () => drawNow(() => drawView(next)), way);
+  };
   // The tiles as the first screen, until the board has been visited: then
   // they are a step on the way to writing, with a way back.
   const [first, setFirst] = useState(start === 'choose');
+  // The writing screen was opened by a tap: the keyboard comes with it.
+  const [typeNow, setTypeNow] = useState(false);
   const [writing, setWriting] = useState<PostKind>('bug');
   const [sort, setSort] = useState<BoardSort>('top');
   const [filter, setFilterNow] = useState<BoardFilter>(NO_FILTER);
@@ -242,14 +260,14 @@ export function App({
   }, [toast]);
 
   useEffect(() => {
-    if (screen) setView(screen);
+    if (screen) drawView(screen);
   }, [screen]);
 
   useEffect(() => {
     if (view !== 'sent' || screen === 'sent') return;
     const id = setTimeout(() => {
       setFirst(false);
-      setView('board');
+      setView('board', -1);
     }, TOAST_MS);
     return () => clearTimeout(id);
   }, [view, screen]);
@@ -421,7 +439,7 @@ export function App({
     if (!post.face) return;
     const onPost = view === 'talk' || view === 'manage';
     // Their face on a post you opened from their page: back to that page.
-    if (onPost && fromPerson && person?.face === post.face) return setView('person');
+    if (onPost && fromPerson && person?.face === post.face) return setView('person', -1);
     const id = view === 'talk' ? talking : view === 'manage' ? managing : null;
     setPerson({ face: post.face, from: onPost && id ? { view: view as 'talk' | 'manage', id } : undefined });
     setView('person');
@@ -432,14 +450,14 @@ export function App({
     setFromPerson(false);
     if (from?.view === 'talk') {
       setTalking(from.id);
-      setView('talk');
+      setView('talk', -1);
     } else if (from?.view === 'manage') {
       setManaging(from.id);
-      setView('manage');
+      setView('manage', -1);
     } else toBoard();
   };
   /** Back from a post's own page: to the person's page it was opened from, or the board. */
-  const postBack = () => (fromPerson && person ? setView('person') : toBoard());
+  const postBack = () => (fromPerson && person ? setView('person', -1) : toBoard());
   /** A post's way to its author's page, where there is one to go to. */
   const toPerson = (post: Post) => (post.face ? () => openPerson(post) : undefined);
 
@@ -469,7 +487,18 @@ export function App({
   const sayRefusal = (error: string) => {
     if (error === 'no_signer') setToast(t('board.needWallet', { app: name }));
     else if (error === 'origin_not_allowed') setToast(t('board.wrongSite', { site: location.origin }));
-    else if (error !== 'declined') setToast(t('board.failed'));
+    else if (error !== 'declined') setToast(t(error === 'network' ? 'board.failedNetwork' : 'board.failed'));
+  };
+
+  /**
+   * Whether something that got no answer is there all the same: the answer is
+   * what got lost, then. `duplicate` says so itself, after trying again.
+   */
+  const arrived = async (error: string, there: (board: BoardRead) => boolean) => {
+    if (error === 'duplicate') return true;
+    if (error !== 'network') return false;
+    const board = await Promise.race([pull(), new Promise<null>((r) => setTimeout(() => r(null), LOOK_MS))]);
+    return !!board && there(board);
   };
 
   /**
@@ -516,7 +545,9 @@ export function App({
       if (!me && insideNimiqPay()) {
         const signed = await client.signIn();
         if (!signed.ok) return signed.error === 'declined' ? { key: null } : { key: 'board.needWallet', vars: { app: name } };
-        me = (await pull())?.me;
+        const board = await pull();
+        if (!board) return { key: 'board.failedNetwork' };
+        me = board.me;
       }
       if (!me?.name) {
         const [answer, anonNow] = await new Promise<[string | null | undefined, boolean]>((resolve) =>
@@ -536,7 +567,9 @@ export function App({
         writeAsked(client.project, client.address());
       }
     }
-    const id = newId();
+    // The same post sent again keeps its id, so it cannot land twice.
+    const what = JSON.stringify([draft.kind, draft.text, draft.rating, !!draft.private, postAnon, draft.shot?.data.length]);
+    const id = attemptId(client.project, what);
     // What the owner needs to reproduce a bug, and only on a bug: an idea does
     // not get better for knowing which build it was written on.
     const sentWith: PostContext | undefined =
@@ -554,7 +587,7 @@ export function App({
         : undefined,
       ...(draft.private ? { private: true } : {}),
     });
-    if (!res.ok) {
+    if (!res.ok && !(await arrived(res.error, (b) => b.posts.some((p) => p.id === id)))) {
       if (res.error === 'declined') return { key: null };
       if (res.error === 'no_signer') return { key: 'board.needWallet', vars: { app: name } };
       if (res.error === 'origin_not_allowed') return { key: 'board.wrongSite', vars: { site: location.origin } };
@@ -567,17 +600,20 @@ export function App({
         void pull();
         return { key: 'board.failedFull', vars: { max: rules?.perDay ?? 5 } };
       }
-      return { key: 'board.failed' };
+      return { key: res.error === 'network' ? 'board.failedNetwork' : 'board.failed' };
     }
+    landed(client.project, what);
+    keepDraft(client.project, draft.kind, null);
     // Only now: setting a name is a write, and the post may have been the one
     // that signed in. A failure here costs a name on a card, never the post.
     if (chosen) await client.setName(chosen);
 
-    setWaiting(!!res.data.pending);
+    setWaiting(res.ok ? !!res.data.pending : !!rules?.approve && !owner && !draft.private);
     // A private post is not on the board for anybody to cheer: back to your
     // own board, where it sits on top, marked Private, and a word that it went.
     if (draft.private) {
-      setView('board');
+      setFirst(false);
+      setView('board', -1);
       setToast(t('private.sent', { app: name }));
     } else {
       setView('sent');
@@ -615,7 +651,7 @@ export function App({
 
   const manage = async (post: Post, change: ManageChange) => {
     // Saved: back to the board, where the card shows what changed.
-    setView('board');
+    setView('board', -1);
     const { message, ...rest } = change;
     patch(post.id, {
       status: rest.status,
@@ -629,7 +665,7 @@ export function App({
     else if (message) {
       const said = message.edit
         ? await client.editMessage(post.id, message.edit, { text: message.text })
-        : await client.say(post.id, { id: newId(), text: message.text });
+        : await say(post, message.text);
       if (!said.ok) refusedInTalk(said.error);
     }
     void pull();
@@ -647,9 +683,19 @@ export function App({
       sayRefusal(error);
     }
   };
+  /** A message under a post; sent again after a lost answer it is still the same one. */
+  const say = async (post: Post, text: string) => {
+    const what = `${post.id} ${text}`;
+    const id = attemptId(client.project, what);
+    const res = await client.say(post.id, { id, text });
+    const there = (b: BoardRead) => !!b.posts.find((p) => p.id === post.id)?.thread?.some((m) => m.id === id);
+    if (!res.ok && !(await arrived(res.error, there))) return res;
+    landed(client.project, what);
+    return { ok: true as const };
+  };
   /** Each answers whether it landed, so the box keeps the words when it did not. */
   const sayUnder = async (post: Post, text: string) => {
-    const res = await client.say(post.id, { id: newId(), text });
+    const res = await say(post, text);
     if (!res.ok) {
       refusedInTalk(res.error);
       return false;
@@ -686,55 +732,72 @@ export function App({
   const meToo = (id: string) => {
     const p = posts.find((x) => x.id === id);
     if (p && !p.voted) void vote(id, true);
+    keepDraft(client.project, writing, null);
     setFirst(false);
-    setView('board');
+    setView('board', -1);
     setToast(t('board.meTooDone'));
   };
 
   /** An owner's new update. The posts it fixed change too, so the board is read again. */
   const publish = async (draft: UpdateDraft) => {
-    const res = await client.postUpdate({ id: newId(), ...draft });
-    if (!res.ok) {
+    const what = JSON.stringify(draft);
+    const res = await client.postUpdate({ id: attemptId(client.project, what), ...draft });
+    if (!res.ok && res.error !== 'duplicate') {
       sayRefusal(res.error);
       return false;
     }
+    landed(client.project, what);
     await pull();
     return true;
   };
 
   /**
-   * Writing a review after one of yours: only the newest counts, and the
-   * last one goes to your page (named) or off the board (anonymous). Only
-   * your last one as the same kind of author as you post now: a named review
-   * is replaced by a named one, an anonymous one by an anonymous one.
+   * Writing a review after one of yours: only the newest counts. Said only
+   * after one by the same kind of author as you post now: a named review is
+   * replaced by a named one, an anonymous one by an anonymous one.
    */
   const postsAnon = !names || anon;
-  const lastReview = posts
-    .filter((p) => p.mine && p.kind === 'review' && !p.older && !p.hidden && !p.pending && !p.face === postsAnon)
-    .sort((a, b) => b.at - a.at)[0];
-  const reviewNote = lastReview
-    ? t(lastReview.face ? 'review.newest' : 'review.newestAnon', { date: dateLabel(lastReview.at, locale) })
+  const reviewNote = posts.some(
+    (p) => p.mine && p.kind === 'review' && !p.older && !p.hidden && !p.pending && !p.face === postsAnon,
+  )
+    ? t('review.newest')
     : undefined;
+
+  /**
+   * Write one of this kind. Drawn within the tap, so the keyboard opens with
+   * it, also on an iPhone. Not when a page's own script picks (`byHand`): a
+   * demo playing by itself opens nobody's keyboard.
+   */
+  const writeOne = (kind: PostKind, byHand: boolean) =>
+    turn(byHand ? 'open' : null, () =>
+      drawNow(() => {
+        setTypeNow(byHand);
+        setWriting(kind);
+        drawView('compose');
+      }),
+    );
+  /** Back from writing to the tiles; the keyboard goes with the field. */
+  const pickAnother = () => setView('choose', -1);
 
   /**
    * Send feedback: straight to writing when there is only one kind to write.
    * Outside Nimiq Pay, somebody not signed in signs in first, in a sheet that
    * says why, so nobody writes a whole post before learning it needs a wallet.
    */
-  const write = (now = !signInFirst) => {
+  const write = (byHand: boolean, now = !signInFirst) => {
     if (!now) {
-      setOver({ kind: 'signin', why: 'feedback', then: () => write(true) });
+      setOver({ kind: 'signin', why: 'feedback', then: () => write(byHand, true) });
     } else if (kinds.length === 1) {
-      setWriting(kinds[0]);
-      setView('compose');
+      writeOne(kinds[0], byHand);
     } else {
       setView('choose');
     }
   };
 
+  /** Back to the board. From the tiles as the first screen it is a step further. */
   const toBoard = () => {
     setFirst(false);
-    setView('board');
+    setView('board', view === 'choose' && first ? 1 : -1);
   };
 
   /** From the sign-in sheet: the wallet, then on to what was tapped. A "no" closes it and says nothing. */
@@ -766,8 +829,9 @@ export function App({
   const logOut = async () => {
     setOver(null);
     client.signOut();
+    forgetDrafts(client.project);
     setRead((r) => (r ? { ...r, me: undefined } : r));
-    setView('board');
+    setView('board', -1);
     await pull();
   };
   // Inside Nimiq Pay the wallet is the app's: nothing to log out of there.
@@ -819,6 +883,32 @@ export function App({
 
   const pay = look === 'nimiq-pay';
 
+  // The phone's back button: what Back on the screen does, one screen at a
+  // time. The other sheets mind themselves (see `Sheet`).
+  const pastTiles = kinds.length > 1;
+  const byPerson = person?.from ? 2 : 1;
+  const deep =
+    view === 'compose'
+      ? (pastTiles ? 1 : 0) + (pastTiles && first ? 0 : 1)
+      : view === 'talk' || view === 'manage'
+        ? 1 + (fromPerson && person ? byPerson : 0)
+        : view === 'person'
+          ? byPerson
+          : view === 'board' || (view === 'choose' && first)
+            ? 0
+            : 1;
+  useBackStep(() => {
+    if (view === 'compose' && pastTiles) pickAnother();
+    else if (view === 'talk' || view === 'manage') postBack();
+    else if (view === 'person') personBack();
+    else toBoard();
+  }, deep);
+  // The two Nimiq Pay draws in its own screen instead of in a sheet over it.
+  useBackStep(
+    () => (over?.kind === 'name' ? over.answer(undefined) : setOver(null)),
+    pay && (over?.kind === 'name' || over?.kind === 'shot') ? 1 : 0,
+  );
+
   if (view === 'sent' && !pay) {
     return (
       <div class="app">
@@ -837,6 +927,7 @@ export function App({
           appName={name}
           owner={owner}
           posts={posts}
+          none={!read?.updates}
           fresh={updatesFresh}
           onBack={toBoard}
           onClose={onClose}
@@ -927,6 +1018,7 @@ export function App({
     return (
       <div class="app app--pay">
         <PayTalk
+          keep={draftPlace(client.project, `talk.${talkingTo.id}`)}
           post={talkingTo}
           appName={name}
           t={t}
@@ -963,6 +1055,7 @@ export function App({
     return (
       <div class="app">
         <Talk
+          keep={draftPlace(client.project, `talk.${talkingTo.id}`)}
           post={talkingTo}
           appName={name}
           t={t}
@@ -1048,12 +1141,12 @@ export function App({
 
   if (view === 'choose' && (rules || first) && !pay) {
     return (
-      <div class="app">
+      <div class="app app--write">
         {first ? (
           // The first screen: nothing to go back to, only out.
           <header class="bar">
             <span />
-            <span />
+            <h2 class="bar__title bar__title--choose">{t('board.chooseTitle')}</h2>
             {onClose ? (
               <button type="button" class="icon-btn" aria-label={t('board.close')} onClick={onClose}>
                 <Icon.Close />
@@ -1067,7 +1160,7 @@ export function App({
             <button type="button" class="icon-btn" aria-label={t('board.back')} onClick={toBoard}>
               <Icon.Back />
             </button>
-            <h2 class="bar__title bar__title--write">{t('board.composeTitle')}</h2>
+            <h2 class="bar__title bar__title--choose">{t('board.chooseTitle')}</h2>
             <span />
           </header>
         )}
@@ -1077,10 +1170,7 @@ export function App({
               t={t}
               kinds={kinds}
               appName={name}
-              onPick={(k) => {
-                setWriting(k);
-                setView('compose');
-              }}
+              onPick={writeOne}
               onBoard={first ? toBoard : undefined}
             />
           ) : failed ? (
@@ -1102,23 +1192,28 @@ export function App({
 
   if (view === 'compose' && rules && !pay) {
     return (
-      <div class="app">
+      <div class="app app--write">
         <header class="bar">
           <button
             type="button"
             class="icon-btn"
             aria-label={t('board.back')}
-            onClick={() => setView(kinds.length > 1 ? 'choose' : 'board')}
+            onClick={kinds.length > 1 ? pickAnother : () => setView('board', -1)}
           >
             <Icon.Back />
           </button>
-          <h2 class="bar__title bar__title--write">{t('board.composeTitle')}</h2>
+          {/* What you are writing, by the name and the mark of the tile that was tapped. */}
+          <h2 class="bar__title bar__title--write bar__brand">
+            <span class={`badge__dot badge__dot--${writing}`}>{KIND[writing].icon()}</span>
+            <span class="bar__name">{t(KIND[writing].tile)}</span>
+          </h2>
           <span />
         </header>
         {/* Little under the send button: it sits at the foot, clear of a phone's bar. */}
         <div class="scroll" ref={scroller} style={{ paddingBottom: 'calc(12px + var(--_bottom))' }}>
           <Compose
             t={t}
+            project={client.project}
             kind={writing}
             posts={posts}
             likeThis={likeThis}
@@ -1130,6 +1225,7 @@ export function App({
             onMeToo={meToo}
             onSend={send}
             reviewNote={reviewNote}
+            typeNow={typeNow}
           />
         </div>
         {toast && <div class="toast" role="status">{toast}</div>}
@@ -1204,6 +1300,78 @@ export function App({
       {sheets}
     </>
   );
+
+  /** Sending feedback in the Nimiq Pay style: the writing and the calm "sent", over the board or on their own. */
+  const payWrite = (page: boolean) =>
+    rules && (
+      <PayWriteSheet
+        page={page}
+        t={t}
+        project={client.project}
+        kind={writing}
+        posts={posts}
+        likeThis={likeThis}
+        left={read?.me ? read.me.left : null}
+        perDay={rules.perDay}
+        textMax={rules.textMax}
+        appName={name}
+        locale={locale}
+        screenshots={shots}
+        onMeToo={meToo}
+        onSend={send}
+        reviewNote={reviewNote}
+        typeNow={typeNow}
+        onBack={kinds.length > 1 ? pickAnother : toBoard}
+        onClose={page ? (onClose ?? toBoard) : toBoard}
+        naming={over?.kind === 'name' ? over.answer : undefined}
+        face={read?.me?.face}
+        faceUrl={client.faceUrl}
+        suggestName={suggestName}
+      />
+    );
+  const paySent = (page: boolean) => (
+    <PaySentSheet
+      page={page}
+      t={t}
+      waiting={waiting || (screen === 'sent' && !!rules?.approve)}
+      appName={name}
+      onClose={toBoard}
+    />
+  );
+  const toastLine = toast && (
+    <div class="toast" role="status">
+      {/* Sent privately: a tick, like Nimiq Pay's own "done" toasts. */}
+      {pay && toast === t('private.sent', { app: name }) && <N.Check size={16} />}
+      {toast}
+    </div>
+  );
+
+  // Opened on the tiles: only the tiles, with the board one tap on, as in the
+  // standard layout. Writing from there takes the sheet over, as high as it
+  // is; the board is not behind it until it has been visited.
+  if (pay && first && !screen && (view === 'choose' || view === 'compose' || view === 'sent')) {
+    return (
+      <div class="app app--pay app--write">
+        {view === 'choose' ? (
+          <PayChoose
+            t={t}
+            kinds={rules ? kinds : null}
+            failed={failed}
+            onRetry={() => void pull()}
+            onPick={writeOne}
+            onBoard={toBoard}
+            onClose={onClose}
+          />
+        ) : view === 'compose' ? (
+          payWrite(true)
+        ) : (
+          paySent(true)
+        )}
+        {toastLine}
+        {sheets}
+      </div>
+    );
+  }
 
   if (pay) {
     // A screenshot opens big inside the same sheet, with Back.
@@ -1366,10 +1534,11 @@ export function App({
         {!readonly && !failed && (
           <PayBar
             t={t}
-            updates={hasUpdates}
+            // Always there in this style: with none yet, the page says so.
+            updates={!!rules}
             updatesNew={updatesNew}
             onUpdates={openUpdates}
-            onSend={() => write()}
+            onSend={write}
             sendable={!!rules && kinds.length > 0}
             me={signedIn ? { face: read?.me?.face, src: read?.me?.face ? client.faceUrl(read.me.face) : undefined } : undefined}
             onMe={signedIn ? () => setView('settings') : read && client.canSign ? () => void signIn() : undefined}
@@ -1381,47 +1550,14 @@ export function App({
           <PayChooseSheet
             t={t}
             kinds={kinds}
-            onPick={(k) => {
-              setWriting(k);
-              setView('compose');
-            }}
+            onPick={writeOne}
             onClose={toBoard}
           />
         )}
-        {view === 'compose' && rules && (
-          <PayWriteSheet
-            t={t}
-            kind={writing}
-            posts={posts}
-            likeThis={likeThis}
-            left={read?.me ? read.me.left : null}
-            perDay={rules.perDay}
-            textMax={rules.textMax}
-            appName={name}
-            locale={locale}
-            screenshots={shots}
-            onMeToo={meToo}
-            onSend={send}
-            reviewNote={reviewNote}
-            onBack={() => setView(kinds.length > 1 ? 'choose' : 'board')}
-            onClose={toBoard}
-            naming={over?.kind === 'name' ? over.answer : undefined}
-            face={read?.me?.face}
-            faceUrl={client.faceUrl}
-            suggestName={suggestName}
-          />
-        )}
-        {view === 'sent' && (
-          <PaySentSheet t={t} waiting={waiting || (screen === 'sent' && !!rules?.approve)} appName={name} onClose={toBoard} />
-        )}
+        {view === 'compose' && payWrite(false)}
+        {view === 'sent' && paySent(false)}
 
-        {toast && (
-          <div class="toast" role="status">
-            {/* Sent privately: a tick, like Nimiq Pay's own "done" toasts. */}
-            {toast === t('private.sent', { app: name }) && <N.Check size={16} />}
-            {toast}
-          </div>
-        )}
+        {toastLine}
         {boardSheets}
       </div>
     );
@@ -1571,15 +1707,27 @@ export function App({
           !filter.statuses.length &&
           !filter.mine &&
           !filter.own.length &&
-          !searching && (
-          <div class="rating">
-            <span class="rating__avg">{rating.avg.toFixed(1)}</span>
-            <Stars n={rating.avg} t={t} size={18} />
-            <span class="rating__n">
-              {rating.n === 1 ? t('board.ratingOne') : t('board.ratingMany', { n: rating.n })}
-            </span>
-          </div>
-        )}
+          !searching &&
+          (() => {
+            const inside = (
+              <>
+                <span class="rating__avg">{rating.avg.toFixed(1)}</span>
+                <Stars n={rating.avg} t={t} size={18} />
+                <span class="rating__n">
+                  {rating.n === 1 ? t('board.ratingOne') : t('board.ratingMany', { n: rating.n })}
+                </span>
+              </>
+            );
+            // A tap shows the reviews themselves, until they are what is shown.
+            return kinds.length > 1 && !filter.kinds.length ? (
+              <button type="button" class="rating" onClick={() => setFilter({ ...NO_FILTER, kinds: ['review'] })}>
+                {inside}
+                <Icon.Forward size={18} />
+              </button>
+            ) : (
+              <div class="rating">{inside}</div>
+            );
+          })()}
         {failed ? (
           <div class="empty">
             <p>{t('board.loadFailed')}</p>
@@ -1670,7 +1818,7 @@ export function App({
             type="button"
             class={`send-fab${folded ? ' send-fab--folded' : ''}`}
             disabled={!rules || !kinds.length}
-            onClick={() => write()}
+            onClick={(e) => write(e.isTrusted)}
           >
             <Icon.Plus size={20} />
             <span class="send-fab__label">{t('board.sendFeedback')}</span>
@@ -1686,12 +1834,6 @@ export function App({
       {boardSheets}
     </div>
   );
-}
-
-/** A post id. Random enough that two phones never mint the same one. */
-function newId(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
-  return `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 /** How many closed notes are remembered: plenty for anybody's own posts on one board. */

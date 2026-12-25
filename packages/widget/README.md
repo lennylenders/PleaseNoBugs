@@ -43,12 +43,14 @@ its attributes as they are. TypeScript types are included.
 Each opens on the tiles (bug, idea, review), with the board one tap under
 them. `start="board"` opens on the board instead.
 
-`floating` and `overlay` are a sheet from the bottom on a phone: nearly the
-whole screen, with a strip of your app still in view above it, dimmed
-(`--pnb-sheet-top`). A tap on that strip, a swipe down on the sheet's top or
-its X closes it. From 640 pixels wide they are a panel in the bottom-right
-corner instead, 375 wide and up to 640 tall, over a dimmed page; a click
-beside it or Escape closes it.
+`floating` and `overlay` are a sheet from the bottom on a phone, up to nearly
+the top of the screen, with a sliver of your app still in view above it,
+dimmed (`--pnb-sheet-top`). The tiles and writing are equally high, so picking
+a tile only changes what is in the sheet. It puts the cursor in the field, so
+the keyboard opens with it, and the send button stays above the keyboard. A tap on that sliver, a swipe down on the sheet's top or its X
+closes it. From 640 pixels wide they are a panel in the bottom-right corner
+instead, 375 wide and up to 640 tall, over a dimmed page; a click beside it or
+Escape closes it.
 
 From a button of your own:
 
@@ -148,13 +150,20 @@ more than one fixed, the newest lies on top with the others peeking out under
 it, and a tap opens Updates; a built idea gets a note of its own. Which notes
 were seen is remembered in the browser, as post ids and nothing else.
 
-**Updates.** The megaphone at the top of the board opens the Updates page:
+**Leaving halfway.** Whatever somebody typed is still there when they come
+back, until they send it, log out or close the tab. It stays in their browser.
+On a phone the back button goes one screen back inside the widget, and closes
+it from the first screen; your app's own address and history are left as they
+were.
+
+**Updates.** The megaphone on the board opens the Updates page:
 what changed in your app, newest first, each one opening its page on GitHub
 or GitLab.
 Anybody can read it, signed in or not. You write one with **+** there: a
 title, a version, a GitHub or GitLab link, a few lines, and which open bugs and ideas
 it fixes. Those you tick are marked Fixed (bugs) or Done (ideas) with that version and link, and their
-authors get the note. Until you write the first one, only you see the button.
+authors get the note. Until you write the first one, only you see the button,
+or with `theme="nimiq-pay"` everybody does, and the page says there are none yet.
 
 ## Theming
 
@@ -220,7 +229,7 @@ please-no-bugs {
   --pnb-tile-dot-bug: transparent;       /* a disc behind each tile's glyph (-idea, -review too) */
   --pnb-tile-glyph-bug: var(--pnb-tile-ink-bug); /* and the glyph's colour (-idea, -review too) */
   --pnb-tile-icon: 44px;                 /* the box the glyph sits in */
-  --pnb-choose-title: var(--pnb-text);   /* the question above the tiles */
+  --pnb-choose-title: var(--pnb-text);   /* the title above the tiles */
   --pnb-title-board: var(--pnb-text);    /* the title in the board's bar */
   --pnb-title-write: var(--pnb-text);    /* the title above the form */
   --pnb-card: #fff;                     /* the posts and the rating on the board, */
@@ -269,7 +278,7 @@ please-no-bugs {
   --pnb-radius-panel: 16px;              /* the panel on a wide screen */
   --pnb-radius: 10px;
   --pnb-radius-sheet: 16px;              /* the sheet on a phone, and sheets inside */
-  --pnb-sheet-top: 48px;                 /* how much of your app stays in view above the sheet on a phone */
+  --pnb-sheet-top: 12px;                 /* how much of your app stays in view above the sheet on a phone */
   --pnb-radius-pill: 999px;  /* filters, chips, votes, Top/New, buttons */
   --pnb-font: inherit;       /* your app's font */
   --pnb-z: 2147483000;       /* overlay and floating button */
@@ -278,10 +287,10 @@ please-no-bugs {
 }
 ```
 
-**Inside Nimiq Pay, set the two insets yourself if you measure Pay's bar.**
-Pay draws its own bar over the page and `env()` cannot see it, so the sheet can
-end up underneath it. Only the overlay and the floating button use
-them; an inline board ignores both.
+**Inside Nimiq Pay** a page starts under Pay's own bar, and the widget leaves
+out the room for the status bar that is already above it. If your app measures
+something else that covers the page, set the two insets yourself. Only the
+overlay and the floating button use them; an inline board ignores both.
 
 ## Reusing your app's own login
 

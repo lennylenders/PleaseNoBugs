@@ -53,6 +53,14 @@ const phone = $('phone');
 const phoneScreen = $('phone-screen');
 const said = $('phone-said');
 
+/** Writing in the Nimiq Pay look as on a phone: who sees it beside the button. */
+const PAY_CSS = `
+  .overlay .pay-write__body { flex: 1 0 auto; gap: 10px; padding-bottom: 10px; }
+  .overlay .pay-write__foot { display: grid; grid-template-columns: minmax(0, auto) minmax(max-content, 1fr); align-items: center;
+    gap: 8px 12px; padding: 6px 24px 16px; }
+  .overlay .pay-write__foot:not(:has(> .pay-who)) > .pay-button { grid-column: 1 / -1; }
+  .overlay .pay-who > span { display: none; }`;
+
 /**
  * The widget measures the window to pick a sheet (a phone) or a corner panel
  * (wider); here it is always on a phone, so the phone's look is put in from
@@ -63,8 +71,11 @@ const PHONE_CSS = `
   .overlay, .overlay--leaving { inset: calc(var(--pnb-sheet-top) + 8px) 0 0 0 !important; width: auto !important;
     max-height: none !important; border-radius: var(--pnb-radius-sheet) var(--pnb-radius-sheet) 0 0 !important; }
   .overlay .app { height: 100% !important; max-height: none !important; min-height: 0 !important; }
+  .overlay .sheet--tall { height: 100% !important; }
+  ${PAY_CSS}
+  .overlay .pay-field { flex: 1 0 96px; max-height: none; field-sizing: fixed; }
   .backdrop { display: block !important; }
-  .grip { display: block !important; }
+  .overlay:not(:has(.app--pay)) .grip { display: block !important; }
   .fab { right: 16px !important; bottom: 16px !important; }
   .alike, .pay-alike { display: none !important; }
   @media (max-width: 560px) {
@@ -274,6 +285,7 @@ const LIVE_CSS = `
     border-radius: 0 !important; animation: none !important; box-shadow: none !important; }
   .overlay .app { height: 100% !important; max-height: none !important; min-height: 0 !important; }
   .backdrop, .grip, .fab { display: none !important; }
+  ${PAY_CSS}
   .alike, .pay-alike { display: none !important; }
   .audience:not(.audience--private) .audience__who { display: none; }
   .send__row .btn { white-space: nowrap; }`;
@@ -812,7 +824,7 @@ function prompt() {
     ...lookNotes(),
     `- The code above opens it as a round button in the corner (mode="floating"). First ask me how it should open, and adjust the code to what I pick:\n  - floating: ${PLACE.floating}\n  - inline: ${PLACE.inline}\n  - overlay: ${PLACE.overlay}`,
     `- Ask me where this app runs. Inside Nimiq Pay the wallet signs by itself. Anywhere else, such as a web app in a desktop browser, users sign with their Nimiq wallet through the Nimiq Hub: add this as well (npm install @nimiq/hub-api), with 'Your app' as this app's name; inside Nimiq Pay the check skips it. Without a signer or an app login, the board can only be read outside Nimiq Pay.\n\n${npmSignerOnly()}\n\n${APP_LOGIN}`,
-    '- If it runs inside Nimiq Pay: Pay draws its own bar over the page and the widget cannot see it. If this app already measures that bar, pass it on: please-no-bugs { --pnb-inset-top: ...; --pnb-inset-bottom: ...; }',
+    '- If it runs inside Nimiq Pay: Pay draws its own bar at the top. If this app already measures how much of the page it covers, pass that on: please-no-bugs { --pnb-inset-top: ...; --pnb-inset-bottom: ...; }',
     `- Keep the version as written: @${SERIES} brings the ${SERIES} fixes by itself, never a newer version that could change how the board looks.`,
     '',
     '3. Check it',
