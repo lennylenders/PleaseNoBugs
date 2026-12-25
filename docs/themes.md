@@ -68,11 +68,11 @@ change: the layout reads every colour and shape from those properties.
 
 ## Offering it on the website
 
-The website's **Make it yours** page offers `light` and `dark` only, from the
-switch in `site/src/make-it-yours.html` and `state.dark` in
-`site/src/assets/customize.js`. The **More soon** card in `get__styles` is the
-place for a new style. Offering more themes there means turning that switch
-into a list of `THEMES`, so the page, the preview and the copied code follow
-whichever one is picked.
+The website's **Make it yours** page offers the widgets in `PRESETS` in
+`site/src/assets/make-it-yours.js`: PleaseNoBugs (`light`, `dark`) and Nimiq
+Pay (`nimiq-pay`). A new widget is one more entry there, with a box for it in
+`STEPS` (a new brand on the first step, or one more widget of a brand) and its
+picture in `site/src/assets/make-it-yours/`. If its screens are its own, as
+Nimiq Pay's are, the demo needs to know what to tap: add them to `SEE`.
 
 A theme reaches apps with the next release of the `pleasenobugs` package.

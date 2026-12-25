@@ -45,8 +45,10 @@ await store.putProject(
 // A board with something on it: every kind, every status, a reply, a name,
 // votes, reviews, a bug with a screenshot on the board, an idea with one kept
 // for the owner, one post hidden by the owner, a done idea that says where it
-// shipped, and two conversations: one where Alice answered and the owner is
-// next, one where the app asked Alice something and she is next.
+// shipped, and three conversations: one where Alice answered and the owner is
+// next, one where the app asked Alice something and she is next, and a longer
+// one of three messages, where the app answered her answer. Alice wrote two
+// reviews, so her page shows the older one.
 const key = (w) => w.address.replace(/\s+/g, '').toUpperCase();
 const ago = (h) => Date.now() - h * 3_600_000;
 const seed = [
@@ -64,6 +66,11 @@ const seed = [
   // board shows the stack of fixed bugs and the purple "built" note.
   { id: 's11', author: 'bob', kind: 'bug', text: 'The keyboard covers the amount field.', at: ago(120), votes: ['alice'], status: 'done', fix: { version: '1.4.2', link: 'https://github.com/lennylenders/PleaseNoBugs/releases' } },
   { id: 's12', author: 'bob', kind: 'bug', text: 'The QR scanner stays dark after a phone call.', at: ago(40), votes: [], status: 'done', fix: { version: '1.5.0', link: 'https://github.com/lennylenders/PleaseNoBugs/releases' } },
+  { id: 's13', author: 'alice', kind: 'bug', text: 'Scanning a QR code fails when my screen is very dark.', at: ago(26), votes: ['bob'], status: 'planned', anon: false, thread: [['app', 'Sorry about that! Does it happen with the brightness all the way down?', 2], ['author', 'Yes, only then. With a bit more light it scans fine.', 5], ['app', 'Thanks, we found it. The fix comes in the next update.', 24]] },
+  // Alice's earlier posts, for her page: the review she wrote before s7
+  // (marked Older there, off the board) and an idea from months ago.
+  { id: 's14', author: 'alice', kind: 'review', rating: 3, text: 'Nice idea, but it crashed twice when I opened my wallet.', at: ago(24 * 80), votes: [], status: 'open', anon: false },
+  { id: 's15', author: 'alice', kind: 'idea', text: 'Let me pin my favourite contacts to the top.', at: ago(24 * 95), votes: ['bob'], status: 'open', anon: false },
 ];
 await store.setName('demo', key(WALLETS.alice), 'Alice');
 for (const p of seed) {
@@ -77,11 +84,17 @@ for (const p of seed) {
     at: p.at,
     status: p.status,
     ...(p.reply ? { thread: [{ id: `${p.id}-r`, from: 'app', text: p.reply, at: p.at + 3_600_000 }], answeredAt: p.at + 3_600_000 } : {}),
-    // A few minutes apart, in the order written.
+    // A few minutes apart, in the order written, unless a message says how
+    // many hours after the post it came.
     ...(p.thread
       ? {
-          thread: p.thread.map(([from, text], i) => ({ id: `${p.id}-m${i}`, from, text, at: p.at + (i + 1) * 300_000 })),
-          answeredAt: p.at + 300_000,
+          thread: p.thread.map(([from, text, hours], i) => ({
+            id: `${p.id}-m${i}`,
+            from,
+            text,
+            at: p.at + (hours === undefined ? (i + 1) * 300_000 : hours * 3_600_000),
+          })),
+          answeredAt: p.at + (p.thread[0][2] === undefined ? 300_000 : p.thread[0][2] * 3_600_000),
         }
       : {}),
     ...(p.hidden ? { hidden: true } : {}),

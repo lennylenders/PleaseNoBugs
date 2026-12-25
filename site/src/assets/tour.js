@@ -1,10 +1,10 @@
 /**
- * The home page's tour. The page is a pretend app: the heading, its line
- * and "Watch demo", and the real widget in `demo` mode, its round button
- * kept out of sight until the tour needs it (site.css). "Watch demo" turns
- * the page into the configurator's pretend
- * app ("Your app" and its skeleton) and plays one story through, once,
- * then the heading is back.
+ * The home page's tour, in a dialog over the page (`#demo`): "Watch demo"
+ * under the heading, or the billboard's demo poster, opens it and the story
+ * starts at once; Close, Esc or a click beside it closes it and stops the
+ * story. Inside is a pretend app, "Your app" and its skeleton, and the real
+ * widget in `demo` mode, its round button kept out of sight until the tour
+ * needs it (site.css). It plays one story through, once, then its end stays.
  *
  * It starts with why PleaseNoBugs is there, in six short scenes drawn on
  * the pretend app (`INTRO`; the drawing is site.css's), each with its big
@@ -18,22 +18,28 @@
  *
  * - **Your user's perspective**, as a user meets it: tap the round button, pick
  *   Report a bug on the tiles, describe it, send it, and only then the
- *   board, with their bug on it and one other.
+ *   board, with their bug on it and one other; then, faded over it, the
+ *   same board as everybody else reads it (`demo="guest"`).
  * - **Your perspective**, the owner's (`demo="owner"`): the round button, the
  *   board, that same bug picked, marked fixed in a version with a link,
  *   answered, and the card as everybody now sees it.
+ * - **Back to your user's perspective**: they open the app again, find "Your
+ *   bug is fixed" on top of the board, and read the owner's answer. The
+ *   loop is closed where it started.
  * - An end that stays: the whole story in three steps ("Your users speak.
  *   You fix. Everyone sees."), with "Make it yours" and "Watch again".
  *
- * Both boards hold only that bug and one other (`samples`), so the story is
- * all there is to look at. The owner's is a widget of its own, with the
- * user's bug already on it, as the user sent it.
+ * Every board holds only that bug and one other (`samples`), so the story is
+ * all there is to look at, and that bug is on top of each: one vote apiece,
+ * and it is the newer. The owner's is a widget of its own, with the user's
+ * bug already on it, as the user sent it; so is the user's at the end, with
+ * it fixed and answered.
  *
- * A subtitle says what each step is (`USER`, `OWNER`), a ring shows each
- * tap, as in the configurator's step 1; the subtitle is typed out before
+ * A subtitle says what each step is (`USER`, `OWNER`, `BACK`), a ring shows
+ * each tap, as in the configurator's step 1; the subtitle is typed out before
  * the step it says. It does not pause: a click on the box's left third goes
  * back to the start of the part before (an intro scene, the user's side,
- * the owner's), on its right third on to the next, and its middle does
+ * the owner's, the user's again), on its right third on to the next, and its middle does
  * nothing; so do the arrow keys, and Esc stops it. Nothing shows this but
  * the cursor.
  *
@@ -58,6 +64,8 @@ const skip = document.getElementById('tour-skip');
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const said = document.getElementById('ti-said');
+const demo = document.getElementById('demo');
+const demoClose = document.getElementById('demo-close');
 
 /**
  * The intro's scenes: the big line, typed out; the small one under it;
@@ -108,6 +116,8 @@ const USER = [
   'Visible to everyone',
 ];
 const OWNER = ['You open your board', 'Pick the bug you fixed', 'Mark it fixed', 'Answer the user', 'See it on the board'];
+/** Back with the user, once it is fixed. */
+const BACK = ['Your user comes back', 'Their bug is fixed', 'And they read your answer'];
 
 /** What the tour writes, typed out a letter at a time. */
 const BUG = 'The save button does nothing on my phone';
@@ -124,14 +134,23 @@ const WHO = 'Mila';
  * somebody else's, still open. The user's board starts with that other bug
  * alone; the owner's has the user's bug too, as the user sent it: with their
  * name, and (`mine`) the same identicon the user had.
+ *
+ * One vote each, so the user's bug, the newer, stays on top on every board:
+ * the widget lists by votes, and right after sending by newest. With more
+ * votes on the other one, the two cards swapped places as the tour went from
+ * the user's board to everybody's.
  */
-const OTHER = { kind: 'bug', text: 'The send button does nothing after I switch accounts', votes: 4, ago: 20 * 3_600_000, who: 'Sam' };
+const MINUTE = 60_000;
+const OTHER = { kind: 'bug', text: 'The send button does nothing after I switch accounts', votes: 1, ago: 20 * 60 * MINUTE, who: 'Sam' };
 const SAMPLES = {
   user: [OTHER],
-  owner: [{ kind: 'bug', text: BUG, votes: 1, ago: 3_600_000, who: WHO, mine: true }, OTHER],
-  // The user's bug as anybody else reads it, a moment after it went up:
-  // with their name and identicon, where the user's own board says "You".
-  guest: [{ kind: 'bug', text: BUG, votes: 1, ago: 60_000, who: WHO, mine: true }, OTHER],
+  // A few minutes later: the owner is quick.
+  owner: [{ kind: 'bug', text: BUG, votes: 1, ago: 5 * MINUTE, who: WHO, mine: true }, OTHER],
+  // The user's bug as anybody else reads it, the moment it went up: with
+  // their name and identicon, where the user's own board says "You".
+  guest: [{ kind: 'bug', text: BUG, votes: 1, ago: 20_000, who: WHO, mine: true }, OTHER],
+  // Back with the user: their bug fixed in that version, with the answer.
+  back: [{ kind: 'bug', text: BUG, votes: 1, ago: 7 * MINUTE, who: WHO, mine: true, status: 'done', fix: VERSION, reply: REPLY }, OTHER],
 };
 
 /** The same settings as the configurator's widgets, and no screenshots: the tour never adds one. */
@@ -145,14 +164,15 @@ function widget(pov) {
     screenshots: 'off',
     // Only for the identicons: the tour's posts stay in the page (demo.ts).
     server: '%BOARD_SERVER%',
-    // An owner comes for the board; a user, as in an app, to the tiles; and
-    // somebody else is shown the board already open.
-    ...(pov === 'owner' ? { start: 'board' } : {}),
+    // An owner comes for the board, and so does a user back to see what
+    // became of their bug; a user with something to say, as in an app, to
+    // the tiles; and somebody else is shown the board already open.
+    ...(pov === 'owner' || pov === 'back' ? { start: 'board' } : {}),
     ...(pov === 'guest' ? { start: 'board', screen: 'board' } : {}),
   })) {
     el.setAttribute(k, v);
   }
-  el.samples = SAMPLES[pov === 'owner' || pov === 'guest' ? pov : 'user'];
+  el.samples = SAMPLES[pov in SAMPLES ? pov : 'user'];
   el.inert = true;
   el.setAttribute('aria-hidden', 'true');
   return el;
@@ -160,14 +180,21 @@ function widget(pov) {
 
 /**
  * The widget sizes its corner panel to the window (at most 640px high), and
- * the box is shorter: without this its top would be cut off. As `fitPanel`
- * in customize.js, put in from here rather than in the widget. And no
+ * the box is shorter: without this its top would be cut off. Put in from
+ * here rather than in the widget. And no
  * "Said already, maybe?" while the bug is typed: the sample board has one
  * like it, and in a tour it is one thing too many. And what the tour taps
  * comes forward a little (`lift`), a soft shadow under it, and is pressed
  * in for a moment as it is tapped, as under a finger.
+ *
+ * On a phone the box is narrower than any phone the widget fills, so
+ * "Everyone" beside "Post to board" is left to its three identicons, and the
+ * button keeps its words on one line. And the board as everybody reads it
+ * (`guest`) comes in over the user's own without a "Sign in": it is not
+ * there to sign in to, and it would be the one thing that changed besides
+ * the name.
  */
-function fit(el) {
+function fit(el, pov) {
   let style = el.shadowRoot.querySelector('style[data-site]');
   if (!style) {
     style = document.createElement('style');
@@ -186,7 +213,10 @@ function fit(el) {
     ` transition: transform 240ms ease, box-shadow 240ms ease !important; }` +
     ` [data-tour-lift][data-tour-press] { transform: scale(0.97) !important;` +
     ` box-shadow: 0 2px 6px rgba(10, 10, 30, 0.22) !important; transition-duration: 90ms !important; }` +
-    ` @media (prefers-reduced-motion: reduce) { [data-tour-lift] { transition: none !important; } }`;
+    ` @media (prefers-reduced-motion: reduce) { [data-tour-lift] { transition: none !important; } }` +
+    ` @media (max-width: 639px) { .audience:not(.audience--private) .audience__who { display: none; }` +
+    ` .send__row .btn { white-space: nowrap; } }` +
+    (pov === 'guest' ? ' .signin-btn { visibility: hidden; } .overlay { animation: none !important; }' : '');
 }
 
 /** A fresh widget in the box, the old one and any ring gone. */
@@ -194,7 +224,32 @@ function mount(pov) {
   for (const old of box.querySelectorAll('please-no-bugs, .tour-tap')) old.remove();
   const el = widget(pov);
   box.append(el);
-  fit(el);
+  fit(el, pov);
+  return el;
+}
+
+/**
+ * A fresh widget faded in over the one in the box, which goes once it is
+ * covered: the board the same, only what differs changing under the eye.
+ */
+async function swap(pov, ready) {
+  const old = [...box.querySelectorAll('please-no-bugs, .tour-tap')];
+  const el = widget(pov);
+  el.style.opacity = '0';
+  box.append(el);
+  fit(el, pov);
+  try {
+    await find(el, ready, 100);
+    el.style.transition = still.matches ? 'none' : 'opacity 450ms ease';
+    // The next frame, so it fades from where it starts.
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    el.style.opacity = '1';
+    await sleep(still.matches ? 0 : 450);
+  } finally {
+    el.style.opacity = '';
+    el.style.transition = '';
+    for (const o of old) o.remove();
+  }
   return el;
 }
 
@@ -592,14 +647,20 @@ async function story(from = 0) {
     await title('Your perspective', 'How it works', endIntro);
     await ownerRound();
   }
+  if (from <= backPart()) {
+    chapter = backPart();
+    await title("Your user's perspective", 'Back to', endIntro);
+    await backRound();
+  }
 }
 
 /**
  * The story's parts, to go back or on by: the intro's scenes (0 to 5), the
- * user's side and the owner's. On from that is the end.
+ * user's side, the owner's and the user's again. On from that is the end.
  */
 const userPart = () => scenes().length;
 const ownerPart = () => scenes().length + 1;
+const backPart = () => scenes().length + 2;
 /** The part playing now. */
 let chapter = 0;
 
@@ -650,10 +711,10 @@ async function userRound() {
   // itself after "Feedback sent!", as in an app.
   await find(el, card(BUG), 100);
   await wait(1400);
-  // Then as anybody else reads it: their name and identicon, not "You".
-  const other = mount('guest');
-  await find(other, card(BUG), 100);
+  // Then as anybody else reads it: their name and identicon, not "You". Said
+  // first, then faded in over their own board, the cards where they were.
   await say(USER, 7);
+  const other = await swap('guest', card(BUG));
   await wait(3600);
 
   await tap(await find(other, barButton('Close')));
@@ -713,6 +774,45 @@ async function ownerRound() {
   const fixed = await find(el, (root) => !root.querySelector('.manage') && card(BUG)(root)?.querySelector('.fix') && card(BUG)(root));
   await say(OWNER, 5);
   await reveal(fixed);
+  lift(fixed);
+  await wait(3000);
+
+  await tap(await find(el, barButton('Close')));
+  await wait(900);
+}
+
+/**
+ * Back with the user, some time later: they open the app's board and find
+ * "Your bug is fixed" on top, then their post with the owner's answer.
+ */
+async function backRound() {
+  // Opening their post is seeing it: in a browser that watched before, the
+  // note would not come back. The tour's own demo board, nobody else's.
+  try {
+    localStorage.removeItem('pleasenobugs.fixed.demo');
+  } catch {
+    // Not stored, so nothing to forget.
+  }
+  const el = mount('back');
+
+  const fab = await find(el, '.fab');
+  await say(BACK, 1);
+  await wait(300);
+  await pulse(fab);
+  await wait(300);
+  await tap(fab);
+
+  // "Your bug is fixed", on top of the board, brought forward.
+  const note = await find(el, '.fixed__card');
+  await say(BACK, 2);
+  lift(note);
+  await wait(2200);
+  await tap(note);
+
+  // Their post: fixed in that version, and the owner's words under it.
+  const answer = await find(el, '.msg--app');
+  await say(BACK, 3);
+  await reveal(answer);
   await wait(3000);
 }
 
@@ -742,7 +842,7 @@ function app(on) {
   }
 }
 
-/** Back to the heading and "Watch demo", with a fresh widget, closed. */
+/** Back to the start, with a fresh widget, closed: ready for the dialog to open again. */
 function rest() {
   frame.classList.remove('tour--playing', 'tour--end');
   endCard.hidden = true;
@@ -775,7 +875,8 @@ async function play(from = 0) {
 
 /**
  * The end, over the app as the story left it: the whole story in three
- * steps, and where to go next. It stays until the visitor picks, or Esc.
+ * steps, and where to go next. It stays until the visitor picks, or closes
+ * the dialog.
  */
 function end() {
   frame.classList.remove('tour--playing');
@@ -798,7 +899,7 @@ function stop() {
 function jump(by) {
   if (!frame.classList.contains('tour--playing')) return;
   const to = Math.max(0, chapter + by);
-  if (to > ownerPart()) {
+  if (to > backPart()) {
     // The story stops where it is, and its end comes over it.
     current += 1;
     return end();
@@ -814,7 +915,7 @@ function side(e) {
   return x < 1 / 3 ? -1 : x > 2 / 3 ? 1 : 0;
 }
 
-if (box && frame && page && subtitle && watch && titleCard && endCard && again && intro && caption && skip && said) {
+if (box && frame && page && subtitle && watch && titleCard && endCard && again && intro && caption && skip && said && demo && demoClose) {
   await customElements.whenDefined('please-no-bugs');
   mount('user');
   watchSight();
@@ -868,19 +969,27 @@ if (box && frame && page && subtitle && watch && titleCard && endCard && again &
   });
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    // At the end, Esc goes back to the heading.
-    if (e.key === 'Escape' && !endCard.hidden) {
-      e.preventDefault();
-      return rest();
-    }
+    // Esc closes the dialog (its own `cancel`), which stops the story.
     if (!frame.classList.contains('tour--playing')) return;
     if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       jump(e.key === 'ArrowLeft' ? -1 : 1);
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      stop();
     }
   });
+
+  // The dialog: open, the story starts; closed (Close, Esc, a click on the
+  // dimmed page beside it), it stops and is ready to start over. Focus goes
+  // back to what opened it (the browser does that for a modal dialog).
+  for (const way of document.querySelectorAll('[data-demo]')) {
+    way.addEventListener('click', () => {
+      if (!demo.open) demo.showModal();
+      void play();
+    });
+  }
+  demoClose.addEventListener('click', () => demo.close());
+  demo.addEventListener('click', (e) => {
+    if (e.target === demo) demo.close();
+  });
+  demo.addEventListener('close', () => stop());
 }

@@ -31,11 +31,47 @@
   src: url('fonts/museo-sans-rounded-900.otf') format('opentype');
 }
 
+/* The Nimiq Pay widget's fonts, for its previews on Make it yours: without
+   them they would show in the visitor's own system font. Only a page with
+   that widget on it loads them. */
+@font-face {
+  font-family: 'Mulish';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('fonts/mulish-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Mulish';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('fonts/mulish-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Mulish';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('fonts/mulish-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Fira Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('fonts/fira-mono-latin-500-normal.woff2') format('woff2');
+}
+
 :root {
   color-scheme: light;
   /* Minimal: a light grey page, white cards, near-black words and buttons,
      thin lines and soft shadows. Colour only where it means something: the
-     kinds of feedback (bug red, idea purple, review orange) and Why's tiles. */
+     kinds of feedback (bug red, idea purple, review orange) and the tiles
+     under How it works. */
   --page: #f5f5f5;
   --card: #ffffff;
   --card-2: #ededed;
@@ -318,28 +354,26 @@ h3 { font-size: 18px; font-weight: 700; }
 section { padding: 56px 0; }
 section + section { padding-top: 0; }
 
-.section-head { max-width: 640px; margin-bottom: 28px; }
-.section-head p { color: var(--sub); margin: 10px 0 0; line-height: 1.55; }
-
 /* ---- The one pager: what it is, and the widget to try ----------------- */
 
 /*
- * The whole page is a pretend app: the configurator's box (`.editor`,
- * `.screen`) the width of the page, with the heading, its line and the two
- * ways to start the tour as the app's own page, and the real widget's round
- * button in its corner (assets/tour.js). "Make it yours" sits under it.
+ * The home page: what PleaseNoBugs is and the two ways in, then the
+ * billboard (the newest news, and the demo; assets/billboard.js), and the
+ * demo itself in a dialog over the page: the configurator's box (`.editor`,
+ * `.screen`) as a pretend app, with the real widget's round button in its
+ * corner (assets/tour.js).
  */
 .hero { padding-top: 24px; padding-bottom: 48px; }
 
 .tour { position: relative; padding: 12px; }
-/* At least 600px: room for the tour's board, its two bugs and the bar over
+/* At least 560px: room for the tour's board, its two bugs and the bar over
    them, without scrolling. */
-.hero .screen--home {
-  height: clamp(600px, calc(100vh - 220px), 760px);
+.demo .screen--home {
+  height: clamp(560px, calc(100dvh - 180px), 760px);
   cursor: default;
 }
 
-/* The app's own page: what PleaseNoBugs is, and the two ways in. */
+/* The tour's own start: the dialog starts the story at once, so never seen. */
 .tour-page {
   position: absolute;
   inset: 0;
@@ -365,11 +399,253 @@ section + section { padding-top: 0; }
   font-weight: 800;
 }
 .nimiq-badge svg { flex: none; }
-.tour-page h1 { max-width: 640px; font-size: clamp(36px, 5vw, 60px); letter-spacing: -0.5px; }
-.tour-page .lead { max-width: 520px; font-size: 20px; line-height: 30px; }
 .tour-start { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .tour-start .btn { gap: 10px; min-height: 48px; padding: 0 22px; }
 .tour-start svg { flex: none; }
+/* ---- Home: the billboard (assets/billboard.js) -------------------------- */
+
+/*
+ * The configurator's frame with a poster in its screen, the first thing on
+ * the page. Everything on a poster is sized to the screen in Figma's pixels
+ * (--u is one of its 1094 on a wide screen, one of 338 on a phone), so a
+ * poster scales as one picture, as on the Make it yours prototype's board.
+ */
+.bill .bill__screen {
+  --u: calc(100cqw / 1094);
+  height: auto;
+  /* A little taller than the 540 in Figma: on a wide screen the board had too little room. */
+  aspect-ratio: 1094 / 600;
+  container-type: inline-size;
+  cursor: default;
+}
+.bill__poster { position: absolute; inset: 0; overflow: hidden; background: var(--row); color: var(--ink); }
+.bill__poster[hidden] { display: none; }
+/* The story's posters keep their own colours, whatever the site's mode. */
+.bill__poster--light { background: #f4f4f5; color: #111111; }
+.bill__poster--dark { background: #111111; color: #ffffff; }
+.bill__poster--pay { background: #1f2348; color: #ffffff; }
+
+.bill__in { position: absolute; inset: 0; display: flex; align-items: center; padding-left: calc(77 * var(--u)); color: inherit; text-decoration: none; }
+a.bill__in { cursor: pointer; }
+.bill__words { display: flex; flex-direction: column; align-items: flex-start; width: calc(514 * var(--u)); }
+.bill__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(15 * var(--u));
+  margin: 0;
+  padding: calc(12 * var(--u)) calc(28 * var(--u)) calc(12 * var(--u)) calc(15 * var(--u));
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: inset 0 0 0 calc(3 * var(--u)) rgba(0, 0, 0, 0.08);
+  font-size: max(13px, calc(30 * var(--u)));
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.bill__tag img,
+.bill__tag svg { flex: none; width: auto; height: max(17px, calc(39 * var(--u))); }
+.bill__poster--start .bill__tag { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--line); }
+.bill__poster--start .bill__tag svg { height: max(15px, calc(34 * var(--u))); }
+.bill__poster--dark .bill__tag { background: #232326; color: #ffffff; box-shadow: none; }
+.bill__poster--pay .bill__tag { background: rgba(255, 255, 255, 0.1); color: #ffffff; box-shadow: none; }
+.bill__line { display: block; margin: calc(28 * var(--u)) 0 0; font-size: calc(75 * var(--u)); font-weight: 900; line-height: 1.04; letter-spacing: -0.02em; }
+.bill__poster--start .bill__line { margin-top: calc(22 * var(--u)); font-size: calc(62 * var(--u)); }
+.bill__lead { max-width: calc(460 * var(--u)); margin: calc(22 * var(--u)) 0 0; color: var(--sub); font-size: max(14px, calc(19 * var(--u))); line-height: 1.5; }
+.bill__cue {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(9.5 * var(--u));
+  margin-top: calc(22 * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: max(14px, calc(19 * var(--u)));
+  font-weight: 800;
+  cursor: pointer;
+}
+.bill__cue svg { width: 0.75em; height: 0.75em; }
+/* The whole first poster is this button: its ::after covers the poster. */
+.bill__cue::after { content: ''; position: absolute; z-index: 2; inset: 0; }
+.bill__cue:focus-visible { outline: none; }
+.bill__cue:focus-visible::after,
+a.bill__in:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; border-radius: 10px; }
+
+/* The phone, tilted, running off the bottom of the poster. */
+.bill__shot { --pw: calc(350 * var(--u)); position: absolute; top: calc(65 * var(--u)); right: calc(77 * var(--u)); width: var(--pw); }
+.bill__phone {
+  --tilt: 4deg;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 390 / 640;
+  overflow: hidden;
+  border-radius: calc(var(--pw) * 37 / 350);
+  background: #ffffff;
+  box-shadow: 0 0 0 calc(var(--pw) * 3.8 / 350) rgba(0, 0, 0, 0.06), 0 calc(var(--pw) * 26 / 350) calc(var(--pw) * 66 / 350) rgba(0, 0, 0, 0.22);
+  transform: rotate(var(--tilt));
+  transition: transform 300ms ease;
+}
+.bill__phone img { display: block; width: 100%; height: 100%; }
+.bill__poster--start .bill__phone,
+.bill__poster--dark .bill__phone { --tilt: -4deg; }
+.bill__poster--dark .bill__phone { background: #111111; box-shadow: 0 0 0 calc(var(--pw) * 3.8 / 350) rgba(255, 255, 255, 0.1), 0 calc(var(--pw) * 26 / 350) calc(var(--pw) * 66 / 350) rgba(0, 0, 0, 0.5); }
+/* Under the pointer the phone lifts a little: the poster is a link. */
+a.bill__in:hover .bill__phone,
+.bill__in:has(.bill__cue:hover) .bill__phone { transform: rotate(var(--tilt)) translateY(calc(var(--pw) * -8 / 350)); }
+
+/* Poster 1's phone: a pretend app with the demo to play in it. --p is one
+   of the phone's 350. */
+.bill__phone--app { --p: calc(var(--pw) / 350); background: var(--card); }
+.bill__phone--app b { position: absolute; top: calc(40 * var(--p)); left: calc(28 * var(--p)); font-size: calc(22 * var(--p)); font-weight: 900; line-height: 1.2; }
+.bill__phone--app i { position: absolute; left: calc(28 * var(--p)); height: calc(10 * var(--p)); border-radius: calc(5 * var(--p)); background: var(--card-2); }
+.bill__phone--app i:nth-of-type(1) { top: calc(82 * var(--p)); width: calc(200 * var(--p)); }
+.bill__phone--app i:nth-of-type(2) { top: calc(102 * var(--p)); width: calc(150 * var(--p)); }
+.bill__phone--app .bill__block { top: calc(134 * var(--p)); width: calc(294 * var(--p)); height: calc(118 * var(--p)); border-radius: calc(14 * var(--p)); }
+.bill__phone--app i:nth-of-type(4) { top: calc(274 * var(--p)); width: calc(240 * var(--p)); }
+.bill__phone--app i:nth-of-type(5) { top: calc(294 * var(--p)); width: calc(180 * var(--p)); }
+.bill__play {
+  position: absolute;
+  top: calc(196 * var(--p));
+  left: calc(131 * var(--p));
+  display: grid;
+  place-items: center;
+  width: calc(88 * var(--p));
+  height: calc(88 * var(--p));
+  border-radius: 50%;
+  background: var(--button);
+  color: #ffffff;
+  box-shadow: 0 calc(8 * var(--p)) calc(24 * var(--p)) rgba(0, 0, 0, 0.18);
+  transition: transform 200ms ease;
+}
+.bill__play svg { width: calc(30 * var(--p)); height: calc(30 * var(--p)); margin-left: calc(5 * var(--p)); }
+.bill__in:has(.bill__cue:hover) .bill__play { transform: scale(1.06); }
+[data-mode='dark'] .bill__play { color: #111111; }
+
+/* Slapped on the Nimiq Pay poster once it stands still. */
+.bill__new {
+  position: absolute;
+  top: calc(-38 * var(--u));
+  left: calc(-76 * var(--u));
+  display: grid;
+  place-items: center;
+  width: calc(142 * var(--u));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e9b213;
+  color: #1f2348;
+  box-shadow: 0 0 0 calc(6.6 * var(--u)) #ffffff, 0 calc(17.5 * var(--u)) calc(35 * var(--u)) rgba(0, 0, 0, 0.3);
+  font-size: calc(37 * var(--u));
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  transform: rotate(-14deg);
+  animation: bill-new 420ms cubic-bezier(0.3, 1.6, 0.5, 1) 200ms both;
+}
+@keyframes bill-new {
+  from { transform: rotate(-14deg) scale(0); }
+  to { transform: rotate(-14deg) scale(1); }
+}
+
+/* A turn: slats over the screen, each a prism with a side per poster,
+   each side its own strip of it; the side turning away goes darker. Only
+   there while they turn. The sticker is not on yet while they do. */
+.bill__slats { position: absolute; inset: 0; z-index: 3; overflow: hidden; background: #18181b; pointer-events: none; }
+.bill__slat { position: absolute; top: 0; bottom: 0; transform-style: preserve-3d; transform: translateZ(calc(var(--a) * -1)) rotateY(var(--turn, 0deg)); }
+.bill__face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; transform: rotateY(calc(var(--f) * 120deg)) translateZ(var(--a)); }
+.bill__face::after { content: ''; position: absolute; inset: 0; background: #000000; opacity: var(--shade, 0); }
+.bill__face::before { content: ''; position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; width: 1px; background: rgba(0, 0, 0, 0.16); }
+.bill__slat:first-child .bill__face::before { display: none; }
+.bill__slats .bill__new { animation: none; transform: rotate(-14deg) scale(0); }
+.bill__slats .bill__phone { transition: none; }
+
+/* The dots under the board, one per poster: quiet, the board is what
+   matters. The one that is up is a short pill that fills until its turn
+   (full when nothing turns by itself: reduced motion). Each dot is a button
+   24 px high with its poster's name for screen readers. */
+.bill__pick { display: flex; justify-content: center; margin-top: 7px; }
+.bill__tab {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  transition: width 300ms ease;
+}
+.bill__tab[aria-selected='true'] { width: 34px; }
+.bill__time { display: block; width: 6px; height: 6px; overflow: hidden; border-radius: 3px; background: var(--line); transition: width 300ms ease, background 150ms ease; }
+.bill__tab[aria-selected='true'] .bill__time { width: 24px; }
+.bill__tab:hover .bill__time { background: var(--faint); }
+.bill__tab[aria-selected='true']:hover .bill__time { background: var(--line); }
+.bill__time::after { content: ''; display: block; height: 100%; background: var(--faint); transform-origin: 0 50%; transform: scaleX(0); }
+.bill__tab[aria-selected='true'] .bill__time::after { transform: scaleX(var(--p, 0)); }
+.bill__pick--stopped .bill__tab[aria-selected='true'] .bill__time::after { transform: scaleX(1); }
+.bill__tab:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+/* For a finger: 44 px high without moving anything, and 24 px wide. */
+@media (pointer: coarse) {
+  .bill__tab { position: relative; width: 24px; }
+  .bill__tab[aria-selected='true'] { width: 42px; }
+  .bill__tab::before { content: ''; position: absolute; inset: -7px 0 -13px; }
+}
+
+/* What PleaseNoBugs is, in one line, for who only sees a poster. */
+.bill__what { margin: 14px 0 0; color: var(--ink); font-size: clamp(17px, 1.6vw, 20px); font-weight: 700; line-height: 1.4; text-align: center; text-wrap: balance; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bill__new { animation: none; }
+  .bill__tab,
+  .bill__time,
+  .bill__phone,
+  .bill__play { transition: none; }
+}
+
+/* A phone: the poster stands up, the words on top and the phone under
+   them, cut off by the bottom of the board (--u: one of 338). */
+@media (max-width: 639px) {
+  .bill { padding: 8px; }
+  .bill .bill__screen { --u: calc(100cqw / 338); aspect-ratio: 338 / 518; }
+  .bill__in { flex-direction: column; align-items: flex-start; padding: calc(24 * var(--u)) calc(22 * var(--u)) 0; }
+  .bill__words { width: calc(294 * var(--u)); }
+  .bill__tag { gap: calc(8 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(6 * var(--u)) calc(8 * var(--u)); font-size: calc(15 * var(--u)); box-shadow: inset 0 0 0 calc(1.5 * var(--u)) rgba(0, 0, 0, 0.08); }
+  .bill__poster--start .bill__tag { box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--line); }
+  .bill__tag img,
+  .bill__tag svg { height: calc(20 * var(--u)); }
+  .bill__poster--start .bill__tag svg { height: calc(17 * var(--u)); }
+  .bill__line { margin-top: calc(16 * var(--u)); font-size: calc(40 * var(--u)); }
+  .bill__poster--start .bill__line { margin-top: calc(14 * var(--u)); font-size: calc(32 * var(--u)); }
+  .bill__lead { max-width: none; margin-top: calc(14 * var(--u)); font-size: calc(15 * var(--u)); }
+  .bill__cue { gap: calc(7.5 * var(--u)); margin-top: calc(14 * var(--u)); font-size: calc(15 * var(--u)); }
+  .bill__shot { --pw: calc(220 * var(--u)); position: relative; top: auto; right: auto; flex: none; align-self: center; margin-top: calc(34 * var(--u)); }
+  .bill__new { top: calc(-32 * var(--u)); right: calc(-32 * var(--u)); left: auto; width: calc(76 * var(--u)); box-shadow: 0 0 0 calc(3.5 * var(--u)) #ffffff, 0 calc(9 * var(--u)) calc(19 * var(--u)) rgba(0, 0, 0, 0.3); font-size: calc(20 * var(--u)); }
+}
+
+/* ---- Home: the demo in a dialog over the page (assets/tour.js) ---------- */
+
+.demo {
+  width: min(1200px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 52px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+.demo::backdrop { background: rgba(12, 12, 13, 0.72); }
+.demo__close { position: absolute; top: 0; right: 0; gap: 8px; }
+.demo .tour-page { display: none; }
+@media (max-width: 639px) {
+  .demo { width: 100vw; max-height: 100dvh; padding-top: 56px; overflow: auto; }
+  .demo__close { top: 10px; right: 10px; }
+}
+
 /* "Watch demo" turns the page into the pretend app, "Your app" and its
    skeleton, as in the configurator, for the tour; the heading is back when
    it is over. */
@@ -424,7 +700,13 @@ section + section { padding-top: 0; }
 }
 .tour-title--away { opacity: 0; }
 /* The end: the whole story in three steps, and on to making it yours, or
-   watching it again. The board stays in view under it. */
+   watching it again. The board stays under it, darker and softened, so the
+   words read clean over it rather than over its cards. */
+.tour-end {
+  background: rgba(0, 0, 0, 0.74);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
 .tour-end b { max-width: 13em; font-size: clamp(30px, 5vw, 60px); }
 /* A line breaks between the three steps, never inside one. */
 .tour-end b span { white-space: nowrap; }
@@ -493,7 +775,7 @@ section + section { padding-top: 0; }
 /* Scene 1: the app lifted towards you, "Your app" popped up, and an arrow
    nudging at it from the right, level with it (tour.js places it). The app
    settles back when scene 2 starts. */
-.hero .screen--home { transition: transform 500ms ease, box-shadow 500ms ease; }
+.demo .screen--home { transition: transform 500ms ease, box-shadow 500ms ease; }
 .tour[data-intro='1'] .screen--home {
   transform: translateY(-8px) scale(1.015);
   box-shadow: 0 0 0 2px var(--button), 0 24px 56px rgba(10, 10, 30, 0.55);
@@ -544,7 +826,9 @@ section + section { padding-top: 0; }
    stood once they are gone (4), all over the place (5), and each on the
    board as a row (6). `--sx`/`--sy` is where it starts, small, beside the
    head; `--x`/`--y` where it grows to. It grows from its bottom corner by
-   the head: its left one, or its right one for a bubble left of the head. */
+   the head: its left one, or its right one for a bubble left of the head.
+   `--row` is its row on the board: the highest on the page the top row and
+   the first to go, so on their way none crosses another. */
 .ti-bubble {
   position: absolute;
   /* Over the board they land on. */
@@ -596,11 +880,11 @@ section + section { padding-top: 0; }
 .tour[data-intro='5'] .ti-bubble { opacity: 1; filter: grayscale(1) brightness(0.72) opacity(0.65); }
 .tour[data-intro='6'] .ti-bubble {
   animation:
-    ti-fly 800ms cubic-bezier(0.5, 0, 0.2, 1) calc(1000ms + var(--i) * 160ms) both,
-    ti-age 800ms ease calc(1000ms + var(--i) * 160ms) reverse both;
+    ti-fly 800ms cubic-bezier(0.5, 0, 0.2, 1) calc(700ms + var(--row) * 260ms) both,
+    ti-age 800ms ease calc(700ms + var(--row) * 260ms) reverse both;
 }
-.tour[data-intro='6'] .ti-from { animation: ti-fade 200ms ease calc(1600ms + var(--i) * 160ms) reverse both; }
-.tour[data-intro='6'] .ti-to { animation: ti-fade 200ms ease calc(1600ms + var(--i) * 160ms) both; }
+.tour[data-intro='6'] .ti-from { animation: ti-fade 200ms ease calc(1300ms + var(--row) * 260ms) reverse both; }
+.tour[data-intro='6'] .ti-to { animation: ti-fade 200ms ease calc(1300ms + var(--row) * 260ms) both; }
 
 /* Scene 4's round button: the widget's own look, copied in where the real
    one sits (tour.js), popped up big, with a ring going out from it. */
@@ -754,7 +1038,7 @@ section + section { padding-top: 0; }
   }
   to {
     left: calc(100% - 16px - var(--bw) + 10px);
-    top: calc(var(--bt, 58px) + 54px + var(--i) * 46px);
+    top: calc(var(--bt, 58px) + 54px + var(--row) * 46px);
     width: calc(var(--bw) - 20px);
     height: 40px;
     opacity: 1;
@@ -911,353 +1195,17 @@ section + section { padding-top: 0; }
 
 @media (max-width: 639px) {
   .tour { padding: 8px; }
-  .hero .screen--home { height: 600px; }
-  .tour-page { justify-content: flex-start; padding-top: 40px; }
+  .demo .screen--home { height: max(520px, calc(100dvh - 150px)); }
 }
 
-/* ---- Why PleaseNoBugs: three parts, each with a drawing that plays it ------- */
+/* ---- A page's top band, and the small word over a heading ----------- */
 
-/*
- * Each part is its text and a drawing of the widget, side by side from 900px
- * (the second the other way round), the drawing under the text on a phone.
- * The drawings are not the widget: they are drawn here in its pleasenobugs
- * colours, and assets/how.js plays them by putting classes on `.stage`, once
- * they are in view. With reduced motion they show their last picture and
- * stand still.
- */
+/* The Apps and Releases pages open with their heading on a band of its own. */
 .how-intro { padding-bottom: 0; }
 .how-intro .lead { margin-top: 12px; }
-.how__row { display: grid; gap: 32px; align-items: center; }
-@media (min-width: 900px) {
-  .how__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
-}
-.how__text > p { color: var(--sub); line-height: 1.55; margin: 14px 0 0; }
-.how__text a { color: var(--button); font-weight: 700; }
-.how__show { display: flex; justify-content: center; min-width: 0; }
-
-/* The goal in one line, between "why" and "how to add". */
-.pull__quote { margin: 0 auto; max-width: 880px; text-align: center; }
-.pull__quote p {
-  margin: 0;
-  font-size: clamp(22px, 3vw, 30px);
-  font-weight: 900;
-  line-height: 1.3;
-  color: var(--ink);
-}
-.pull__quote p::before,
-.pull__quote p::after { color: var(--button); }
-.pull__quote p::before { content: '\201C'; }
-.pull__quote p::after { content: '\201D'; }
-
-/* -- What the drawings are made of: the widget's look, in small --------- */
-
-/* The widget's own glyphs (the symbols at the top of why-pleasenobugs.html). */
-.ico { display: block; flex: none; width: 16px; height: 16px; }
-
-/* The widget's pleasenobugs colours; the second drawing turns them light. */
-.stage {
-  --s-bg: #292a56;
-  --s-card: #5656ac;
-  --s-chip: #454689;
-  --s-sunken: #1a1a32;
-  --s-line: #6d6dc5;
-  --s-ink: #ffffff;
-  --s-quiet: rgba(255, 255, 255, 0.78);
-  --s-accent: #1fc7d4;
-  --s-on-accent: #12132b;
-  position: relative;
-  width: 100%;
-  color: var(--s-ink);
-}
-
-/* The round button, as `--pnb-fab` paints it. */
-.fab {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--s-accent);
-  color: var(--s-on-accent);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
-  transition: transform 300ms cubic-bezier(0.3, 1.4, 0.5, 1), opacity 200ms ease;
-}
-.fab .ico { width: 20px; height: 20px; }
-
-.board { display: grid; gap: 8px; align-content: start; }
-.board__bar { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 4px; }
-.board__bar b { font-size: 16px; font-weight: 900; }
-
-.post {
-  display: grid;
-  gap: 6px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--s-card);
-  font-size: 13px;
-  transition: background-color 600ms ease, opacity 300ms ease, transform 300ms ease;
-}
-.post__tags { display: flex; gap: 6px; }
-.post__text { margin: 0; font-size: 14px; line-height: 1.3; }
-.post__foot { display: flex; align-items: center; justify-content: space-between; color: var(--s-quiet); font-size: 12px; }
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 8px 3px 3px;
-  border-radius: 999px;
-  background: var(--s-chip);
-  font-size: 11px;
-  font-weight: 700;
-  transition: background-color 600ms ease;
-}
-/* As the widget's: a white glyph half the size of its disc. */
-.badge__dot {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  color: #fff;
-}
-.badge__dot .ico { width: 8px; height: 8px; }
-.badge__dot--bug { background: #e5484d; }
-.badge__dot--idea { background: #8b5cf6; }
-.badge__dot--review { background: #e9a00b; }
-.badge__dot--done { background: #21bca5; }
-
-.vote {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--s-chip);
-  color: var(--s-ink);
-  font-size: 12px;
-  white-space: nowrap;
-  transition: background-color 300ms ease, color 300ms ease, transform 200ms ease;
-}
-.vote b { font-weight: 900; }
-.vote .ico { width: 11px; height: 11px; }
-.vote.is-voted { background: var(--s-accent); color: var(--s-on-accent); }
-.vote.is-bump { transform: scale(1.15); }
-
-/* -- 1. What it is about: your users say it, the board keeps it, you answer */
-
-/* Your users on the left, the board, you on the right; on a narrow screen
-   you are under the board. Each says something in a bubble that goes into
-   the board, where it is a post. */
-.stage--about { container-type: inline-size; }
-.talk {
-  --send: 48px, -50%;
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 52px;
-  grid-template-areas: 'users board you';
-  gap: 16px;
-  width: min(100%, 540px);
-  margin: 0 auto;
-  transition: opacity 400ms ease;
-}
-/* Each user beside their own post: below the board's title, spread as its
-   posts are, before and after the bug gets its answer. */
-.talk__users { grid-area: users; display: grid; align-content: space-between; justify-items: center; padding: 76px 0 8px; }
-.talk__you { grid-area: you; display: grid; align-content: center; justify-items: center; }
-.talk__board {
-  grid-area: board;
-  display: grid;
-  gap: 8px;
-  align-content: start;
-  padding: 12px 10px;
-  border: 1.5px solid var(--s-line);
-  border-radius: 16px;
-  background: var(--s-bg);
-  box-shadow: var(--shadow);
-}
-@container (max-width: 459px) {
-  .talk {
-    grid-template-columns: 44px minmax(0, 1fr);
-    grid-template-areas: 'users board' '. you';
-    gap: 12px;
-  }
-  .talk__you { justify-items: end; padding-right: 8px; }
-  .talk .bubble--you { --send-you: -16px, calc(-50% - 44px); }
-  .talk .person__tile { width: 40px; height: 40px; }
-  .talk .person__icon { width: 34px; height: 34px; }
-}
-
-/* A person: Figma's dark blue figure on a light round tile, their name
-   under it. Dimmed, and lit up on their turn: while they say something,
-   read along and vote, or see their bug fixed. */
-.who { display: grid; justify-items: center; gap: 5px; }
-.person { position: relative; }
-.person__tile {
-  display: grid;
-  place-items: end center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #d9d9e8;
-  color: #111111;
-  overflow: hidden;
-  opacity: 0.45;
-  transition: opacity 250ms ease, background-color 250ms ease, transform 250ms cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 250ms ease;
-}
-.person__icon { width: 40px; height: 40px; margin-bottom: -1px; }
-/* A longer name, "App developer", goes onto two lines under its tile. */
-.who__name { max-width: 64px; color: var(--sub); font-size: 12px; font-weight: 700; line-height: 1.25; text-align: center; transition: color 250ms ease; }
-.is-saying .person__tile,
-.is-reading .person__tile,
-.is-thanked .person__tile {
-  opacity: 1;
-  background: #ffffff;
-  transform: scale(1.1);
-  box-shadow: 0 0 0 3px var(--s-accent), 0 8px 20px rgba(10, 10, 30, 0.35);
-}
-.is-saying .who__name,
-.is-reading .who__name,
-.is-thanked .who__name { color: var(--ink); }
-
-/* What each says: a bubble beside them, that goes off into the board. */
-.bubble {
-  position: absolute;
-  z-index: 3;
-  left: calc(100% + 10px);
-  top: 50%;
-  display: flex;
-  gap: 1px;
-  padding: 8px 12px;
-  border-radius: 14px;
-  background: #fff;
-  color: #1b1b24;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  box-shadow: 0 8px 20px rgba(10, 10, 30, 0.3);
-  opacity: 0;
-  transform: translate(-6px, -50%) scale(0.8);
-  transform-origin: left center;
-  transition: opacity 220ms ease, transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-.bubble::before {
-  content: '';
-  position: absolute;
-  left: -5px;
-  top: 50%;
-  width: 10px;
-  height: 10px;
-  margin-top: -5px;
-  background: inherit;
-  transform: rotate(45deg);
-}
-.is-saying .bubble:not(.bubble--thanks) { opacity: 1; transform: translate(0, -50%) scale(1); }
-.is-sent .bubble:not(.bubble--thanks) {
-  opacity: 0;
-  transform: translate(var(--send)) scale(0.5);
-  transition: opacity 380ms ease-in, transform 380ms ease-in;
-}
-.bubble--stars .star { width: 14px; height: 14px; color: #f5a524; }
-.bubble--you {
-  --send-you: -48px, -50%;
-  left: auto;
-  right: calc(100% + 10px);
-  transform: translate(6px, -50%) scale(0.8);
-  transform-origin: right center;
-}
-.bubble--you::before { left: auto; right: -5px; }
-.is-sent .bubble--you { transform: translate(var(--send-you)) scale(0.5); }
-
-/* Thanked: the one who reported the bug sees it fixed, and says so. */
-.bubble--thanks { background: #21bca5; color: #fff; }
-.is-thanked .bubble--thanks { opacity: 1; transform: translate(0, -50%) scale(1); }
-
-.stage--about .post { opacity: 0; transform: translateY(8px); }
-.stage--about .post.is-in { opacity: 1; transform: none; }
-
-.post__stars { display: flex; gap: 1px; margin: 0; }
-.post__stars .star { width: 15px; height: 15px; color: var(--s-line); transition: color 200ms ease; }
-.is-stars .post__stars .star { color: #f5a524; }
-.post__stars .star:nth-child(2) { transition-delay: 120ms; }
-.post__stars .star:nth-child(3) { transition-delay: 240ms; }
-.post__stars .star:nth-child(4) { transition-delay: 360ms; }
-.post__stars .star:nth-child(5) { transition-delay: 480ms; }
-
-/* Your answer: Done, and "Fixed in" under the post. */
-.badge--done { opacity: 0; transform: scale(0.6); transition: opacity 200ms ease, transform 300ms cubic-bezier(0.3, 1.4, 0.5, 1); }
-.is-answered .badge--done { opacity: 1; transform: none; }
-.post__fix {
-  max-height: 0;
-  margin: 0;
-  overflow: hidden;
-  color: var(--s-accent);
-  font-size: 12px;
-  font-weight: 700;
-  opacity: 0;
-  transition: max-height 350ms ease, opacity 300ms ease;
-}
-.is-answered .post__fix { max-height: 20px; opacity: 1; }
-
-/* -- 2. Why: votes sort it, a duplicate is caught, your colours ---------- */
-@keyframes caret { 50% { opacity: 0; } }
-
-/* -- 3. How to add it: the tag typed, then the three ways ---------------- */
-
-.how--add .section-head { margin-bottom: 24px; }
-
-/* The steps under it. */
-.steps-list { display: grid; gap: 20px; margin: 40px 0 0; padding: 0; list-style: none; counter-reset: step; }
-@media (min-width: 600px) { .nowrap { white-space: nowrap; } }
-.steps-list > li {
-  position: relative;
-  min-width: 0;
-  padding: 22px 22px 22px 66px;
-  border-radius: var(--radius-lg);
-  background: var(--row);
-  counter-increment: step;
-}
-.steps-list > li::before {
-  content: counter(step);
-  position: absolute;
-  left: 20px;
-  top: 18px;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--button);
-  color: #ffffff;
-  font-weight: 900;
-}
-.steps-list h3 { margin-top: 4px; }
-.steps-list p { margin: 10px 0 0; color: var(--sub); line-height: 1.55; font-size: 15px; }
-.steps-list p a:not(.btn) { color: var(--button); font-weight: 700; }
-.steps-list p code { padding: 1px 6px; border-radius: 4px; background: var(--device); color: var(--ink); font-size: 13px; }
-.steps-list .code { margin-top: 12px; padding: 14px 16px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
-
-@media (max-width: 560px) {
-  .steps-list > li { padding: 20px 16px 20px 56px; }
-  .steps-list > li::before { left: 14px; }
-}
-
-/* Asked for less motion: the last picture, standing still. */
-@media (prefers-reduced-motion: reduce) {
-  .stage *,
-  .stage { transition: none !important; }
-}
-
-/*
- * The page in bands, one message each, as the Nimiq version had it: the
- * heading on a band of its own, the drawing beside its text, four reasons
- * as cards in a row, the goal on a dark band, and three steps side by side.
- */
 .band { background: var(--row); }
 .how-intro.band { padding: clamp(56px, 7vw, 96px) 0; }
-.how { padding: clamp(64px, 8vw, 112px) 0; }
+
 .kicker {
   margin: 0 0 14px;
   color: var(--button);
@@ -1266,62 +1214,6 @@ section + section { padding-top: 0; }
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-
-/* Why Nimiq developers use it: four cards, each with its icon. */
-.why { padding: clamp(64px, 8vw, 112px) 0; }
-.why__cards {
-  display: grid;
-  gap: 16px;
-  margin: 36px 0 0;
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 640px) { .why__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1040px) { .why__cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.why__cards li {
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  padding: 28px 24px;
-  border-radius: var(--radius-lg);
-  background: var(--card);
-  box-shadow: inset 0 0 0 1.5px var(--line);
-}
-/* Each glyph on a tile in one of the widget's colours, raised like the
-   site's buttons: its colour going darker, a light top edge, a dark bottom. */
-.why__icon {
-  --tile: var(--button);
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: 8px;
-  border-radius: 16px;
-  background: linear-gradient(var(--tile), color-mix(in srgb, var(--tile), #000 18%));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 6px 14px -6px rgba(0, 0, 0, 0.45);
-  color: #fff;
-}
-.why__icon--teal { --tile: #21bca5; }
-.why__icon--purple { --tile: #8b5cf6; }
-.why__icon--orange { --tile: #e9a00b; }
-.why__icon--red { --tile: #e5484d; }
-.why__icon svg { width: 28px; height: 28px; }
-.why__cards h3 { margin: 0; font-size: 19px; font-weight: 900; }
-.why__cards p { margin: 0; color: var(--sub); font-size: 15px; line-height: 1.55; }
-.why__more { margin: 32px 0 0; color: var(--sub); }
-.why__more a { color: var(--button); font-weight: 700; }
-
-/* The goal: one line on the darkest band. */
-.pull { padding: clamp(72px, 9vw, 120px) 0; background: var(--device); text-align: center; }
-.pull .kicker { margin-bottom: 18px; }
-.pull__quote p { font-size: clamp(26px, 3.6vw, 40px); }
-
-/* Add it in 3 steps: three cards side by side, the way on at their foot. */
-.how--add { padding: clamp(64px, 8vw, 112px) 0; }
-@media (min-width: 900px) { .steps-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.steps-list > li { display: flex; flex-direction: column; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
-.steps-list .steps-list__go { margin-top: auto; padding-top: 18px; }
-.steps-list .code { margin-top: 14px; }
 
 /* ---- Code -------------------------------------------------------------- */
 
@@ -1363,7 +1255,7 @@ section + section { padding-top: 0; }
 .foot__links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
 .foot__links a { color: var(--sub); text-decoration: none; transition: color 140ms ease; }
 .foot__links a:hover { color: var(--ink); }
-.foot__note { margin: 14px 0 0; color: var(--faint); font-size: 13px; }
+.foot__note { margin: 14px 0 0; color: var(--quiet); font-size: 13px; }
 
 /* ---- The stage: a pretend app in a box (Home's demo) ------------------- */
 
@@ -1404,117 +1296,247 @@ section + section { padding-top: 0; }
 .screen__app i:nth-of-type(3) { width: 70%; height: 120px; margin-top: 8px; border-radius: 10px; background: var(--row); }
 .screen__app i:nth-of-type(4) { width: 40%; }
 
-/* ---- Make it yours: one clean column --------------------------------- */
+/* ---- Make it yours: one choice at a time --------------------------------- */
 
 /*
- * The title, the widget's style (PleaseNoBugs, and more to come), the real
- * widget on a phone tilted in 3D that plays its screens (customize.js), a
- * switch for light or dark, and the prompt to copy. No glyphs behind it:
- * the widget is all there is to look at.
+ * One frame like the home page's (`.editor`, `.screen`), on the same faint
+ * glyphs, showing one step at a time (assets/make-it-yours.js): pick a brand,
+ * then a widget of it, then the widget is ready, with the prompt on the left
+ * and on the right a phone rising from the frame's bottom, where the real
+ * widget plays somebody sending a bug. Each step slides in whole; Back stays
+ * top left. Under 900px the phone goes under the words. The prompt and the
+ * code open under the frame.
  */
-.get {
-  display: grid;
-  justify-items: center;
-  padding-top: clamp(40px, 6vw, 88px);
-  padding-bottom: 120px;
-  text-align: center;
+.get { padding-top: 24px; padding-bottom: 72px; }
+.ms { --ms-h: clamp(600px, calc(100vh - 200px), 700px); --stage-w: clamp(340px, 36vw, 440px); }
+.ms-screen { height: auto; cursor: default; }
+.ms-track { position: relative; }
+.ms-step {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--ms-h);
+  padding: 84px clamp(24px, 5vw, 72px) 56px;
+  will-change: transform;
 }
-.get__title { margin: 0; font-size: clamp(40px, 6vw, 64px); }
+.ms-step--center { align-items: center; text-align: center; }
+.ms-step--split { align-items: flex-start; padding-right: calc(var(--stage-w) + 24px); padding-left: clamp(28px, 7vw, 96px); }
+.ms-step h1, .ms-step h2 { outline: none; }
+.ms-step h1 { max-width: 640px; font-size: clamp(36px, 5vw, 60px); letter-spacing: -0.5px; }
+.ms-step--center h1 { max-width: 860px; font-size: clamp(36px, 4.6vw, 56px); }
+.ms-step--split h1 { font-size: clamp(36px, 4.4vw, 52px); }
+.ms-step h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -0.3px; }
+.ms-lead { max-width: 520px; margin: 14px 0 0; color: var(--sub); font-size: 18px; line-height: 1.5; }
+.ms-step--split .ms-lead { max-width: 460px; }
+.ms-kicker { margin: 0 0 12px; color: var(--sub); font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 
-.get__styles { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
-.get-style {
+/* Back: top left, outside the sliding step, so it stays put. */
+.ms-back {
+  position: absolute;
+  z-index: 3;
+  top: 20px;
+  left: 20px;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 8px 22px 8px 12px;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px 0 12px;
   border: 0;
   border-radius: 999px;
   background: var(--card);
-  box-shadow: inset 0 0 0 2px var(--ink), var(--shadow);
+  box-shadow: inset 0 0 0 1px var(--line);
   color: var(--ink);
   font: inherit;
-  font-size: 17px;
-  font-weight: 900;
-  cursor: default;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: opacity 200ms ease, background-color 120ms ease;
 }
-.get-style img { width: 28px; height: auto; }
-.get-style--soon { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--faint); font-weight: 700; }
-.get-style__plus {
+.ms-back:hover { background: var(--card-2); }
+.ms-back[aria-hidden='true'] { opacity: 0; pointer-events: none; }
+
+/* The boxes to pick from: a picture, a title and a line, and a round arrow. */
+.ms-boxes { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 400px)); justify-content: center; gap: 24px; width: 100%; margin-top: 40px; }
+.ms-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--line), var(--shadow);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.ms-box:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1.5px var(--faint), 0 14px 32px rgba(0, 0, 0, 0.1); }
+.ms-box:active { transform: translateY(-1px) scale(0.99); }
+.ms-box:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+.ms-box__pic { display: block; width: 100%; height: auto; aspect-ratio: 752 / 416; border-radius: 16px; background: var(--card-2); object-fit: cover; }
+.ms-box__media { position: relative; display: block; overflow: hidden; border-radius: 16px; }
+.ms-box__foot { display: flex; align-items: center; gap: 12px; padding: 16px 6px 6px 8px; }
+.ms-box__words { flex: 1; min-width: 0; }
+.ms-box__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; }
+.ms-box__line { display: block; margin-top: 4px; color: var(--sub); font-size: 15px; line-height: 1.4; }
+.ms-box__tag { padding: 3px 8px; border-radius: 999px; background: var(--card-2); color: var(--ink); font-size: 11px; font-weight: 800; letter-spacing: 0.06em; }
+.ms-box__go {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1.5px dashed var(--faint);
+  flex: none;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  font-size: 16px;
-  line-height: 1;
+  background: var(--button);
+  color: #ffffff;
+  transition: transform 180ms ease;
 }
+.ms-box:hover .ms-box__go { transform: translateX(3px); }
+[data-mode='dark'] .ms-box__go { color: #111111; }
 
 /*
- * The phone: an app on it and the real widget, which plays somebody sending
- * a bug (customize.js). No bezel: the screen, a thin line and a soft shadow.
- * The transform makes it the box the widget's fixed button and sheet are
- * placed in, so they land on the phone rather than the page. Dark, the app
- * goes dark too, as an app that picks the dark widget would be.
+ * A brand's box: its widget at work over the picture (make-it-yours.js,
+ * `live`), a phone screen scaled into the box, a mouse pointer clicking it.
+ * Clicks go through to the box. With reduced motion only the picture.
  */
-.get__stage { display: grid; justify-items: center; width: 100%; margin-top: 32px; }
+.ms-live { position: absolute; inset: 0; overflow: hidden; border-radius: 16px; background: #f7f7f7; pointer-events: none; opacity: 0; transition: opacity 400ms ease; }
+.ms-live--on { opacity: 1; }
+.ms-live__screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 390px;
+  height: 760px;
+  overflow: hidden;
+  border-radius: 40px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 24px 60px rgba(0, 0, 0, 0.12);
+  transform-origin: 0 0;
+  transition: transform 700ms cubic-bezier(0.45, 0, 0.2, 1), opacity 400ms ease;
+}
+.ms-live--fade .ms-live__screen, .ms-live--fade .ms-live__cursor { opacity: 0; }
+/* The brand's sticker, as on the picture: PleaseNoBugs round, Nimiq Pay its app icon. */
+.ms-live__sticker { position: absolute; z-index: 2; display: grid; place-items: center; box-sizing: border-box; background: #ffffff; box-shadow: 0 0 0 1px #e8e8eb, 0 8px 20px rgba(0, 0, 0, 0.12); }
+.ms-live__sticker img { display: block; width: 100%; height: auto; }
+[data-live='pleasenobugs'] .ms-live__sticker { top: 4%; left: 3%; width: 18%; aspect-ratio: 1; padding: 3.6%; border-radius: 50%; transform: rotate(-12deg); }
+[data-live='nimiq-pay'] .ms-live__sticker { top: 6%; right: 3%; width: 17%; aspect-ratio: 1; padding: 1.1%; border-radius: 30%; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16); transform: rotate(10deg); }
+[data-live='nimiq-pay'] .ms-live__sticker img { border-radius: 24%; }
+.ms-live__cursor { position: absolute; z-index: 3; top: 0; left: 0; display: block; width: 22px; height: 22px; transition: transform 720ms cubic-bezier(0.45, 0, 0.2, 1), opacity 400ms ease; }
+.ms-live__cursor svg { display: block; transition: transform 120ms ease; transform-origin: 4px 2px; }
+.ms-live__cursor--down svg { transform: scale(0.84); }
+.ms-live__click {
+  position: absolute;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.14);
+  box-shadow: 0 0 0 1.5px rgba(17, 17, 17, 0.28);
+  animation: ms-click 480ms ease-out forwards;
+}
+@keyframes ms-click { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+[data-mode='dark'] .ms-live__screen { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 60px rgba(0, 0, 0, 0.4); }
+
+/* The widget, ready: the two buttons and where to paste. */
+.ms-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 32px; }
+.ms-actions .btn { gap: 10px; min-height: 48px; padding: 0 22px; }
+.ms-actions svg { flex: none; }
+.ms-paste { margin: 14px 0 0; color: var(--sub); font-size: 14px; }
+
+/*
+ * The phone, on the right of the step that shows the widget: an app on it
+ * and the real widget. No bezel: the screen, a thin line and a soft shadow,
+ * its bottom edge at the frame's. The transform makes it the box the
+ * widget's fixed button and sheet are placed in, so they land on the phone
+ * rather than the page. Dark, the app goes dark too, as an app that picks the
+ * dark widget would be.
+ */
+.ms-stage {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--stage-w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 20px 24px 0;
+}
+.get__said { min-height: 1.5em; margin: 0 0 14px; color: var(--sub); font-size: 15px; font-weight: 700; text-align: center; }
+.ms-stage .get__said:empty { visibility: hidden; }
 .phone {
   position: relative;
+  flex: 1 1 auto;
   width: 320px;
-  height: 640px;
+  max-width: 100%;
+  max-height: 640px;
   overflow: hidden;
-  border-radius: 32px;
+  border-radius: 32px 32px 0 0;
   background: #ffffff;
   box-shadow: 0 0 0 1px var(--line), 0 28px 56px -20px rgba(0, 0, 0, 0.18), 0 6px 16px rgba(0, 0, 0, 0.04);
   transform: translateZ(0);
-  /* The widget takes what it inherits: the page is centred, an app is not. */
-  text-align: left;
   transition: background-color 300ms ease, box-shadow 300ms ease;
 }
-.phone__app { padding: 36px 22px; }
-.phone__app i:nth-of-type(3) { width: 100%; }
+.phone__screen { position: absolute; inset: 0; }
+/* The app on it: a sketch in greys. It goes with the widget's look, not with
+   the site's light or dark: a light widget sits in a light app. */
+.phone { --app-ink: #111111; --app-soft: #f3f3f4; --app-line: #e6e6e8; --app-mid: #dcdcdf; }
+.phone--dark { --app-ink: #ffffff; --app-soft: #1c1c1e; --app-line: #2a2a2d; --app-mid: #38383c; }
+.phone--pay { --app-ink: #1f2348; }
+.phone__app { display: grid; align-content: start; gap: 12px; padding: 26px 22px; color: var(--app-ink); }
+.phone__app p { margin: 0; }
+.phone__app i { display: block; height: 12px; border-radius: 6px; background: var(--app-line); }
+.phone__bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.phone__bar b { flex: 1; font-size: 18px; font-weight: 800; line-height: 1.3; }
+.phone--pay .phone__bar b { font-family: Mulish, var(--font); font-weight: 700; }
+.phone__bar i { flex: none; width: 30px; height: 30px; border-radius: 50%; }
+.phone__bar i:first-child { border-radius: 9px; background: var(--app-mid); }
+.phone__hero { display: grid; gap: 12px; padding: 26px 22px; border-radius: 18px; background: var(--app-soft); }
+.phone__hero i { width: 62%; background: var(--app-mid); }
+.phone__hero i:nth-child(2) { width: 42%; }
+.phone__hero i:nth-child(3) { width: 104px; height: 34px; margin-top: 8px; border-radius: 17px; }
+.phone__tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.phone__tiles i { height: 96px; border-radius: 16px; background: var(--app-soft); }
+.phone__lines { display: grid; gap: 12px; padding-top: 4px; }
+.phone__lines i { width: 52%; }
+.phone__lines i:nth-child(2) { width: 78%; }
+.phone__lines i:nth-child(3) { width: 66%; }
 .phone--dark { background: #111111; box-shadow: 0 0 0 1px #2e2e32, 0 28px 56px -20px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.06); }
-.phone--dark .phone__app { color: #ffffff; }
-.phone--dark .phone__app i { background: #2a2a2d; }
-.phone--dark .phone__app i:nth-of-type(3) { background: #1c1c1e; }
-.phone .tour-tap { z-index: 2147483647; }
-.get__said { min-height: 1.5em; margin: 36px 0 0; color: var(--sub); font-weight: 700; }
+/* A tap shows against the phone, whatever the site's light or dark. */
+.ms-stage .phone .tour-tap { z-index: 2147483647; border-color: rgba(0, 0, 0, 0.5); background: rgba(0, 0, 0, 0.12); }
+.ms-stage .phone--dark .tour-tap { border-color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.15); }
 
-/* Light or dark: two halves of one pill, the chosen one raised in white. */
-.get__switch { display: inline-flex; margin-top: 20px; padding: 4px; border-radius: 999px; background: var(--card-2); }
-.get__switch button {
-  min-width: 104px;
-  min-height: 42px;
+/* The prompt or the code, opened under the frame. */
+.get__peek {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
+  scroll-margin-top: 88px;
+}
+.get__tabs { display: inline-flex; margin-bottom: 16px; padding: 4px; border-radius: 999px; background: var(--card-2); }
+.get__tabs button {
+  min-width: 96px;
+  min-height: 36px;
   padding: 0 20px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--sub);
   font: inherit;
+  font-size: 15px;
   font-weight: 800;
   cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease;
 }
-.get__switch button[aria-checked='true'] { background: var(--card); color: var(--ink); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
-
-.get__copy { margin-top: 36px; min-height: 56px; padding: 0 32px; font-size: 17px; }
-.get__more { display: grid; gap: 6px; margin: 14px 0 0; color: var(--sub); font-size: 14px; }
-.get__more button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-/* The prompt or the code, opened under it. */
-.get__peek { width: min(100%, 760px); margin-top: 28px; text-align: left; }
-.get__peek .code { max-height: 420px; overflow: auto; white-space: pre-wrap; font-size: 12.5px; }
+.get__tabs button[aria-selected='true'] { background: var(--card); color: var(--ink); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+.get__peek .code { max-height: 480px; overflow: auto; white-space: pre-wrap; font-size: 12.5px; }
 .get__small { margin: 0 0 12px; color: var(--sub); font-size: 14px; line-height: 1.5; }
 .get__small a { color: var(--ink); font-weight: 700; }
 .get__code { display: grid; gap: 8px; margin-top: 16px; }
@@ -1522,9 +1544,32 @@ section + section { padding-top: 0; }
 .get__code .code { white-space: pre; }
 .get__code .btn { justify-self: start; }
 
+/* Narrower: the phone under the words, anchored to the frame's foot, so it moves with the frame's height and never jumps. */
+@media (max-width: 899px) {
+  /* Tall enough for the widget's longest screen (Nimiq Pay's writing, with its button at the foot). */
+  .ms { --ms-h: 560px; --stage-h: 560px; }
+  .ms-step--split { min-height: 0; padding: 84px 24px calc(var(--stage-h) + 8px); }
+  .ms-stage { top: auto; left: 0; right: 0; width: auto; height: var(--stage-h); padding: 24px 12px 0; }
+  .ms-boxes { grid-template-columns: minmax(0, 440px); gap: 16px; }
+}
 @media (max-width: 560px) {
-  /* 300 by 600, or narrower on the smallest phones, never wider than the page. */
-  .phone { width: min(300px, 100%); height: auto; aspect-ratio: 1 / 2; }
+  .get { padding-top: 12px; }
+  .get__frame { padding: 8px; }
+  .ms-step { padding: 76px 16px 32px; }
+  .ms-step--split { padding: 76px 18px calc(var(--stage-h) + 8px); }
+  .ms-back { top: 14px; left: 14px; }
+  .ms-step h1 { font-size: clamp(32px, 9vw, 40px); }
+  .ms-step h2 { font-size: 28px; }
+  .ms-lead { font-size: 16px; }
+  .ms-boxes { margin-top: 28px; }
+  .ms-box__title { font-size: 18px; }
+  .ms-actions .btn { flex: 1 1 100%; }
+  /* On a phone the phone takes the width there is, up to a real phone's. */
+  .phone { width: 100%; max-width: 390px; }
+  .get__peek { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-box, .ms-box__go { transition: none; }
 }
 
 /* ---- The page's own board, out of the way ------------------------------ */
@@ -1596,29 +1641,6 @@ body.real-aside > please-no-bugs[project] {
 /* The labels the feedback lands with on the board: white on black. */
 .ti-to { color: #ffffff; }
 
-/* Why's drawing: the widget's light look, as on the page. */
-.stage {
-  --s-bg: #ffffff;
-  --s-card: #f4f4f5;
-  --s-chip: #ececee;
-  --s-sunken: #ececee;
-  --s-line: #e4e4e7;
-  --s-ink: #111111;
-  --s-quiet: #6b6b72;
-  --s-accent: #111111;
-  --s-on-accent: #ffffff;
-}
-.bubble { box-shadow: 0 0 0 1.5px var(--line), var(--shadow); }
-.bubble--thanks { box-shadow: var(--shadow); }
-.person__tile { background: #e4e4e7; }
-
-/* Why's parts: white cards on the grey, flat tiles, the goal on white. */
-.why__cards li,
-.steps-list > li { box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
-.why__icon { background: var(--tile); box-shadow: none; }
-.pull { background: #ffffff; border-block: 1px solid var(--line); }
-.steps-list p code { background: var(--card-2); }
-
 /* ---- The mode switch, top right, and dark mode (assets/mode.js) -------- */
 
 .mode-switch {
@@ -1663,7 +1685,6 @@ body.real-aside > please-no-bugs[project] {
 }
 /* Words on the white buttons and dots: dark. */
 [data-mode='dark'] .btn:not(.btn--quiet):not(.btn--grey),
-[data-mode='dark'] .steps-list > li::before,
 [data-mode='dark'] .ti-to { color: #111111; }
 [data-mode='dark'] .btn--grey:hover { --btn-fill: #3f3f46; }
 /* The floating glyphs: white, as faint. */
@@ -1674,167 +1695,719 @@ body.real-aside > please-no-bugs[project] {
 [data-mode='dark'] .screen__app i:nth-of-type(3) { background: #18181b; }
 [data-mode='dark'] .tour-tap { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.6); }
 [data-mode='dark'] .ti-bubble i { background: #d4d4d8; }
-[data-mode='dark'] .stage {
-  --s-bg: #18181b;
-  --s-card: #232326;
-  --s-chip: #2e2e32;
-  --s-sunken: #000000;
-  --s-line: #2e2e32;
-  --s-ink: #ffffff;
-  --s-quiet: #a1a1aa;
-  --s-accent: #f4f4f5;
-  --s-on-accent: #111111;
-}
-[data-mode='dark'] .pull { background: var(--card); }
+
 [data-mode='dark'] .code { box-shadow: inset 0 0 0 1px var(--line); }
 
-/* ---- Apps: who fixes their bugs (apps.html, assets/ranking.js) ---------- */
+/* ---- Home: How it works, under the billboard (index.html) ------------- */
 
 /*
- * Every app whose server reports, from the collector's public list: the
- * totals on four cards with an icon tile each (as on Why PleaseNoBugs), the
- * top three on a podium, then all of them in a ranking. Figma: the widget
- * file, page "Website", layout A.
+ * What used to be the Why PleaseNoBugs page, in Figma 🌐 Website as "Why
+ * PleaseNoBugs" variant B (689:34433), minus its own top: the billboard is
+ * the top. Sections on the page's grey and on white bands; the menu's "How
+ * it works" jumps to the first. The pictures are the widget drawn in HTML
+ * (the `w-` parts), in its light look, or its dark one with the site; they
+ * are sized in em, so one font size scales a whole picture. On the home
+ * page itself the menu link glides down to it (assets/menu.js); from another
+ * page the home page opens right there.
  */
-.ap { padding: clamp(48px, 6vw, 64px) 0 clamp(72px, 9vw, 112px); }
-.ap__totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 860px) { .ap__totals { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
-.stat {
+/* The home page grows past the first screen: the billboard on top, then this. */
+.page--home main.one { flex-direction: column; align-items: stretch; }
+.page--home main.one .hero { flex: none; }
+
+.hw {
+  /* The widget's light look; its dark one below. */
+  --w-bg: #ffffff;
+  --w-card: #ffffff;
+  --w-field: #f4f4f5;
+  --w-chip: #ececee;
+  --w-line: #e4e4e7;
+  --w-ink: #111111;
+  --w-quiet: #6b6b72;
+  --w-accent: #111111;
+  --w-on-accent: #ffffff;
+  --w-fixed: #14937f;
+  --w-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+  position: relative;
+  /* Jumped to: a little of the page above shows, so the kicker is not under the bar. */
+  scroll-margin-top: 24px;
+  /* The glyphs behind the billboard fade out over the first lines. */
+  background: linear-gradient(to bottom, transparent, var(--page) 160px);
+}
+[data-mode='dark'] .hw {
+  --w-bg: #111111;
+  --w-card: #1c1c1e;
+  --w-field: #2a2a2d;
+  --w-chip: #2a2a2d;
+  --w-line: #2e2e32;
+  --w-ink: #ffffff;
+  --w-quiet: #a1a1aa;
+  --w-accent: #ffffff;
+  --w-on-accent: #111111;
+  --w-fixed: #21bca5;
+  --w-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.hw-sec { padding: clamp(64px, 8vw, 112px) 0; }
+.hw-sec.hw-intro { padding-top: clamp(56px, 6vw, 80px); }
+.hw-sec--slim { padding: clamp(44px, 5vw, 64px) 0; }
+.hw-band { background: var(--row); border-block: 1px solid var(--line); }
+.hw-white { background: var(--card); border-block: 1px solid var(--line); }
+
+.hw-head { max-width: 640px; margin-bottom: clamp(32px, 4vw, 48px); }
+.hw-head h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -0.01em; text-wrap: balance; }
+.hw-head--center { max-width: 780px; margin-inline: auto; text-align: center; }
+.hw .hw-big { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.06; letter-spacing: -0.015em; }
+.hw-lead { margin: 16px 0 0; color: var(--sub); font-size: 18px; line-height: 1.55; text-wrap: pretty; }
+.hw-head--center .hw-lead { max-width: 640px; margin-inline: auto; }
+.hw-lead a { color: var(--ink); font-weight: 700; }
+
+/* A step's number: a black disc, the last one teal (it is fixed). */
+.hw-num {
   display: grid;
-  align-content: start;
-  gap: 14px;
-  padding: 22px 24px 20px;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--page);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+}
+.hw-num--done { background: #21bca5; color: #ffffff; }
+
+.hw-ways { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+.hw-ways .btn { min-height: 48px; padding: 0 22px; }
+.hw-ways .btn svg { flex: none; width: 18px; height: 18px; }
+
+/* Ticks and crosses. */
+.hw-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.hw-list li { display: flex; gap: 12px; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+.hw-list svg { flex: none; width: 20px; height: 20px; margin-top: 2px; color: #21bca5; }
+.hw-list--no li { color: var(--sub); }
+.hw-list--no svg { color: var(--faint); }
+
+/* -- 1. Three steps beside one picture of "your app" --------------------- */
+
+/*
+ * Figma: the widget file, page "Website", "How it works · D · One screen".
+ * Left the steps, each a button; right one sketch of any app in grey, with
+ * the widget in it. data-scene on .hw-steps says what the picture shows:
+ * corner (the round button) and page (the board on a page of its own), both
+ * step 1; choose (the tiles, step 2); answer (the board with your answer,
+ * step 3). assets/how-steps.js moves it on; the step that is up opens its
+ * line and a timer that fills until the next (two parts for step 1).
+ */
+.hw-steps { display: grid; grid-template-columns: minmax(0, 440fr) minmax(0, 632fr); align-items: center; gap: clamp(32px, 5vw, 56px); }
+.hw-steps__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.hw-step {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 16px;
+  width: 100%;
+  padding: 20px 24px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--sub);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+}
+.hw-step:hover { color: var(--ink); }
+.hw-step:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hw-step.is-on { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+.hw-step .hw-num { background: var(--line); color: var(--sub); transition: background-color 0.25s ease, color 0.25s ease; }
+.hw-step.is-on .hw-num { background: var(--ink); color: var(--page); }
+.hw-step--done.is-on .hw-num { background: #21bca5; color: #ffffff; }
+.hw-step__words { display: block; min-width: 0; padding-top: 4px; }
+.hw-step__words > b { display: block; font-size: 19px; font-weight: 900; line-height: 1.35; }
+/* The line under a step, and its timer: open only on the step that is up. */
+.hw-step__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
+.hw-step.is-on .hw-step__more { grid-template-rows: 1fr; }
+.hw-step__more > span { display: block; min-height: 0; overflow: hidden; }
+.hw-step__sub { display: block; margin-top: 6px; color: var(--sub); font-size: 15px; line-height: 1.5; }
+/* Under the number too, across the whole card. */
+.hw-step__time { display: flex; gap: 4px; margin: 18px 0 2px -48px; }
+.hw-step__time i { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.hw-step__time i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--ink); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 0.1s linear; }
+/* With reduced motion nothing moves on by itself, so no timer. */
+.hw-steps--still .hw-step__time { display: none; }
+
+/* The picture: white, a thin line, a soft shadow. One u is one of Figma's
+   632 pixels across, so the whole picture scales as one; the widget's em is
+   twelve of them (its parts are drawn in em, below). */
+.hw-stage {
+  position: relative;
+  aspect-ratio: 632 / 540;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  container-type: inline-size;
+}
+.hw-stage::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+.hw-stage__in {
+  --u: calc(100cqw / 632);
+  --sk-1: var(--card-2);
+  --sk-2: #e4e4e7;
+  position: absolute;
+  inset: 0;
+  font-size: calc(12 * var(--u));
+}
+[data-mode='dark'] .hw-stage__in { --sk-2: #3f3f46; }
+
+/* The sketch of the app: a bar on top, then its home screen or the page. */
+.hw-sk { position: absolute; inset: 0; transition: opacity 0.4s ease; }
+.hw-sk p { margin: 0; }
+/* The grey blocks (not the widget's own dots, in the board on the page). */
+.hw-sk__bar i,
+.hw-sk__home i,
+.hw-sk__menu i { display: block; border-radius: 999px; background: var(--sk-1); }
+.hw-sk__bar { display: flex; align-items: center; gap: calc(16 * var(--u)); height: calc(60 * var(--u)); padding: 0 calc(24 * var(--u)); border-bottom: 1px solid var(--line); }
+.hw-sk .hw-sk__logo { flex: none; width: calc(28 * var(--u)); height: calc(28 * var(--u)); margin-right: calc(-6 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--sk-2); }
+.hw-sk__bar span { color: var(--faint); font-size: calc(14 * var(--u)); font-weight: 700; }
+.hw-sk .hw-sk__nav { width: calc(40 * var(--u)); height: calc(8 * var(--u)); }
+.hw-sk__bar span + .hw-sk__nav { margin-left: auto; }
+.hw-sk .hw-sk__me { flex: none; width: calc(28 * var(--u)); height: calc(28 * var(--u)); margin-left: calc(4 * var(--u)); background: var(--sk-2); }
+.hw-sk__home,
+.hw-sk__page { position: absolute; inset: calc(60 * var(--u)) 0 0; transition: opacity 0.45s ease; }
+.hw-sk__home { padding: calc(24 * var(--u)); }
+.hw-sk__hero { display: flex; flex-direction: column; justify-content: center; height: calc(150 * var(--u)); padding: 0 calc(24 * var(--u)); border-radius: calc(16 * var(--u)); background: var(--sk-1); }
+.hw-sk__hero i { background: var(--sk-2); }
+.hw-sk__hero i:nth-child(1) { width: calc(200 * var(--u)); height: calc(14 * var(--u)); }
+.hw-sk__hero i:nth-child(2) { width: calc(136 * var(--u)); height: calc(10 * var(--u)); margin-top: calc(12 * var(--u)); }
+.hw-sk__hero i:nth-child(3) { width: calc(96 * var(--u)); height: calc(24 * var(--u)); margin-top: calc(22 * var(--u)); }
+.hw-sk__row { display: grid; grid-template-columns: calc(36 * var(--u)) minmax(0, 1fr) auto; column-gap: calc(12 * var(--u)); row-gap: calc(8 * var(--u)); align-items: center; padding: calc(13 * var(--u)) 0; }
+.hw-sk__hero + .hw-sk__row { margin-top: calc(14 * var(--u)); }
+.hw-sk__row + .hw-sk__row { border-top: 1px solid var(--line); }
+.hw-sk__row i:nth-child(1) { grid-row: 1 / span 2; width: calc(36 * var(--u)); height: calc(36 * var(--u)); }
+.hw-sk__row i:nth-child(2) { align-self: end; width: calc(220 * var(--u)); max-width: 100%; height: calc(10 * var(--u)); background: var(--sk-2); }
+.hw-sk__row i:nth-child(3) { grid-column: 2; align-self: start; width: calc(140 * var(--u)); max-width: 100%; height: calc(8 * var(--u)); }
+.hw-sk__row i:nth-child(4) { grid-column: 3; grid-row: 1 / span 2; width: calc(56 * var(--u)); height: calc(10 * var(--u)); }
+.hw-sk__row:nth-of-type(3) i:nth-child(2) { width: calc(180 * var(--u)); }
+.hw-sk__row:nth-of-type(3) i:nth-child(3) { width: calc(110 * var(--u)); }
+.hw-sk__row:nth-of-type(4) i:nth-child(2) { width: calc(200 * var(--u)); }
+.hw-sk__row:nth-of-type(4) i:nth-child(3) { width: calc(160 * var(--u)); }
+
+/* A page of its own: a menu on the left with Feedback picked, the board inline. */
+.hw-sk__page { display: grid; grid-template-columns: calc(176 * var(--u)) minmax(0, 1fr); opacity: 0; }
+.hw-sk__menu { display: flex; flex-direction: column; gap: calc(20 * var(--u)); padding: calc(26 * var(--u)) calc(16 * var(--u)) 0; border-right: 1px solid var(--line); }
+.hw-sk__menu span { display: flex; align-items: center; gap: calc(10 * var(--u)); padding: 0 calc(12 * var(--u)); }
+.hw-sk__menu span i:first-child { width: calc(16 * var(--u)); height: calc(16 * var(--u)); border-radius: calc(5 * var(--u)); background: var(--sk-2); }
+.hw-sk__menu span i:last-child { width: calc(72 * var(--u)); height: calc(8 * var(--u)); }
+.hw-sk__menu span:nth-child(2) i:last-child { width: calc(58 * var(--u)); }
+.hw-sk__menu span:nth-child(3) i:last-child { width: calc(80 * var(--u)); }
+.hw-sk__menu b { display: flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(9 * var(--u)) calc(12 * var(--u)); border-radius: calc(10 * var(--u)); background: var(--sk-1); color: var(--ink); font-size: calc(14 * var(--u)); font-weight: 700; }
+.hw-sk__menu svg { flex: none; width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+.hw-inline { display: grid; align-self: start; gap: 1.2em; margin: calc(24 * var(--u)); padding: 1.6em; border-radius: 1.8em; background: var(--w-bg); box-shadow: inset 0 0 0 1px var(--w-line); color: var(--w-ink); font-size: calc(10 * var(--u)); line-height: 1.35; text-align: left; }
+.hw-inline p { margin: 0; }
+.hw-inline__bar { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
+.hw-inline__bar b { font-size: 1.7em; font-weight: 900; }
+.hw-inline__bar span { padding: 0.75em 1.3em; border-radius: 999px; background: var(--w-accent); color: var(--w-on-accent); font-size: 1.3em; font-weight: 800; white-space: nowrap; }
+.hw-inline .w-post,
+.hw-panel .w-post { width: auto; }
+
+/* The widget's round button, bottom right; in step 1 two rings round it, as tapped. */
+.hw-fab {
+  position: absolute;
+  right: calc(32 * var(--u));
+  bottom: calc(32 * var(--u));
+  display: grid;
+  place-items: center;
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+  border-radius: 50%;
+  background: var(--w-accent);
+  color: var(--w-on-accent);
+  box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, 0.22);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.hw-fab svg { width: 43%; height: 43%; }
+.hw-fab::before,
+.hw-fab::after { content: ''; position: absolute; border: 1.5px solid var(--faint); border-radius: 50%; opacity: 0; transition: opacity 0.35s ease; }
+.hw-fab::before { inset: calc(-22 * var(--u)); }
+.hw-fab::after { inset: calc(-10 * var(--u)); }
+.hw-steps[data-scene='corner'] .hw-fab::before { opacity: 0.35; animation: hw-tap 2.4s ease-out infinite; }
+.hw-steps[data-scene='corner'] .hw-fab::after { opacity: 0.6; }
+@keyframes hw-tap {
+  0% { opacity: 0.55; transform: scale(0.82); }
+  70%, 100% { opacity: 0; transform: scale(1.12); }
+}
+
+/* What it opens: a panel above the button, growing out of it. */
+.hw-panel {
+  position: absolute;
+  right: calc(32 * var(--u));
+  bottom: calc(102 * var(--u));
+  opacity: 0;
+  transform: translateY(calc(12 * var(--u))) scale(0.92);
+  transform-origin: calc(100% - 28 * var(--u)) calc(100% + 42 * var(--u));
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hw-panel--board { display: grid; gap: 1em; width: 32em; padding: 1em; }
+.hw-panel__bar { display: flex; align-items: center; gap: 0.6em; padding: 0.2em 0 0 0.4em; font-size: 1.25em; }
+.hw-panel__bar svg { width: 1.1em; height: 1.1em; }
+.hw-panel__bar b { font-weight: 900; }
+
+/* The places of step 1, named in a small tag. */
+.hw-place {
+  position: absolute;
+  left: calc(24 * var(--u));
+  bottom: calc(24 * var(--u));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  padding: calc(7 * var(--u)) calc(14 * var(--u)) calc(7 * var(--u)) calc(12 * var(--u));
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line), 0 2px 10px rgba(0, 0, 0, 0.08);
+  color: var(--ink-2);
+  font-size: calc(14 * var(--u));
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(calc(6 * var(--u)));
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.hw-place::before { content: ''; flex: none; width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-radius: 50%; background: #21bca5; }
+
+/* The scenes. */
+.hw-steps[data-scene='page'] .hw-sk__home { opacity: 0; }
+.hw-steps[data-scene='page'] .hw-sk__page { opacity: 1; }
+.hw-steps[data-scene='page'] .hw-fab { opacity: 0; transform: scale(0.6); }
+.hw-steps[data-scene='choose'] .hw-sk,
+.hw-steps[data-scene='answer'] .hw-sk { opacity: 0.55; }
+.hw-steps[data-scene='choose'] .hw-panel--choose,
+.hw-steps[data-scene='answer'] .hw-panel--board { opacity: 1; transform: none; }
+.hw-steps[data-scene='corner'] .hw-place--corner,
+.hw-steps[data-scene='page'] .hw-place--page { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-step,
+  .hw-step__more,
+  .hw-sk,
+  .hw-sk__home,
+  .hw-sk__page,
+  .hw-fab,
+  .hw-panel,
+  .hw-place { transition: none; }
+  .hw-steps[data-scene='corner'] .hw-fab::before { animation: none; }
+}
+
+/* The grey ground a picture stands on (the two sides, further down). */
+.hw-pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--card-2);
+  container-type: inline-size;
+}
+
+/* The widget's parts. */
+.w-sheet { width: 26em; padding: 1.4em; border-radius: 1.6em; background: var(--w-bg); color: var(--w-ink); box-shadow: var(--w-shadow); text-align: left; line-height: 1.35; }
+.w-sheet p { margin: 0; }
+[data-mode='dark'] .w-sheet { box-shadow: var(--w-shadow), inset 0 0 0 1px var(--w-line); }
+
+/* Picture 2: share your feedback. */
+.w-choose { height: 26em; }
+.w-bar { display: grid; grid-template-columns: 1.4em 1fr 1.4em; align-items: center; font-size: 1.1em; text-align: center; }
+.w-bar svg { width: 1.3em; height: 1.3em; }
+.w-bar b { font-weight: 700; }
+.w-sheet .w-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; margin-top: 1.4em; }
+.w-tile { display: grid; place-items: center; align-content: center; gap: 0.5em; height: 8.7em; border-radius: 0.9em; color: #ffffff; font-size: 1.1em; font-weight: 700; }
+.w-tile svg { width: 2em; height: 2em; }
+.w-tile--bug { grid-column: span 2; background: #e5484d; }
+.w-tile--idea { background: #8b5cf6; }
+.w-tile--review { background: #e9a00b; }
+
+/* Picture 3: a post, answered and fixed. */
+.w-post { width: 30em; padding: 1.4em; border-radius: 1.2em; background: var(--w-card); color: var(--w-ink); box-shadow: inset 0 0 0 1px var(--w-line), var(--w-shadow); text-align: left; }
+.w-post p { margin: 0; }
+.w-post__top { display: flex; align-items: center; gap: 0.6em; }
+.w-chip { display: inline-flex; align-items: center; gap: 0.45em; padding: 0.25em 0.75em 0.25em 0.25em; border-radius: 999px; background: var(--w-chip); font-size: 1.05em; font-weight: 800; }
+.w-dot { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; color: #ffffff; }
+.w-dot svg { width: 55%; height: 55%; }
+.w-dot--bug { background: #e5484d; }
+.w-dot--done { background: #21bca5; }
+.w-dot--idea { background: #8b5cf6; }
+.w-dot--planned { background: #8a8fb8; }
+.w-post__when { margin-left: auto; color: var(--w-quiet); font-size: 1.05em; }
+.w-post .w-post__text { margin-top: 0.8em; font-size: 1.3em; line-height: 1.35; }
+.w-post .w-post__fix { margin-top: 0.6em; color: var(--w-fixed); font-size: 1.05em; font-weight: 800; }
+.w-reply { display: flex; gap: 0.8em; margin-top: 1em; padding: 1em; border-radius: 0.9em; background: var(--w-field); }
+.w-reply__logo { display: grid; flex: none; place-items: center; width: 2.2em; height: 2.2em; border-radius: 0.6em; background: var(--w-bg); box-shadow: inset 0 0 0 1px var(--w-line); font-size: 1em; font-weight: 900; }
+.w-reply p { font-size: 1.1em; line-height: 1.4; }
+.w-reply b { display: block; font-weight: 900; }
+.w-post .w-post__foot { display: flex; align-items: center; gap: 1em; margin-top: 1em; color: var(--w-quiet); font-size: 1.1em; }
+.w-who { display: inline-flex; align-items: center; gap: 0.5em; margin-right: auto; }
+.w-who svg { width: 1.3em; height: 1.15em; color: #6d4fc2; }
+.w-talk { display: inline-flex; align-items: center; gap: 0.35em; }
+.w-talk svg { width: 1.2em; height: 1.2em; }
+.w-vote { display: inline-flex; align-items: center; gap: 0.35em; padding: 0.4em 0.9em; border-radius: 999px; background: var(--w-chip); color: var(--w-ink); font-weight: 900; }
+.w-vote svg { width: 1em; height: 1em; }
+/* Voted by you. */
+.w-vote--on { background: var(--w-accent); color: var(--w-on-accent); }
+
+/* -- 2. In numbers, then without and with -------------------------------- */
+
+.hw-nums {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 clamp(64px, 8vw, 104px);
+  padding: 0;
+  list-style: none;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
+}
+.hw-nums li { display: grid; align-content: start; gap: 2px; padding: 28px 28px 26px; }
+.hw-nums li + li { border-left: 1px solid var(--line); }
+.hw-nums b { font-size: clamp(30px, 3vw, 40px); font-weight: 900; line-height: 1.1; letter-spacing: -0.01em; }
+.hw-nums span { margin-top: 6px; font-size: 14px; font-weight: 800; }
+.hw-nums small { color: var(--sub); font-size: 14px; line-height: 1.45; }
+
+.hw-vs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.hw-vs__card { padding: 32px; border-radius: 20px; }
+.hw-vs__card--without { background: var(--card-2); }
+.hw-vs__card--with { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--ink), var(--shadow); }
+.hw-vs__card h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; font-size: 19px; font-weight: 900; }
+.hw-vs__card--without h3 { color: var(--sub); }
+.hw-vs__card h3 img { width: 20px; height: auto; }
+
+/* -- 3. Both sides: a card each, its picture and its ticks --------------- */
+
+/* The two cards share their rows, so both pictures are as tall. */
+.hw-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto; column-gap: 24px; }
+.hw-side { display: grid; grid-row: span 3; grid-template-rows: subgrid; padding: 16px 16px 32px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+.hw-side h3 { margin: 28px 16px 18px; font-size: 21px; font-weight: 900; }
+.hw-side .hw-list { margin: 0 16px; }
+.hw-pic--side { padding: 28px 16px; border-radius: 14px; }
+.hw-pic--side > * { font-size: 10.5px; }
+.w-form { width: min(30em, 100%); padding: 1.6em; }
+.w-sheet .w-title { display: flex; align-items: center; gap: 0.6em; margin-bottom: 0.9em; font-size: 1.45em; font-weight: 900; }
+.w-title svg { width: 1em; height: 1em; }
+.w-field { padding: 0.8em 1.1em; border-radius: 0.9em; background: var(--w-field); font-size: 1.3em; line-height: 1.4; }
+.w-sheet .w-shot { display: flex; align-items: center; gap: 0.5em; margin-top: 1em; color: var(--w-quiet); font-size: 1.25em; }
+.w-shot svg { width: 1.1em; height: 1.1em; }
+.w-sheet .w-small { margin: 1.1em 0 0.6em; color: var(--w-quiet); font-size: 1.1em; font-weight: 700; }
+.w-sheet .w-title + .w-small { margin-top: 0; }
+.w-like { display: flex; align-items: center; gap: 1em; padding: 0.8em 0.8em 0.8em 1.1em; border-radius: 0.9em; box-shadow: inset 0 0 0 1px var(--w-line); font-size: 1.2em; font-weight: 700; line-height: 1.35; }
+.w-like .w-vote { flex: none; margin-left: auto; font-size: 0.9em; }
+.w-btn { display: grid; place-items: center; height: 3.1em; margin-top: 1em; border-radius: 999px; background: var(--w-accent); color: var(--w-on-accent); font-size: 1.3em; font-weight: 800; }
+/* The status, as the widget has it: one bar, the chosen one filled. */
+.w-pills { display: flex; padding: 0.35em; border-radius: 999px; background: var(--w-chip); }
+.w-pills span { flex: 1 1 auto; padding: 0.5em 0.4em; border-radius: 999px; font-size: 1.2em; font-weight: 700; text-align: center; white-space: nowrap; }
+.w-pills .w-pills__on { background: var(--w-accent); color: var(--w-on-accent); }
+
+/* -- 4. Trust: three lines, each with its tile --------------------------- */
+
+.hw-trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; }
+.hw-trust li { display: flex; align-items: flex-start; gap: 16px; }
+.hw-trust h3 { font-size: 18px; font-weight: 900; line-height: 1.3; }
+.hw-trust p { margin: 6px 0 0; color: var(--sub); font-size: 15px; line-height: 1.55; }
+.hw-tile { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: #ffffff; }
+.hw-tile svg { width: 24px; height: 24px; }
+.hw-tile--teal { background: #21bca5; }
+.hw-tile--purple { background: #8b5cf6; }
+.hw-tile--ink { background: var(--ink); color: var(--page); }
+
+/* -- 5. Get started: the steps beside what the server prints ------------- */
+
+.hw-start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 72px); }
+.hw-start .hw-head { margin-bottom: 24px; }
+.hw-setup { margin: 0; padding: 0; list-style: none; }
+.hw-setup li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: start; gap: 16px; padding: 18px 0; }
+.hw-setup li + li { border-top: 1px solid var(--line); }
+.hw-setup h3 { margin-top: 4px; font-size: 17px; font-weight: 900; line-height: 1.35; }
+.hw-setup p { margin: 4px 0 0; color: var(--sub); font-size: 15px; line-height: 1.5; }
+.hw-time { margin-top: 5px; padding: 3px 10px; border-radius: 999px; background: var(--card-2); color: var(--sub); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+.hw-logs { margin: 0; }
+.hw-logs__card { overflow: hidden; border-radius: 16px; background: #111111; box-shadow: var(--shadow); }
+.hw-logs__bar { display: flex; align-items: center; gap: 6px; margin: 0; padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); color: #a1a1aa; font-size: 13px; font-weight: 700; }
+.hw-logs__bar i { width: 10px; height: 10px; border-radius: 50%; background: #3f3f46; }
+.hw-logs__bar span { margin-left: 8px; }
+.hw-logs__code { margin: 0; padding: 20px 22px 24px; color: #e8e9f5; font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-ligatures: none; }
+.hw-logs__code .t { color: #7fe3ea; }
+.hw-logs__code .a { color: #f3c969; }
+.hw-logs__code .s { color: #f4a3a0; }
+.hw-logs__code .c { color: #8a8fb8; }
+.hw-logs figcaption { margin-top: 12px; color: var(--sub); font-size: 14px; }
+[data-mode='dark'] .hw-logs__card { background: #000000; box-shadow: inset 0 0 0 1px var(--line); }
+
+/* -- 6. Questions: the head on the left, the answers open and close ------ */
+
+.hw-faq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: clamp(32px, 5vw, 72px); }
+.hw-faq .hw-head { position: sticky; top: 96px; margin-bottom: 0; }
+.hw-qs { border-top: 1px solid var(--line); }
+.hw-qs details { border-bottom: 1px solid var(--line); }
+.hw-qs summary { position: relative; display: block; padding: 20px 44px 20px 0; font-size: 17px; font-weight: 800; line-height: 1.4; list-style: none; cursor: pointer; }
+.hw-qs summary::-webkit-details-marker { display: none; }
+/* A plus that turns into a minus when open. */
+.hw-qs summary::before,
+.hw-qs summary::after { content: ''; position: absolute; border-radius: 1px; background: var(--ink); }
+.hw-qs summary::after { top: 50%; right: 6px; width: 14px; height: 2px; }
+.hw-qs summary::before { top: calc(50% - 6px); right: 12px; width: 2px; height: 14px; transition: transform 160ms ease; }
+.hw-qs details[open] summary::before { transform: scaleY(0); }
+.hw-qs summary:focus-visible { outline-offset: 4px; }
+.hw-qs details p { margin: -4px 0 0; padding: 0 44px 22px 0; color: var(--sub); font-size: 16px; line-height: 1.6; }
+.hw-qs a { color: var(--ink); font-weight: 700; }
+.hw-qs code { padding: 1px 6px; border-radius: 4px; background: var(--card-2); color: var(--ink); font-size: 0.86em; overflow-wrap: anywhere; }
+
+/* -- 7. The way on ------------------------------------------------------- */
+
+.hw-cta { text-align: center; }
+.hw-cta .hw-lead { max-width: 560px; margin-inline: auto; }
+.hw-cta .hw-ways { justify-content: center; margin-top: 32px; }
+
+/* Narrower: one picture under the other, then one column everywhere. */
+@media (max-width: 860px) {
+  .hw-steps { grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 632px; margin-inline: auto; }
+  .hw-stage { order: -1; }
+}
+/* A phone: the picture as tall as a phone's screen, sized on Figma's 342
+   pixels across; no menu on the left but tabs at the bottom. */
+@media (max-width: 560px) {
+  .hw-stage { aspect-ratio: 342 / 460; }
+  .hw-stage__in { --u: calc(100cqw / 342); font-size: calc(10 * var(--u)); }
+  .hw-sk__bar { height: calc(54 * var(--u)); padding: 0 calc(18 * var(--u)); }
+  .hw-sk .hw-sk__nav { display: none; }
+  .hw-sk__bar span { margin-right: auto; }
+  .hw-sk__home,
+  .hw-sk__page { inset: calc(54 * var(--u)) 0 0; }
+  .hw-sk__home { padding: calc(18 * var(--u)); }
+  .hw-sk__hero { height: calc(120 * var(--u)); padding: 0 calc(18 * var(--u)); }
+  .hw-sk__row i:nth-child(4) { display: none; }
+  .hw-sk__page { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .hw-sk__menu { order: 2; flex-direction: row; align-items: center; justify-content: space-around; gap: 0; padding: calc(8 * var(--u)) calc(10 * var(--u)); border-top: 1px solid var(--line); border-right: 0; }
+  .hw-sk__menu span i:last-child { display: none; }
+  .hw-sk__menu b { padding: calc(7 * var(--u)) calc(12 * var(--u)); font-size: calc(13 * var(--u)); }
+  .hw-inline { margin: calc(14 * var(--u)); padding: 1.4em; overflow: hidden; }
+  .hw-fab { right: calc(18 * var(--u)); bottom: calc(18 * var(--u)); width: calc(52 * var(--u)); height: calc(52 * var(--u)); }
+  .hw-fab::before { inset: calc(-16 * var(--u)); }
+  .hw-fab::after { inset: calc(-7 * var(--u)); }
+  .hw-panel { right: calc(18 * var(--u)); bottom: calc(82 * var(--u)); }
+  .hw-panel--board { width: calc(100% - 36 * var(--u)); }
+  /* The place's tag in the bar on top, where it covers nothing. */
+  .hw-place { top: calc(11 * var(--u)); right: calc(56 * var(--u)); bottom: auto; left: auto; font-size: calc(13 * var(--u)); }
+  .hw-step { column-gap: 14px; padding: 16px 18px; border-radius: 18px; }
+  .hw-step__words > b { font-size: 17px; }
+  .hw-step__time { margin-left: -46px; }
+}
+@media (max-width: 860px) {
+  .hw-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hw-nums li:nth-child(3) { border-left: 0; }
+  .hw-nums li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .hw-vs,
+  .hw-trust,
+  .hw-start,
+  .hw-faq { grid-template-columns: minmax(0, 1fr); }
+  .hw-sides { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 24px; }
+  .hw-side { grid-row: auto; grid-template-rows: none; }
+  .hw-faq .hw-head { position: static; }
+}
+@media (max-width: 560px) {
+  .hw-nums li { padding: 20px 18px; }
+  .hw-nums b { font-size: 26px; }
+  .hw-nums span,
+  .hw-nums small { font-size: 13px; }
+  .hw-vs__card { padding: 24px 20px; }
+  .hw-side { padding: 10px 10px 24px; }
+  .hw-side h3 { margin: 22px 12px 16px; }
+  .hw-side .hw-list { margin: 0 12px; }
+  .hw-pic--side { padding: 20px 10px; }
+  .hw-list li { font-size: 15px; }
+  .hw-logs__code { padding: 16px; font-size: 12px; }
+  .hw-qs summary { font-size: 16px; }
+  .hw-qs details p { padding-right: 0; font-size: 15px; }
+  .hw-ways .btn { flex: 1 1 auto; }
+}
+
+/* ---- Apps: who uses PleaseNoBugs (apps.html, assets/showcase.js) -------- */
+
+/*
+ * Apps to try: a card each, three in a row (one on a phone), under "Best
+ * rated" and "New here"; then what the widget works with, and how an app
+ * gets here. A card's review opens all of them in a panel (a sheet on a
+ * phone). Figma: the widget file, page "Website", "Apps showcase", B.
+ */
+.sc { padding: clamp(32px, 6vw, 64px) 0 clamp(64px, 9vw, 112px); }
+.sc__state { margin: 0 0 48px; color: var(--sub); font-size: 16px; }
+.sc__group + .sc__group,
+.sc__note + .sc__group { margin-top: clamp(48px, 6vw, 80px); }
+.sc__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: clamp(20px, 3vw, 36px); }
+.sc__head p,
+.sc__head a { margin: 0; color: var(--sub); font-size: 14px; font-weight: 700; }
+.sc__head a { color: var(--ink); text-decoration: none; }
+.sc__head a:hover { text-decoration: underline; }
+.sc__cards,
+.sc__works { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 980px) { .sc__cards, .sc__works { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+@media (max-width: 640px) { .sc__cards, .sc__works { grid-template-columns: minmax(0, 1fr); } }
+.sc__note { max-width: 760px; margin: 24px 0 0; color: var(--sub); font-size: 13px; line-height: 1.5; }
+
+/* A card: the picture on top, then who, what, the stars, a review, Try it. */
+.sc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 12px 12px 16px;
   border-radius: var(--radius-lg);
   background: var(--card);
   box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
 }
-.stat b { display: block; font-size: clamp(26px, 3vw, 32px); font-weight: 900; line-height: 1.1; }
-.stat span { color: var(--sub); font-size: 14px; font-weight: 700; }
-@media (max-width: 560px) { .stat { padding: 18px 18px 16px; gap: 12px; } }
+.sc-card__shot { display: block; overflow: hidden; text-decoration: none; aspect-ratio: 334 / 210; border-radius: var(--radius); background: var(--card-2); }
+.sc-card__shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.sc-card__shot--logo { display: grid; place-items: center; background: color-mix(in srgb, var(--app) 12%, var(--card)); }
+.sc-card__info { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 0 8px; }
+.sc-card__head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sc-card__names { display: grid; gap: 2px; min-width: 0; }
+.sc-card__names h3 { overflow: hidden; font-size: 19px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+.sc-card__names span,
+.reviews__names span { overflow: hidden; color: var(--quiet); font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.sc-card__about { margin: 0; color: var(--sub); font-size: 15px; line-height: 1.5; }
+.sc-card__rating { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; font-size: 14px; }
+.sc-card__rating b { margin-left: 4px; font-weight: 700; }
+.sc-card__rating span { color: var(--quiet); font-size: 13px; font-weight: 500; }
+/* Try it at the foot of every card, so the buttons in a row line up. */
+.sc-card__try { width: 100%; min-height: 38px; margin-top: auto; }
 
-/* A flat tile in one of the widget's colours with a white glyph. */
-.tile { --tile: var(--button); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--tile); color: #ffffff; }
-.tile svg { width: 22px; height: 22px; }
-.tile--apps { --tile: #8b5cf6; }
-.tile--fixed { --tile: #21bca5; }
-.tile--open { --tile: #e5484d; }
-.tile--share,
-.tile--crown { --tile: #e9a00b; }
-.tile--crown { width: 44px; height: 44px; border-radius: 13px; }
+/* The app's logo, or its first letter on its colour. */
+.sc-logo { display: grid; flex: none; place-items: center; overflow: hidden; width: 40px; height: 40px; border-radius: 11px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-size: 18px; font-weight: 900; }
+.sc-logo img { width: 100%; height: 100%; object-fit: contain; }
+.sc-logo--letter { background: var(--app); box-shadow: none; }
+.sc-logo--big { width: 64px; height: 64px; border-radius: 18px; font-size: 28px; }
 
-.ap__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: clamp(56px, 7vw, 80px) 0 28px; }
-.ap__head p { margin: 0; color: var(--sub); font-size: 14px; font-weight: 700; }
-.ap__state { margin: 40px 0 0; color: var(--sub); font-size: 16px; }
-.ap__note { max-width: 760px; margin: 20px 0 0; color: var(--sub); font-size: 13px; line-height: 1.5; }
+.sc-stars { display: inline-flex; gap: 2px; color: var(--line); }
+.sc-stars svg { width: 16px; height: 16px; }
+.sc-stars .on { color: #e9a00b; }
+.sc-stars--small svg { width: 14px; height: 14px; }
 
-/* The app has no logo in the telemetry: its first letter instead. */
-.mono { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--card-2); color: var(--ink); font-size: 14px; font-weight: 900; }
-.mono--l { width: 56px; height: 56px; border-radius: 16px; font-size: 22px; }
-.out { flex: none; width: 14px; height: 14px; color: var(--faint); }
-.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--faint)); }
-.dot--open { --dot: #e5484d; }
-.dot--fixed { --dot: #21bca5; }
-.star { flex: none; width: 15px; height: 15px; color: #e9a00b; }
-.none { color: var(--faint); font-weight: 500; }
+/* The newest review, on grey: its words, when, and the way to all of them. */
+.sc-review { display: grid; gap: 6px; margin: 0; padding: 12px; border-radius: 12px; background: var(--card-2); }
+.sc-review blockquote { display: -webkit-box; overflow: hidden; margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow-wrap: anywhere; }
+.sc-review figcaption { color: var(--quiet); font-size: 13px; font-weight: 500; }
+.sc-review__more { justify-self: start; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.sc-review__more:hover { text-decoration: underline; }
+.sc-out { flex: none; width: 16px; height: 16px; }
 
-/* The podium: place 2, 1, 3 from left to right, 1 the highest step. */
-.podium { display: flex; align-items: flex-end; justify-content: center; gap: 20px; margin: 0; padding: 0; list-style: none; }
-.podium > li { display: flex; flex: 0 1 320px; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
-.podium > li:nth-child(1) { order: 2; }
-.podium > li:nth-child(2) { order: 1; }
-.podium > li:nth-child(3) { order: 3; }
-.podium__card {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 28px 20px 24px;
+/* Day one: no app has sent its link yet. */
+.sc__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 64px 48px;
+  border: 1.5px dashed var(--line);
   border-radius: var(--radius-lg);
   background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
   text-align: center;
 }
-.podium__name { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; margin-top: 6px; font-size: 19px; font-weight: 900; }
-.podium__name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.podium__name a { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: inherit; text-decoration: none; }
-.podium__name a:hover span { text-decoration: underline; }
-.podium__pct { font-size: 40px; font-weight: 900; line-height: 1.1; }
-.podium__of { color: var(--sub); font-size: 14px; font-weight: 700; }
-.podium__stars { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; }
-.podium__stars small { color: var(--sub); font-size: 13px; font-weight: 500; }
-.podium__step { display: grid; place-items: center; width: 100%; height: 72px; border-radius: var(--radius-lg); background: var(--card-2); font-size: 48px; font-weight: 900; }
-.podium > li:nth-child(1) .podium__step { height: 148px; background: var(--button); color: #ffffff; }
-.podium > li:nth-child(2) .podium__step { height: 104px; background: #e4e4e7; }
-@media (max-width: 640px) {
-  .podium { gap: 8px; }
-  .podium > li { gap: 8px; }
-  .podium__card { gap: 4px; padding: 16px 8px 14px; border-radius: 14px; }
-  .podium__card .mono--l { width: 40px; height: 40px; border-radius: 12px; font-size: 17px; }
-  .podium__name { margin-top: 2px; font-size: 13px; }
-  .podium__name .out { display: none; }
-  .podium__pct { font-size: 24px; }
-  .podium__of { font-size: 11px; }
-  .podium__stars,
-  .podium__stars small { font-size: 11px; }
-  .podium__stars .star { width: 11px; height: 11px; }
-  .podium__step { height: 52px; border-radius: 12px; font-size: 32px; }
-  .podium > li:nth-child(1) .podium__step { height: 108px; }
-  .podium > li:nth-child(2) .podium__step { height: 76px; }
-  .tile--crown { width: 36px; height: 36px; border-radius: 11px; }
-}
+.sc__empty h3 { font-size: 19px; font-weight: 900; }
+.sc__empty > p { max-width: 500px; margin: 0; color: var(--sub); font-size: 15px; line-height: 1.55; }
+.sc__empty h3 + p { margin-bottom: 4px; }
+.sc__empty .sc__optional { color: var(--quiet); font-size: 13px; }
+.sc__tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #8b5cf6; color: #ffffff; }
+.sc__tile svg { width: 22px; height: 22px; }
+@media (max-width: 640px) { .sc__empty { padding: 40px 20px; } }
 
-/* The ranking: a row per app, columns on a wide screen, two lines on a phone. */
-.ranking__list { margin: 0; padding: 0; list-style: none; }
-.ranking { margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-lg); background: var(--card); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); list-style: none; }
-.ranking__head,
-.rank { display: grid; grid-template-columns: 56px minmax(0, 1fr) 130px 130px 230px 120px; align-items: center; padding: 0 24px; }
-.ranking__head { min-height: 44px; background: var(--row); color: var(--sub); font-size: 12px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
-.rank { min-height: 64px; border-top: 1px solid var(--line); }
-.rank > *,
-.rank__meta > * { grid-row: 1; }
-.rank__place { grid-column: 1; font-weight: 900; }
-.rank__app { display: flex; grid-column: 2; align-items: center; gap: 12px; min-width: 0; padding-right: 16px; font-weight: 900; }
-.rank__app span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rank__app a { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: inherit; text-decoration: none; }
-.rank__app a:hover span { text-decoration: underline; }
-.rank__meta { display: contents; }
-.rank__open,
-.rank__fixed { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-.rank__open { grid-column: 3; }
-.rank__fixed { grid-column: 4; }
-.rank__stars { display: flex; grid-column: 6; align-items: center; gap: 6px; font-weight: 700; }
-.rank__stars small { color: var(--sub); font-size: 13px; font-weight: 500; }
-.rank__word { display: none; }
-.rank__share { display: flex; grid-column: 5; align-items: center; gap: 12px; font-weight: 900; }
-.rank__share b { flex: none; width: 48px; }
-.bar { flex: none; width: 140px; height: 6px; overflow: hidden; border-radius: 3px; background: var(--card-2); }
-.bar i { display: block; height: 100%; border-radius: inherit; background: #21bca5; }
-@media (max-width: 860px) {
-  .ranking__head { display: none; }
-  .rank { grid-template-columns: 22px minmax(0, 1fr) auto; grid-template-areas: 'place app share' 'place meta share'; gap: 3px 12px; padding: 12px 16px; }
-  .rank > *,
-  .rank__meta > * { grid-row: auto; grid-column: auto; }
-  .rank__place { grid-area: place; }
-  .rank__app { grid-area: app; padding-right: 0; }
-  .rank__share { grid-area: share; }
-  .rank__meta { display: flex; grid-area: meta; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding-left: 44px; color: var(--sub); font-size: 12px; }
-  .rank__open,
-  .rank__fixed,
-  .rank__stars { gap: 4px; font-weight: 700; }
-  .rank__stars { color: var(--ink); }
-  .rank__stars .star { width: 12px; height: 12px; }
-  .rank__stars small { display: none; }
-  .rank__word { display: inline; }
-  .rank__meta .dot { width: 7px; height: 7px; }
-  .rank .bar { display: none; }
-  .rank__share b { width: auto; }
-  .rank__share .none { font-size: 12px; }
-}
+/* A setting to give the server, as typed. */
+.sc__setting { display: inline-block; max-width: 100%; padding: 8px 14px; border-radius: var(--radius); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .sc__setting { font-size: 12.5px; } .sc__wide { display: none; } }
+
+/* What the widget works with: a tile each, its icon on its colour. */
+.sc__works li { display: flex; align-items: flex-start; gap: 16px; padding: 24px; border-radius: var(--radius-lg); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.sc__works svg { flex: none; width: 40px; height: 40px; }
+.sc__works h3 { font-size: 19px; font-weight: 900; line-height: 1.25; }
+.sc__works p { margin: 4px 0 0; color: var(--sub); font-size: 15px; line-height: 1.55; }
+.sc__works a { color: var(--ink); font-weight: 700; }
 
 /* The end of the page: how an app gets on the list. */
-.ap-cta { padding: clamp(72px, 9vw, 104px) 0; background: var(--card); text-align: center; }
-.ap-cta .lead { margin: 16px auto 0; }
-.ap-cta .btn { margin-top: 28px; }
+.sc-cta { padding: clamp(72px, 9vw, 96px) 0; background: var(--card); text-align: center; }
+.sc-cta .lead { margin: 16px auto 0; }
+.sc-cta__settings { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 24px; }
+.sc-cta .btn { margin-top: 28px; }
+
+/* One app's reviews: a panel on the right; on a phone, a sheet from the bottom. */
+.reviews {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(480px, 100%);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.18);
+}
+.reviews::backdrop { background: rgba(0, 0, 0, 0.45); }
+.reviews[open] { animation: reviews-in 220ms ease; }
+@keyframes reviews-in { from { transform: translateX(40px); opacity: 0; } }
+.has-sheet { overflow: hidden; }
+.reviews__box { display: grid; grid-template-rows: auto auto 1fr auto; height: 100%; }
+.reviews__handle { display: none; }
+.reviews__head { display: flex; align-items: center; gap: 12px; padding: 24px 24px 20px; }
+.reviews__names { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.reviews__names h2 { overflow: hidden; font-size: 19px; text-overflow: ellipsis; white-space: nowrap; }
+.reviews__close { display: grid; flex: none; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--card-2); color: var(--ink); cursor: pointer; }
+.reviews__close svg { width: 20px; height: 20px; }
+.reviews__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.reviews__summary { display: flex; gap: 28px; padding: 0 24px 24px; border-bottom: 1px solid var(--line); }
+.reviews__avg { display: grid; flex: none; align-content: start; gap: 6px; }
+.reviews__avg b { font-size: 40px; font-weight: 900; line-height: 1; }
+.reviews__avg > span:last-child { color: var(--quiet); font-size: 13px; font-weight: 500; }
+.reviews__bars { display: grid; flex: 1; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.reviews__bars li { display: grid; grid-template-columns: 10px 1fr 28px; align-items: center; gap: 10px; color: var(--sub); font-size: 13px; font-weight: 500; }
+.reviews__bars li span:last-child { text-align: right; }
+.reviews__track { overflow: hidden; height: 8px; border-radius: 4px; background: var(--card-2); }
+.reviews__track i { display: block; height: 100%; border-radius: 4px; background: #e9a00b; }
+.reviews__listhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 16px 24px 4px; }
+.reviews__listhead b { font-size: 14px; }
+.reviews__listhead span { color: var(--quiet); font-size: 13px; font-weight: 500; }
+.reviews__state { margin: 0; padding: 16px 24px; color: var(--sub); font-size: 14px; }
+.reviews__list { margin: 0; padding: 0 24px; list-style: none; }
+.reviews__item { display: grid; gap: 8px; padding: 16px 0; }
+.reviews__item + .reviews__item { border-top: 1px solid var(--line); }
+.reviews__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--quiet); font-size: 13px; font-weight: 500; }
+.reviews__item p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.reviews__more { padding: 16px 24px; }
+.reviews__foot { display: grid; gap: 12px; padding: 16px 24px 24px; border-top: 1px solid var(--line); }
+.reviews__foot p { margin: 0; color: var(--sub); font-size: 13px; line-height: 1.5; }
+.reviews__foot .btn { min-height: 38px; }
+@media (max-width: 640px) {
+  .reviews {
+    inset: auto 0 0 0;
+    width: 100%;
+    height: auto;
+    max-height: calc(100% - 96px);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.18);
+  }
+  .reviews[open] { animation-name: sheet-in; }
+  @keyframes sheet-in { from { transform: translateY(60px); opacity: 0; } }
+  .reviews__box { height: auto; max-height: calc(100dvh - 96px); }
+  .reviews__handle { display: block; justify-self: center; width: 40px; height: 5px; margin-top: 8px; border-radius: 3px; background: var(--line); }
+  .reviews__head { padding: 16px 16px 16px; }
+  .reviews__summary { gap: 20px; padding: 0 16px 20px; }
+  .reviews__avg b { font-size: 34px; }
+  .reviews__listhead,
+  .reviews__more,
+  .reviews__state { padding-left: 16px; padding-right: 16px; }
+  .reviews__list { padding: 0 16px; }
+  .reviews__foot { padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .reviews[open] { animation: none; } }
 
 /* ---- Releases (releases.html, filled from CHANGELOG.md by changelog.mjs) - */
 
@@ -1888,7 +2461,7 @@ body.real-aside > please-no-bugs[project] {
 }
 
 /* The Apps and Releases pages on dark. */
-[data-mode='dark'] .podium > li:nth-child(1) .podium__step,
 [data-mode='dark'] .pill--latest { color: #111111; }
-[data-mode='dark'] .podium > li:nth-child(2) .podium__step { background: #3f3f46; }
+[data-mode='dark'] .sc__works rect[fill='#111111'] { fill: #3f3f46; }
+[data-mode='dark'] .reviews { box-shadow: -16px 0 48px rgba(0, 0, 0, 0.6), inset 1px 0 0 var(--line); }
 [data-mode='dark'] .pill--breaking { background: #3a1517; color: #ff8a80; }

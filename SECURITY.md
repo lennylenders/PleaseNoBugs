@@ -34,6 +34,6 @@ Especially welcome are reports about:
 - learning a whole wallet address, or who wrote an anonymous post;
 - getting script or markup to run in the widget or on a host app's page.
 
-Not a vulnerability by itself: the telemetry totals being inflatable (they are
-a rough count, see the README), and a board being readable without signing in
+Not a vulnerability by itself: the telemetry reports being inflatable (anybody
+can send one, see the README), and a board being readable without signing in
 (reading is public by design).

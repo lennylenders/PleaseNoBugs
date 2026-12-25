@@ -1,0 +1,90 @@
+/* Nimiq Pay: the look of the Nimiq Pay app, for mini apps that live in it.
+   White sheets, navy words, one blue gradient per screen, colour only as
+   small accents. Light only, like Nimiq Pay. Unlike the other themes it
+   changes the layout too (a header with the rating, flat rows, a bar at
+   the foot): the element draws those parts when it sees this name. Wants
+   Mulish and Fira Mono on the page, and takes the app's own font without. */
+:host([theme='nimiq-pay']) {
+  /* Type: Mulish, and Fira Mono for numbers (votes, the rating, counts).
+     Plain text (what you type in a field, too) in Mulish's regular weight,
+     as in Nimiq Pay, however heavy the page around it writes. */
+  --pnb-font: 'Mulish', 'Muli', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-weight: 400;
+  --pnb-font-numbers: 'Fira Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  /* Surfaces: white, a navy 6% wash, and Nimiq Pay's own light grey. */
+  --pnb-bg: #ffffff;
+  --pnb-surface: #f3f3f5;
+  --pnb-surface-2: #f8f8f8;
+  --pnb-sunken: #f3f3f5;
+  --pnb-line: #e9e9eb;
+  /* Ink: Nimiq navy, and a quieter step of it. */
+  --pnb-text: #1f2348;
+  --pnb-text-quiet: #797b91;
+  /* The one accent: Nimiq blue, and its gradient on the button that acts.
+     The gradients here are Nimiq's own (nimiq-style: --nimiq-light-blue-bg,
+     --nimiq-red-bg, --nimiq-green-bg). */
+  --pnb-accent: #0582ca;
+  --pnb-accent-fill: radial-gradient(100% 100% at bottom right, #265dd7, #0582ca);
+  --pnb-accent-shadow: 0 6px 14px rgba(31, 35, 72, 0.15);
+  --pnb-accent-soft: #e6f3fa;
+  --pnb-on-accent: #ffffff;
+  --pnb-danger: #d94432;
+  /* The one red button, to throw a post away or log out: Nimiq's red. */
+  --pnb-danger-fill: radial-gradient(100% 100% at bottom right, #cc3047, #d94432);
+  /* Kinds and statuses, each a small disc: red only for bugs, green for
+     ideas, blue for planned and fixed, grey not doing, and reviews in the
+     gold of Nimiq's logo (nimiq-style: --nimiq-gold). */
+  --pnb-bug: #d94432;
+  --pnb-idea: #21bca5;
+  --pnb-review: #e9b213;
+  --pnb-planned: #0582ca;
+  --pnb-done: #0582ca;
+  --pnb-declined: #8f91a3;
+  /* Gold is the rating's: the stars, the review disc, and the tile you
+     write a review on. A star not chosen yet is grey. */
+  --pnb-star: #e9b213;
+  --pnb-star-off: #d2d3da;
+  /* The tiles you pick a kind on: bugs and ideas in their kind's Nimiq
+     gradient, red and green; reviews flat in the logo's gold, like their
+     disc. */
+  --pnb-tile-bug: radial-gradient(100% 100% at bottom right, #cc3047, #d94432);
+  --pnb-tile-idea: radial-gradient(100% 100% at bottom right, #41a38e, #21bca5);
+  /* Orange, Nimiq Pay's warning: an error that is nobody's fault, or an
+     answer that waits. Never red. */
+  --pnb-warn: #fc8702;
+  --pnb-warn-soft: #fff3e6;
+  /* A vote: the navy wash, and light blue with blue words once given. */
+  --pnb-vote: #f3f3f5;
+  --pnb-vote-on: #e6f3fa;
+  --pnb-on-vote-on: #0582ca;
+  /* A field's line before you type, Nimiq Pay's grey. */
+  --pnb-field-line: #d2d3da;
+  /* Nimiq Pay's switch: a grey track, navy when on, a white knob. */
+  --pnb-switch: #dadada;
+  --pnb-switch-line: #dadada;
+  --pnb-switch-knob: #ffffff;
+  --pnb-switch-on: #1f2348;
+  --pnb-on-switch-on: #ffffff;
+  /* The grey round close of Nimiq Pay's sheets. */
+  --pnb-close: #dadada;
+  --pnb-on-close: #ffffff;
+  /* The x that empties the search: a little darker, on the grey field. */
+  --pnb-clear: #c4c5d0;
+  /* Shadows: a card lifted off the board, the bar at the foot, the button. */
+  --pnb-lift: 0 0.34px 2px rgba(0, 0, 0, 0.03), 0 1.5px 3px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.07);
+  --pnb-bar-shadow: 0 0 40px rgba(31, 35, 72, 0.07), 0 0 16px rgba(31, 35, 72, 0.06), 0 0 6px rgba(31, 35, 72, 0.05),
+    0 0 2px rgba(31, 35, 72, 0.03);
+  /* The round button in the corner: navy, a little bigger, no gradient, so it
+     never fights the app around it. */
+  --pnb-fab: #1f2348;
+  --pnb-on-fab: #ffffff;
+  --pnb-fab-size: 48px;
+  --pnb-fab-shadow: 0 2px 2.5px rgba(31, 35, 72, 0.02), 0 7px 8.5px rgba(31, 35, 72, 0.04),
+    0 18px 38px rgba(31, 35, 72, 0.07);
+  /* Shape. */
+  --pnb-radius: 6px;
+  --pnb-radius-sheet: 16px;
+  --pnb-radius-panel: 10px;
+  --pnb-shadow: 0 4px 28px rgba(0, 0, 0, 0.11);
+  --pnb-scrim: rgba(13, 16, 44, 0.4);
+}

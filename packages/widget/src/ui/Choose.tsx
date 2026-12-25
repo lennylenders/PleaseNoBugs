@@ -19,35 +19,28 @@ export function Choose({
   t,
   kinds,
   appName,
-  reviewed,
   onPick,
   onBoard,
 }: {
   t: Translate;
   kinds: PostKind[];
   appName: string;
-  /** This reader has a review on the board already; a second is refused. */
-  reviewed: boolean;
-  onPick: (kind: PostKind) => void;
+  /** `byHand`: somebody tapped it, not a page that plays the widget by itself. */
+  onPick: (kind: PostKind, byHand: boolean) => void;
   /** Present when the tiles are the first screen: a way on to the board. */
   onBoard?: () => void;
 }) {
   return (
     <div class="choose">
-      <h3 class="choose__title">{t('board.chooseTitle')}</h3>
       <div class={`tiles${kinds.length % 2 ? ' tiles--odd' : ''}`}>
-        {kinds.map((k) => {
-          const done = k === 'review' && reviewed;
-          return (
-            <button key={k} type="button" class={`tile tile--${k}`} disabled={done} onClick={() => onPick(k)}>
-              <span class="tile__icon">{KIND[k].icon(28)}</span>
-              <span class="tile__label">{t(KIND[k].tile)}</span>
-              <span class="tile__note">
-                {done ? t('board.tileReviewDone', { app: appName }) : t(KIND[k].note, { app: appName })}
-              </span>
-            </button>
-          );
-        })}
+        {/* A review too, as often as you like: the newest is the one that counts. */}
+        {kinds.map((k) => (
+          <button key={k} type="button" class={`tile tile--${k}`} onClick={(e) => onPick(k, e.isTrusted)}>
+            <span class="tile__icon">{KIND[k].icon(28)}</span>
+            <span class="tile__label">{t(KIND[k].tile)}</span>
+            <span class="tile__note">{t(KIND[k].note, { app: appName })}</span>
+          </button>
+        ))}
       </div>
       {onBoard && (
         <div class="choose__board">

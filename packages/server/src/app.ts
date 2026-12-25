@@ -11,10 +11,10 @@ export interface AppOptions extends RouterOptions {
    */
   trustProxy?: number | boolean;
   /**
-   * Receive other installations' telemetry (`POST /telemetry`) and answer the
-   * totals (`GET /telemetry/summary`) and the public list of apps
-   * (`GET /telemetry/apps`). Off everywhere but the one server the reports
-   * are sent to.
+   * Receive other installations' telemetry (`POST /telemetry`) and answer how
+   * many report (`GET /telemetry/summary`) and the public list of apps with
+   * their reviews and pictures (`GET /telemetry/apps`). Off everywhere but the
+   * one server the reports are sent to.
    */
   collect?: boolean;
 }
@@ -41,8 +41,10 @@ export function createApp(options: AppOptions): express.Express {
     res.json({ ok: true });
   });
 
-  app.use(createRouter(options));
+  // Before the board's routes, whose JSON limit is far smaller than a report
+  // with a screenshot in it.
   if (options.collect) app.use(telemetryRouter(options.store, options.now));
+  app.use(createRouter(options));
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'not_found' });

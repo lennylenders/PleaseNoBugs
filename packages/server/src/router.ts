@@ -36,7 +36,7 @@ import {
   type Update,
 } from '@pleasenobugs/core';
 import { checkProof } from './auth.js';
-import { mayRead, publicProject, toVisible } from './board.js';
+import { mayRead, olderReviews, publicProject, toVisible } from './board.js';
 import { identiconSvg } from './identicon.js';
 import { rateLimit } from './limit.js';
 import {
@@ -212,11 +212,20 @@ export function createRouter(options: RouterOptions): express.Router {
       const owner = r.kind === 'wallet' && r.owner;
 
       const rows = await store.posts(p.id, address);
+      // Only each person's newest review counts and stands on the board; the
+      // ones before it are marked, for their own page.
+      const older = olderReviews(rows);
       // Hidden posts reach owners, marked, so hiding can be undone. Everybody
       // else gets a board without them, their authors included. A post waiting
       // for approval reaches owners and its own author, who would otherwise
-      // think it had been lost; a private one reaches the same two, always.
-      const shown = owner ? rows : rows.filter((row) => mayRead(row, address));
+      // think it had been lost; a private one reaches the same two, always. An
+      // anonymous review that was replaced has no page to stay on: it reaches
+      // the same two, so nobody can line it up with the one after it.
+      const shown = owner
+        ? rows
+        : rows.filter(
+            (row) => mayRead(row, address) && !(older.has(row.id) && row.anon && row.author !== address),
+          );
       // One lookup for every author who let their name show, rather than one
       // per post: a board is mostly a handful of people saying several things.
       const named = [...new Set(shown.filter((row) => !row.anon).map((row) => row.author))];
@@ -225,7 +234,7 @@ export function createRouter(options: RouterOptions): express.Router {
 
       res.json({
         project: publicProject(p),
-        posts: shown.map((row) => toVisible(row, address, names.get(row.author), owner)),
+        posts: shown.map((row) => toVisible(row, address, names.get(row.author), owner, older.has(row.id))),
         ...(r.kind === 'wallet' ? { me: await me(p, r.address, r.owner) } : {}),
         ...(updates ? { updates } : {}),
       });
@@ -387,11 +396,13 @@ export function createRouter(options: RouterOptions): express.Router {
         return fail(res, 400, 'bad_request');
       }
 
-      // One review per wallet, so the average counts people, not keystrokes.
-      // Changing your mind is throwing yours away and writing a new one.
-      if (body.kind === 'review' && (await store.hasPostOfKind(p.id, w.address, 'review'))) {
-        return fail(res, 409, 'reviewed');
-      }
+      // A review may be written again whenever the app changed your mind:
+      // the newest is the one that counts (see `olderReviews`), so the
+      // average still counts people, not keystrokes. None is ever edited.
+
+      // Sent before, and only the answer got lost. Said before the daily
+      // allowance is counted: that very post may have been the last one.
+      if (await store.getPost(p.id, body.id)) return fail(res, 409, 'duplicate');
 
       const at = now();
       // An owner's own post needs nobody's approval, and neither does a

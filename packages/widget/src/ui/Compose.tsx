@@ -6,24 +6,24 @@ import {
   type Post,
   type PostKind,
   type PostStatus,
-  type ShotType,
 } from '@pleasenobugs/core';
+import { holdsPicture, keepDraft, readDraft, type Picture } from '../drafts.js';
 import type { CopyKey, Translate } from '../i18n.js';
 import { personalIn, type Personal } from '../personal.js';
 import { Crowd } from './Face.js';
 import { KIND, PrivateNote, statusLabel } from './PostCard.js';
 import { AudienceSheet } from './Sheets.js';
 import * as Icon from './icons.js';
+import { keepTyping, useTypeNow } from './typing.js';
 
-/** A screenshot ready to send, plus a URL to show it with while you decide. */
-interface Attached {
-  type: ShotType;
-  /** Base64, as the API takes it. */
-  data: string;
-  preview: string;
+/** A screenshot on its way to the board. */
+interface Attached extends Picture {
   /** Whether the user ticked that everyone may see it. */
   board: boolean;
 }
+
+/** The letters left are counted from here on: before that there is room enough. */
+const COUNT_FROM = 20;
 
 /**
  * Screenshots on this board: on it for everyone (with the author's yes), for
@@ -50,8 +50,8 @@ export interface Draft {
  * - **Who sees it sits beside the send button**, on a bug or an idea:
  *   "Everyone", or "Only {app}" for a private post, a tap away from changing
  *   (see `AudienceSheet`). Where you send is where you think about who reads
- *   it, as in any app that posts. A review is always public, and says so
- *   above the field instead.
+ *   it, as in any app that posts. A review is always public, and its button
+ *   says where it goes.
  * - **Text that looks personal brings a nudge to go private** (an email
  *   address, a phone number, a wallet address, an order number; see
  *   `personalIn`), at the moment people forget. "Keep public" puts it away
@@ -60,8 +60,9 @@ export interface Draft {
  *   the only thing on the board that reduces its own input; the alternative is
  *   five copies of the best idea with one vote each. Not on a review, which is
  *   an opinion and not a request anybody else could second.
- * - **A screenshot says who sees it before it is picked**, and on a board that
- *   shows them, **goes nowhere until the user ticks that everyone may see
+ * - **A screenshot says who sees it as soon as it is there**, not before: one
+ *   thing to read less for everybody who adds none. On a board that shows
+ *   them it **goes nowhere until the user ticks that everyone may see
  *   it**. A screenshot of a wallet app is the easiest way to give away a
  *   balance, or the address that undoes posting anonymously, without
  *   noticing. Sending stays off until the box is ticked or the picture
@@ -71,10 +72,15 @@ export interface Draft {
  * set once, in Settings; the very first post asks for a name as it goes up
  * (see `NameSheet`), never in this form.
  *
- * **One column that scrolls, with the button at the end of it.** The app this
- * grew out of pinned a footer and then spent a page of notes on what a phone keyboard does to a
- * pinned footer. A widget lives in apps whose keyboards it has never met, so it
- * takes the arrangement that has nothing to get wrong.
+ * **One column that scrolls, with the button at the end of it.** Only with a
+ * phone's keyboard open does the button stay in view, right above it, and the
+ * form draws itself smaller (`overlay--low`, see `fitPhone` in element.tsx):
+ * the keyboard is there from the first moment, so without it nobody would see
+ * where to send.
+ *
+ * **Leaving keeps the words.** Back, the X or a click beside the panel put
+ * this away with what was typed, and the same tile brings it back (see
+ * `drafts.ts`).
  *
  * **Sending waits for the server**, the opposite of voting: a refused vote
  * costs nothing, a refused post costs what somebody typed. So a refusal leaves
@@ -83,6 +89,7 @@ export interface Draft {
  */
 export function Compose({
   t,
+  project,
   kind,
   posts,
   likeThis,
@@ -93,8 +100,12 @@ export function Compose({
   screenshots,
   onMeToo,
   onSend,
+  reviewNote,
+  typeNow = false,
 }: {
   t: Translate;
+  /** The board, which what is typed is kept for. */
+  project: string;
   kind: PostKind;
   posts: Post[];
   likeThis: (posts: Post[], text: string) => Post[];
@@ -113,77 +124,44 @@ export function Compose({
    * and says nothing: "not now" is an answer, not an error.
    */
   onSend: (draft: Draft) => Promise<{ key: CopyKey | null; vars?: Record<string, string | number> } | null>;
+  /** On a review, after one of yours: only the newest counts. */
+  reviewNote?: string;
+  /** Opened by a tap: the field takes the focus, and a phone its keyboard. */
+  typeNow?: boolean;
 }) {
-  const review = kind === 'review';
-  const [text, setText] = useState('');
-  const [rating, setRating] = useState(0);
-  const [shot, setShot] = useState<Omit<Attached, 'board'> | null>(null);
-  // Asked again for every picture: a yes was about the one it was said under.
-  const [agreed, setAgreed] = useState(false);
-  const onBoard = screenshots === 'board';
-  const [reading, setReading] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [problem, setProblem] = useState<{ key: CopyKey; vars?: Record<string, string | number> } | null>(null);
-  const picker = useRef<HTMLInputElement>(null);
-  // Who sees it, on a bug or an idea: everyone, or only the app's owners.
-  const canPrivate = takesPrivate(kind);
-  const [priv, setPriv] = useState(false);
-  const [asking, setAsking] = useState(false);
-  // What the author already said may stay public, by kind of thing.
-  const [kept, setKept] = useState<Personal[]>([]);
-
-  // Per keystroke, which is affordable because it is set arithmetic over a
-  // list in the tens. Not debounced: a suggestion arriving half a second after
-  // the word that caused it reads as a glitch.
-  const requests = useMemo(() => posts.filter((p) => p.kind !== 'review'), [posts]);
-  const alike = useMemo(() => (review ? [] : likeThis(requests, text)), [review, requests, text, likeThis]);
-  const said = text.trim();
-  const none = left !== null && left <= 0;
-  // A private post's screenshot is the owners' alone: nothing to agree to.
-  const unchecked = !!shot && onBoard && !agreed && !priv;
-  const found = canPrivate && !priv ? personalIn(text) : null;
-  const nudge = found && !kept.includes(found) ? found : null;
-
-  useEffect(() => () => void (shot && URL.revokeObjectURL(shot.preview)), [shot]);
-
-  const attach = async (file: File | undefined) => {
-    if (!file) return;
-    setReading(true);
-    setProblem(null);
-    const got = await shrink(file);
-    setReading(false);
-    if (got) {
-      setShot(got);
-      setAgreed(false);
-    } else {
-      setProblem({ key: 'board.shotFailed' });
-    }
-  };
-
-  const go = async () => {
-    setSending(true);
-    setProblem(null);
-    const refused = await onSend({
-      kind,
-      text: said,
-      ...(review ? { rating } : {}),
-      ...(shot ? { shot: { ...shot, board: onBoard && agreed && !priv } } : {}),
-      ...(priv ? { private: true } : {}),
-    });
-    // Landing closes this screen; only a refusal gets here.
-    if (refused) {
-      setProblem(refused.key ? { key: refused.key, vars: refused.vars } : null);
-      setSending(false);
-    }
-  };
+  const field = useTypeNow(typeNow);
+  const {
+    review,
+    text,
+    setText,
+    rating,
+    setRating,
+    shot,
+    setShot,
+    agreed,
+    setAgreed,
+    onBoard,
+    reading,
+    sending,
+    problem,
+    picker,
+    canPrivate,
+    priv,
+    setPriv,
+    asking,
+    setAsking,
+    kept,
+    setKept,
+    alike,
+    none,
+    nudge,
+    attach,
+    go,
+    blocked,
+  } = useDraft({ project, kind, posts, likeThis, left, screenshots, onSend });
 
   return (
     <div class="compose">
-      <span class={`compose__kind compose__kind--${kind}`}>
-        <span class={`badge__dot badge__dot--${kind}`}>{KIND[kind].icon()}</span>
-        {t(KIND[kind].tile)}
-      </span>
-
       {review && (
         <>
           <span class="label">{t('board.yourRating')}</span>
@@ -196,6 +174,7 @@ export function Compose({
                 class={`rate__star${n <= rating ? ' rate__star--on' : ''}`}
                 aria-checked={rating === n}
                 aria-label={t('board.stars', { n })}
+                {...keepTyping}
                 onClick={() => setRating(n)}
               >
                 <Icon.Star size={36} filled={n <= rating} />
@@ -205,20 +184,17 @@ export function Compose({
         </>
       )}
 
-      {!canPrivate && <p class="public">{t('board.public', { app: appName })}</p>}
       <textarea
+        ref={field}
         class="field"
         value={text}
         maxLength={textMax}
         placeholder={t(ASK[kind], { app: appName })}
         aria-label={t(ASK[kind], { app: appName })}
-        onInput={(e) => {
-          setText((e.target as HTMLTextAreaElement).value);
-          // An edit answers the complaint.
-          setProblem(null);
-        }}
+        onInput={(e) => setText((e.target as HTMLTextAreaElement).value)}
       />
-      <span class="count">{textMax - text.length}</span>
+      {/* In the field's own corner, where it keeps a line free for it. */}
+      {textMax - text.length <= COUNT_FROM && <span class="count">{textMax - text.length}</span>}
 
       {nudge && (
         <div class="nudge" role="status">
@@ -302,9 +278,11 @@ export function Compose({
               {t('board.shotAdd')}
             </button>
           )}
-          <p class="note">
-            {t(priv ? 'private.shotNote' : onBoard ? 'board.shotNoteBoard' : 'board.shotNote', { app: appName })}
-          </p>
+          {shot && (
+            <p class="note">
+              {t(priv ? 'private.shotNote' : onBoard ? 'board.shotNoteBoard' : 'board.shotNote', { app: appName })}
+            </p>
+          )}
           {shot && onBoard && !priv && (
             <label class="check">
               <input
@@ -354,25 +332,20 @@ export function Compose({
           <button
             type="button"
             class="btn"
-            disabled={!said || none || sending || reading || unchecked || (review && !rating)}
+            disabled={blocked}
             aria-busy={sending}
             onClick={() => void go()}
           >
             {sending ? (
               <span class="spinner" />
-            ) : priv ? (
-              <>
-                <Icon.Lock size={18} />
-                {t('private.send')}
-              </>
             ) : (
-              t('board.send')
+              t(priv ? 'private.send' : 'board.send')
             )}
           </button>
         </div>
         {/* One line, always in the same place, empty unless there is
-            something to say: a refusal, the last post of the day, or none
-            left. Read out when it changes: a refusal arrives without anybody
+            something to say: a refusal, the last post of the day, none left,
+            or that only your newest review counts. Read out when it changes: a refusal arrives without anybody
             asking. */}
         <span class={`left${problem ? ' left--bad' : ''}`} role="status">
           {problem
@@ -381,7 +354,7 @@ export function Compose({
               ? t('board.noneLeft', { max: perDay })
               : left === 1
                 ? t('board.left', { n: left, max: perDay })
-                : ''}
+                : (review && reviewNote) || ''}
         </span>
       </div>
 
@@ -399,6 +372,153 @@ export function Compose({
       )}
     </div>
   );
+}
+
+/** A refusal to show under the button, as a key and what goes in it. */
+export type Problem = { key: CopyKey; vars?: Record<string, string | number> };
+
+/**
+ * Everything writing a post needs, apart from how it looks: the words, the
+ * rating, the screenshot and whether everyone may see it, who the post is
+ * for, the lookalikes and the nudge, and sending. `Compose` draws it in the
+ * standard layout and `PayCompose` in the Nimiq Pay style, so both follow
+ * the same rules (see `Compose` for why each one exists).
+ */
+export function useDraft({
+  project,
+  kind,
+  posts,
+  likeThis,
+  left,
+  screenshots,
+  onSend,
+}: {
+  project: string;
+  kind: PostKind;
+  posts: Post[];
+  likeThis: (posts: Post[], text: string) => Post[];
+  /** Posts left today; null before the reader has signed in. */
+  left: number | null;
+  screenshots: Screenshots;
+  onSend: (draft: Draft) => Promise<{ key: CopyKey | null; vars?: Record<string, string | number> } | null>;
+}) {
+  const review = kind === 'review';
+  // What was typed here before and never sent.
+  const [was] = useState(() => readDraft(project, kind));
+  const [text, setTextNow] = useState(was?.text ?? '');
+  const [rating, setRating] = useState(was?.rating ?? 0);
+  const [shot, setShot] = useState<Picture | null>((screenshots !== 'off' && was?.shot) || null);
+  // Asked again for every picture, and every time it is back: a yes was about
+  // the one it was said under, then.
+  const [agreed, setAgreed] = useState(false);
+  const onBoard = screenshots === 'board';
+  const [reading, setReading] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  // Who sees it, on a bug or an idea: everyone, or only the app's owners.
+  const canPrivate = takesPrivate(kind);
+  const [priv, setPriv] = useState(canPrivate && !!was?.priv);
+  const [asking, setAsking] = useState(false);
+  // What the author already said may stay public, by kind of thing.
+  const [kept, setKept] = useState<Personal[]>([]);
+
+  // Per keystroke, which is affordable because it is set arithmetic over a
+  // list in the tens. Not debounced: a suggestion arriving half a second after
+  // the word that caused it reads as a glitch.
+  const requests = useMemo(() => posts.filter((p) => p.kind !== 'review'), [posts]);
+  const alike = useMemo(() => (review ? [] : likeThis(requests, text)), [review, requests, text, likeThis]);
+  const said = text.trim();
+  const none = left !== null && left <= 0;
+  // A private post's screenshot is the owners' alone: nothing to agree to.
+  const unchecked = !!shot && onBoard && !agreed && !priv;
+  const found = canPrivate && !priv ? personalIn(text) : null;
+  const nudge = found && !kept.includes(found) ? found : null;
+
+  useEffect(() => keepDraft(project, kind, { text, rating, priv, shot }), [text, rating, priv, shot]);
+  // A preview goes with its picture: another one, none, or a draft that is gone.
+  const shown = useRef(shot);
+  useEffect(() => {
+    if (shown.current && shown.current !== shot) URL.revokeObjectURL(shown.current.preview);
+    shown.current = shot;
+  }, [shot]);
+  useEffect(
+    () => () => {
+      const last = shown.current;
+      if (last && !holdsPicture(last)) URL.revokeObjectURL(last.preview);
+    },
+    [],
+  );
+
+  const attach = async (file: File | undefined) => {
+    if (!file) return;
+    setReading(true);
+    setProblem(null);
+    const got = await shrink(file);
+    setReading(false);
+    if (got) {
+      setShot(got);
+      setAgreed(false);
+    } else {
+      setProblem({ key: 'board.shotFailed' });
+    }
+  };
+
+  const go = async () => {
+    setSending(true);
+    setProblem(null);
+    const refused = await onSend({
+      kind,
+      text: said,
+      ...(review ? { rating } : {}),
+      ...(shot ? { shot: { ...shot, board: onBoard && agreed && !priv } } : {}),
+      ...(priv ? { private: true } : {}),
+    });
+    // Landing closes this screen; only a refusal gets here.
+    if (refused) {
+      setProblem(refused.key ? { key: refused.key, vars: refused.vars } : null);
+      setSending(false);
+    }
+  };
+
+  // Typing answers the complaint.
+  const setText = (value: string) => {
+    setTextNow(value);
+    setProblem(null);
+  };
+
+  return {
+    review,
+    text,
+    setText,
+    rating,
+    setRating,
+    shot,
+    setShot,
+    agreed,
+    setAgreed,
+    onBoard,
+    reading,
+    sending,
+    problem,
+    picker,
+    canPrivate,
+    priv,
+    setPriv,
+    asking,
+    setAsking,
+    kept,
+    setKept,
+    alike,
+    said,
+    none,
+    unchecked,
+    nudge,
+    attach,
+    go,
+    /** Whether Send rests: nothing said, none left, busy, a picture not agreed to, no stars. */
+    blocked: !said || none || sending || reading || unchecked || (review && !rating),
+  };
 }
 
 /** What the nudge says, by what it found. */
@@ -437,7 +557,7 @@ const SHOT_SIDE = 1600;
  * only pixels, so the location and camera details a photo carries in its
  * metadata never leave the phone.
  */
-async function shrink(file: File): Promise<Omit<Attached, 'board'> | null> {
+async function shrink(file: File): Promise<Picture | null> {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();

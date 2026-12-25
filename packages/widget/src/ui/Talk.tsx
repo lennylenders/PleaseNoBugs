@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { authorMayAnswer, isClosed, lastWord, type Message, type Post } from '@pleasenobugs/core';
+import { useKeptText } from '../drafts.js';
 import type { Translate } from '../i18n.js';
 import { Face } from './Face.js';
 import { PostCard, PrivateNote } from './PostCard.js';
@@ -97,6 +98,7 @@ export function Answer({
   placeholder,
   max,
   initial = '',
+  keep,
   action,
   onSend,
   onCancel,
@@ -106,13 +108,15 @@ export function Answer({
   placeholder: string;
   max: number;
   initial?: string;
+  /** Where what is typed waits when they leave without sending it (`draftPlace`). */
+  keep?: string;
   /** The button's words. */
   action: string;
   /** Resolves true once it landed, which empties the box. */
   onSend: (text: string) => Promise<boolean>;
   onCancel?: () => void;
 }) {
-  const [text, setText] = useState(initial);
+  const [text, setText] = useKeptText(keep, initial);
   const [sending, setSending] = useState(false);
   const said = text.trim();
   return (
@@ -164,6 +168,7 @@ export function Answer({
  * may change or take back what they said.
  */
 export function Talk({
+  keep,
   post,
   appName,
   t,
@@ -172,10 +177,13 @@ export function Talk({
   logo,
   faceUrl,
   onBack,
+  onPerson,
   onSay,
   onEdit,
   onUnsay,
 }: {
+  /** Where an answer that is not sent yet waits (`draftPlace`). */
+  keep?: string;
   post: Post;
   appName: string;
   t: Translate;
@@ -186,6 +194,8 @@ export function Talk({
   /** Where the server draws an identicon, before the author's messages. */
   faceUrl?: (code: string) => string;
   onBack: () => void;
+  /** Opens its author's page: absent on an anonymous post. */
+  onPerson?: () => void;
   /** Each resolves whether it landed. */
   onSay: (text: string) => Promise<boolean>;
   onEdit: (m: Message, text: string) => Promise<boolean>;
@@ -209,7 +219,15 @@ export function Talk({
       </header>
       <div class="scroll talk" style={{ paddingBottom: '24px' }}>
         <ul class="list">
-          <PostCard post={post} appName={appName} t={t} locale={locale} bare />
+          <PostCard
+            post={post}
+            appName={appName}
+            t={t}
+            locale={locale}
+            bare
+            faceUrl={post.face && faceUrl ? faceUrl(post.face) : undefined}
+            onPerson={onPerson}
+          />
         </ul>
         {post.private && <PrivateNote text={t('private.talkNote', { app: appName })} />}
 
@@ -260,6 +278,7 @@ export function Talk({
             placeholder={t('talk.placeholder')}
             max={replyMax}
             action={t('talk.send')}
+            keep={keep}
             onSend={onSay}
           />
         ) : yours ? (

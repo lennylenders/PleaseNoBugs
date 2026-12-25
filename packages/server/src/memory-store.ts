@@ -1,6 +1,20 @@
-import type { Answer, Message, PostKind, Project, Update } from '@pleasenobugs/core';
-import { shotFor } from './store.js';
-import type { PostPatch, PostRow, PostWithVotes, ProjectStats, Shot, Store, StoredShot, TelemetryRow } from './store.js';
+import type { Answer, Message, Project, Update } from '@pleasenobugs/core';
+import { olderReviews } from './board.js';
+import { imageHash, shotFor } from './store.js';
+import type {
+  ListedReview,
+  PostPatch,
+  PostRow,
+  PostWithVotes,
+  ProjectStats,
+  Shot,
+  Store,
+  StoredShot,
+  StoredTelemetry,
+  TelemetryImage,
+  TelemetryImageKind,
+  TelemetryRow,
+} from './store.js';
 
 /**
  * Everything in a few maps, gone when the process ends.
@@ -25,8 +39,10 @@ export class MemoryStore implements Store {
   /** `${projectId}|${owner}` → at */
   private seen = new Map<string, number>();
   private meta = new Map<string, string>();
-  /** `${instance}|${project}` → latest row */
-  private telemetryRows = new Map<string, TelemetryRow>();
+  /** `${instance}|${project}` → latest row, and when the first came */
+  private telemetryRows = new Map<string, TelemetryRow & { firstSeen: number }>();
+  /** `${instance}|${project}|${kind}` → logo or screenshot */
+  private telemetryImages = new Map<string, TelemetryImage & { hash: string }>();
   /** projectId → updateId → update */
   private updateRows = new Map<string, Map<string, Update>>();
 
@@ -35,24 +51,24 @@ export class MemoryStore implements Store {
   }
 
   async projectStats(projectId: string): Promise<ProjectStats> {
-    const out: ProjectStats = { bugs: 0, ideas: 0, bugsDone: 0, ideasDone: 0, reviews: 0, stars: null };
-    let starSum = 0;
-    for (const row of this.board(projectId).values()) {
-      if (row.hidden || row.pending || row.private) continue;
-      const done = row.status === 'done';
-      if (row.kind === 'bug') {
-        out.bugs++;
-        if (done) out.bugsDone++;
-      } else if (row.kind === 'idea') {
-        out.ideas++;
-        if (done) out.ideasDone++;
-      } else if (row.kind === 'review' && row.rating != null) {
-        out.reviews++;
-        starSum += row.rating;
-      }
-    }
-    if (out.reviews) out.stars = Math.round((starSum / out.reviews) * 10) / 10;
-    return out;
+    const reviews = this.reviewRows(projectId);
+    const sum = reviews.reduce((n, r) => n + (r.rating ?? 0), 0);
+    return { reviews: reviews.length, stars: reviews.length ? Math.round((sum / reviews.length) * 10) / 10 : null };
+  }
+
+  async projectReviews(projectId: string): Promise<ListedReview[]> {
+    return this.reviewRows(projectId)
+      .sort((a, b) => b.at - a.at || (a.id < b.id ? 1 : -1))
+      .map((r) => ({ rating: r.rating as number, text: r.text, at: r.at }));
+  }
+
+  /** Each person's newest review that everybody can see, as on the board. */
+  private reviewRows(projectId: string): PostRow[] {
+    const rows = [...this.board(projectId).values()];
+    const older = olderReviews(rows);
+    return rows.filter(
+      (row) => row.kind === 'review' && row.rating != null && !row.hidden && !row.pending && !row.private && !older.has(row.id),
+    );
   }
 
   async getMeta(key: string) {
@@ -64,11 +80,44 @@ export class MemoryStore implements Store {
   }
 
   async putTelemetry(row: TelemetryRow) {
-    this.telemetryRows.set(`${row.instance}|${row.project}`, { ...row });
+    const key = `${row.instance}|${row.project}`;
+    const firstSeen = this.telemetryRows.get(key)?.firstSeen ?? row.receivedAt;
+    this.telemetryRows.set(key, structuredClone({ ...row, firstSeen }));
   }
 
-  async telemetry() {
-    return [...this.telemetryRows.values()].map((r) => ({ ...r }));
+  async telemetry(): Promise<StoredTelemetry[]> {
+    return [...this.telemetryRows.values()].map((r) => ({
+      ...structuredClone(r),
+      logo: this.telemetryImages.get(`${r.instance}|${r.project}|logo`)?.hash ?? null,
+      image: this.telemetryImages.get(`${r.instance}|${r.project}|image`)?.hash ?? null,
+    }));
+  }
+
+  async putTelemetryImage(instance: string, project: string, kind: TelemetryImageKind, image: TelemetryImage | null) {
+    const key = `${instance}|${project}|${kind}`;
+    if (!image) this.telemetryImages.delete(key);
+    else this.telemetryImages.set(key, { type: image.type, data: new Uint8Array(image.data), hash: imageHash(image.data) });
+  }
+
+  async telemetryImage(instance: string, project: string, kind: TelemetryImageKind): Promise<TelemetryImage | null> {
+    const img = this.telemetryImages.get(`${instance}|${project}|${kind}`);
+    return img ? { type: img.type, data: new Uint8Array(img.data) } : null;
+  }
+
+  async pruneTelemetry(since: number, keep: number) {
+    const kept = new Set(
+      [...this.telemetryRows.values()]
+        .filter((r) => r.url !== null && r.receivedAt >= since)
+        .sort((a, b) => b.receivedAt - a.receivedAt)
+        .slice(0, keep)
+        .map((r) => `${r.instance}|${r.project}`),
+    );
+    for (const [key, r] of this.telemetryRows) {
+      if (!kept.has(key)) r.reviewList = null;
+    }
+    for (const key of this.telemetryImages.keys()) {
+      if (!kept.has(key.slice(0, key.lastIndexOf('|')))) this.telemetryImages.delete(key);
+    }
   }
 
   async getProject(id: string) {
@@ -169,13 +218,6 @@ export class MemoryStore implements Store {
 
   async deleteShot(projectId: string, postId: string) {
     this.shots.delete(`${projectId}|${postId}`);
-  }
-
-  async hasPostOfKind(projectId: string, author: string, kind: PostKind) {
-    for (const row of this.board(projectId).values()) {
-      if (row.author === author && row.kind === kind) return true;
-    }
-    return false;
   }
 
   async vote(projectId: string, id: string, voter: string, up: boolean) {

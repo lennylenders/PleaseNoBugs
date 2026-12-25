@@ -8,6 +8,7 @@ export { rateLimit } from './limit.js';
 export { importBoard, ImportError, type ImportFile, type ImportReport } from './importer.js';
 export { bootstrapProject, describeBootstrapProblem, type BootstrapProblem } from './bootstrap.js';
 export {
+  appId,
   buildReport,
   cleanAppUrl,
   listApps,
@@ -16,7 +17,10 @@ export {
   summarize,
   telemetryRouter,
   type AppListing,
+  type ListedApp,
+  type ReportedProject,
   type TelemetryReport,
   type TelemetrySummary,
 } from './telemetry.js';
-export type { ProjectStats, TelemetryRow } from './store.js';
+export { readCard, type AppCard, type AppCardSettings } from './app-card.js';
+export type { ListedReview, ProjectStats, StoredTelemetry, TelemetryImage, TelemetryRow } from './store.js';

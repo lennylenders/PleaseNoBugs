@@ -149,6 +149,15 @@ export interface Post {
   fix?: PostFix;
   /** Reviews only: 1 to 5 stars. */
   rating?: number;
+  /**
+   * Reviews only: its author wrote a newer one since, which is the one that
+   * counts. It stays on their own page and leaves the board and the average.
+   * "Its author" as others see them: a named review is only ever replaced by
+   * a newer named one, an anonymous one by a newer anonymous one, so this
+   * never ties an anonymous review to a name. An anonymous older one reaches
+   * only its author and the owners: it has no page to stay on.
+   */
+  older?: boolean;
   /** Owners only. */
   context?: PostContext;
   /** A screenshot comes with it, read through the post's `/shot` route. Sent
@@ -323,6 +332,7 @@ export type ErrorCode =
   | 'no_post'
   | 'no_update'
   | 'duplicate'
+  /** From servers before 0.8.0, which took one review per wallet. */
   | 'reviewed'
   | 'not_your_turn'
   | 'closed'

@@ -107,7 +107,7 @@ const COPY = {
   'name.skip': 'Skip',
 
   // ---- Choosing what to write ----
-  'board.chooseTitle': 'What do you want to share?',
+  'board.chooseTitle': 'Share your feedback',
   'board.tileBug': 'Report a bug',
   'board.tileBugNote': 'Something does not work',
   'board.tileIdea': 'Share an idea',
@@ -115,10 +115,8 @@ const COPY = {
   'board.tileReview': 'Write a review',
   'board.tileReviewNote': 'What you think of {app}',
   'board.seeBoard': 'See the board',
-  'board.tileReviewDone': 'You reviewed {app} already',
 
   // ---- Writing one ----
-  'board.composeTitle': 'Your feedback',
   'board.whatKind': 'What is it?',
   // On a bug; an idea and a review each ask their own question.
   'board.placeholder': 'What’s broken?',
@@ -126,6 +124,8 @@ const COPY = {
   'board.placeholderReview': 'What do you think of {app}?',
   'board.yourRating': 'Your rating',
   'board.public': 'Everyone using {app} can see this.',
+  // Writing a review after an earlier one.
+  'review.newest': 'Only your newest review counts.',
   'board.postAnon': 'Post anonymously',
   'board.namePlaceholder': 'Your name',
   // Under the name field: what others see, and that a new name reaches back.
@@ -139,7 +139,7 @@ const COPY = {
   // ---- A screenshot ----
   'board.shotAdd': 'Add screenshot',
   'board.shotRemove': 'Remove screenshot',
-  // Said before somebody picks one, because a screenshot of a wallet app is
+  // Said under the picture, before it goes anywhere, because a screenshot of a wallet app is
   // the easiest way to give away a balance without noticing. On a board that
   // shows screenshots, and the one for `screenshots="owners"`. The address
   // line is there because posting anonymously is undone by a picture of it.
@@ -205,7 +205,12 @@ const COPY = {
   // Two ways a post can be refused, because the answer to one is "go again"
   // and the answer to the other is "come back tomorrow".
   'board.failed': 'That did not go through. Try again.',
+  'board.failedNetwork': 'No answer from the board. Check your connection and try again.',
+  // The app runs at an address its developer has not put on the board's list,
+  // which is mostly the developer trying it out. The console says how to add it.
+  'board.wrongSite': 'This board does not know {site} yet. Its owner can add that address.',
   'board.failedFull': 'Not posted: you’ve sent your maximum for today. Come back tomorrow.',
+  // From a server before 0.8.0, which took one review per wallet.
   'board.reviewed': 'You reviewed {app} already. Throw yours away to write a new one.',
   'board.sent': 'Feedback sent!',
   'board.sentNote': 'Thank you. It is on the board now.',
@@ -213,6 +218,25 @@ const COPY = {
   'board.sentWaiting': 'Thank you. It shows on the board once {app} approved it.',
   'board.waiting': 'Waiting for approval',
   'board.sentBack': 'Back to the board',
+
+  // ---- A person's posts on this board, from their identicon or name ----
+  'person.title': 'Posts',
+  'person.open': 'Posts by {who}',
+  // Under the title in the Nimiq Pay style, over the list in the standard one:
+  // only this board, never what the same wallet wrote elsewhere.
+  'person.only': 'Only on {app}',
+  'person.section': 'Posts on {app}',
+  'person.bugOne': '1 bug',
+  'person.bugMany': '{n} bugs',
+  'person.ideaOne': '1 idea',
+  'person.ideaMany': '{n} ideas',
+  'person.reviewOne': '1 review',
+  'person.reviewMany': '{n} reviews',
+  // {when} is "3 months ago", "yesterday", in the board's language.
+  'person.since': 'First post {when}',
+  'person.none': 'Nothing on the board from them.',
+  // A review its author wrote a newer one after: it no longer counts.
+  'board.older': 'Older',
 
   // ---- Throwing your own away ----
   'board.delete': 'Throw away',
@@ -354,6 +378,126 @@ const COPY = {
   'time.min': '{n}m ago',
   'time.hour': '{n}h ago',
   'time.day': '{n}d ago',
+  // The same, short, on a row of the Nimiq Pay style.
+  'time.short.now': 'now',
+  'time.short.min': '{n}m',
+  'time.short.hour': '{n}h',
+  'time.short.day': '{n}d',
+
+  // ---- The Nimiq Pay style's own words ----
+  // Under the board's title while there is no rating to show.
+  'pay.boardSub': 'Bugs and ideas for {app}',
+  // The same before the board has said what the app is called.
+  'pay.boardSubPlain': 'Bugs and ideas',
+  'pay.search': 'Search feedback',
+  'pay.emptyTitle': 'No feedback yet',
+  'pay.emptyText': 'Be the first to tell {app} what is broken or what you would like to see.',
+  'pay.failedTitle': 'Could not reach the board',
+  'pay.failedText': 'Check your connection and try again.',
+  // An owner's tag on a post whose author answered and the app has not since.
+  'pay.waits': 'Waits for you',
+  // The signed-out face in the bar at the foot: tapping it signs in.
+  'pay.signIn': 'Sign in',
+  // Under search while you type: how many posts match.
+  'pay.countOne': '1 post',
+  'pay.count': '{n} posts',
+  // The filter sheet's quiet line, and the group with "Only my posts".
+  'pay.filterSub': 'Show only what you need',
+  'pay.filterYours': 'Yours',
+  // Search and filters found nothing.
+  'pay.noneText': 'Nothing matches your search and filters.',
+  // A post's own page: its title for its author, their name in the
+  // conversation, the box to write back in, and who answers next.
+  'pay.yourBug': 'Your bug',
+  'pay.yourIdea': 'Your idea',
+  'pay.yourReview': 'Your review',
+  'pay.you': 'You',
+  'pay.writeBack': 'Write back once',
+  'pay.next': 'You wrote back. {app} answers next.',
+  'pay.notYet': '{app} has not answered yet.',
+  // The quiet way out of "Throw this away?".
+  'pay.keep': 'Keep it',
+  // Signing in: the sheet's title before posting, the line under both
+  // titles, the two lines under the identicons, and what a wallet is.
+  'pay.signInPost': 'Sign in to post',
+  'pay.signInSub': 'To post or vote, sign in first.',
+  'pay.walletSigns': 'Your Nimiq wallet signs you in.',
+  'pay.noPassword': 'No email, no password.',
+  'pay.whatWallet': 'What is a Nimiq wallet?',
+  'pay.whatWalletText':
+    'A Nimiq wallet is your own account on Nimiq. Signing in only shows which wallet you are: it can’t move your funds.',
+  // Writing a post: the question under each kind's title, the empty field,
+  // and the button, which says what it does.
+  'pay.askBug': 'What went wrong, and where?',
+  'pay.askIdea': 'What would make it better?',
+  'pay.askReview': 'How do you like {app}?',
+  'pay.placeholderBug': 'Describe what happened',
+  'pay.placeholderIdea': 'Describe your idea',
+  'pay.placeholderReview': 'A few words about {app}',
+  'pay.postBug': 'Post bug',
+  'pay.postIdea': 'Post idea',
+  'pay.postReview': 'Post review',
+  // Who sees it, beside the button; the calm note when the text looks
+  // personal; and the line under the button once it is private.
+  'pay.whoSees': 'Who sees it',
+  'pay.nudge': 'This looks personal. Should only {app} see it? Tap Everyone to change it.',
+  'pay.privateLine': 'Only {app} sees this post and its conversation.',
+  // Once, on the first post: how others see you. Short enough for one line on a small phone.
+  'pay.nameTitle': 'Your name',
+  'pay.nameSub': 'Others see this. Change it in Settings.',
+  // The line under Settings.
+  'pay.settingsSub': 'How others see you',
+  'pay.anonNote': 'Others see a grey hexagon instead of your name.',
+  // After sending: on the board now, or once the app approved it.
+  'pay.sent': 'Feedback sent',
+  'pay.sentText': 'It is on the board now. You get a note when {app} answers.',
+  'pay.sentWaiting': 'Sent, waiting for approval',
+  'pay.sentWaitingText': '{app} checks new posts first. Yours shows up on the board once it is approved.',
+  'pay.sentBack': 'Back to the board in a moment',
+  // After you posted: the fixed notes and the Updates page.
+  'pay.fixedBug': 'Your bug is fixed in {version}',
+  'pay.fixedIdea': 'Your idea is built in {version}',
+  'pay.fixedBugs': '{n} of your bugs are fixed',
+  'pay.fixedIdeas': '{n} of your ideas are built',
+  'pay.fixedSee': 'Tap to see them in Updates.',
+  'pay.updatesSub': 'What changed in {app}',
+  'pay.updatesSubPlain': 'What changed',
+  'pay.updatesNone': 'No updates yet',
+  'pay.updatesEmpty': 'When {app} fixes a bug or adds something new, you’ll read it here.',
+  'pay.updatesEmptyPlain': 'When a bug is fixed or something new is added, you’ll read it here.',
+  'pay.updatesEmptyOwner': 'Write the first one with New update.',
+  'pay.version': 'Version {version}',
+  'pay.bugFixed': '1 bug fixed',
+  'pay.bugsFixed': '{n} bugs fixed',
+  'pay.ideaBuilt': '1 idea built',
+  'pay.ideasBuilt': '{n} ideas built',
+  'pay.writeSub': 'Tell everyone what changed',
+  'pay.fixes': 'What does it fix?',
+  'pay.fixesNote': 'Ticked posts move to Fixed with this version and link.',
+  // Settings.
+  'pay.logOutNote': 'Sign in again with your wallet any time.',
+  'pay.logOutSub': 'You can sign in again any time.',
+  'pay.staySignedIn': 'Stay signed in',
+  'pay.inNimiqPay': 'Signed in with your Nimiq Pay wallet.',
+  // The developer's side: answering a post.
+  'pay.whoseBug': "{who}'s bug",
+  'pay.whoseIdea': "{who}'s idea",
+  'pay.whoseReview': "{who}'s review",
+  'pay.privateTalk': 'Only you and {app} see this post and its conversation.',
+  'pay.waitingOne': '1 person waits for your answer',
+  'pay.waitingMany': '{n} people wait for your answer',
+  'pay.waitingSub': 'Their posts say Waits for you.',
+  'pay.privateAnswer': 'Only you and {who} see this post and your answer.',
+  'pay.sentWith': 'Sent with {what}',
+  'pay.status': 'Status',
+  'pay.fix': 'Fix',
+  'pay.fixVersion': 'Version, like 1.4.2',
+  'pay.fixLink': 'Link to the fix on GitHub or GitLab',
+  'pay.approve': 'Put it on the board',
+  'pay.approveNote': 'It waits for your approval. Nobody else sees it yet.',
+  'pay.authorGets': 'Whoever wrote it gets a note on the board.',
+  'pay.takeOff': 'Take it off the board',
+  'pay.putBack': 'Put it back on the board',
 } satisfies Record<string, string>;
 
 export type CopyKey = keyof typeof COPY;

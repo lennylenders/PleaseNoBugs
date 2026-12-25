@@ -10,6 +10,221 @@ shows above the list.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-25
+
+A Nimiq Pay look for the widget, a page for every person, and an Apps page
+full of apps to try.
+
+### Added
+
+- **Nimiq Pay style.** The whole widget in the look of Nimiq Pay, for mini
+  apps that live in it. Set `theme="nimiq-pay"`.
+- **A page for every person.** Tap somebody's name to see what they posted on
+  your board.
+- **Your app on the Apps page.** Add a link and a screenshot, and your app
+  gets its own card.
+
+### Changed
+
+- **Write another review.** Changed your mind? Write a new one. Only your
+  newest review counts.
+- **The Apps page shows apps to try,** best rated first, with their stars and
+  newest review.
+- **Reviews of apps on that page are public there:** the stars, the words and
+  the date, never who wrote them. Without a link to your app, no words are
+  shared.
+- **Bugs and ideas are no longer counted** in the daily report.
+- **More room on a phone.** The widget now comes up to nearly the top of the
+  screen.
+- **Start typing right away.** Pick bug, idea or review and the keyboard is
+  there, with the send button right above it. The sheet, the field and the
+  button get there in one movement.
+- **Smooth from screen to screen.** The tiles and writing are equally high, so
+  the sheet stays put when you pick one. The next screen comes in from the
+  right, and going back brings the last one in from the left. Small windows,
+  like Filter, go down again when you close them. With the keyboard only the
+  send button moves.
+- **A vote you can feel.** The button springs back when you vote, with a short
+  tick on Android.
+- **Nothing you typed is lost.** Go back or close the widget, and your words
+  are still there when you return.
+- **The phone's back button works.** It goes one screen back, and closes the
+  widget from the first one.
+- **See all reviews.** Tap the rating above the list to read only the reviews.
+
+### Fixed
+
+- **No more posting twice** when the connection drops while you send.
+- **No more endless waiting.** Without an answer, the widget says so after 15
+  seconds.
+- "Save and post" no longer drops off the bottom of a short panel on a
+  computer.
+- **Signing in to vote now votes.** The sign-in used to come back instead.
+- **Nimiq Pay:** the widget finds the wallet when it comes a moment later,
+  and just looking at a board never brings up a question from the wallet.
+- **Installing with npm:** the widget no longer goes missing from an app
+  built with Vite, and it loads in Nuxt and Next.
+- **Forgot your app's address?** The board now says so, and you can add it
+  later on your server.
+- "Save and post" and "Skip" are in view above a phone's keyboard, and "Send
+  privately" stays on one line.
+- The widget no longer centres its text when your app does.
+- With a phone's keyboard open, the title and the close button stay in view.
+
+<details>
+<summary>For developers: every change in full</summary>
+
+**Added**
+
+- `theme="nimiq-pay"`: the widget in the look of the Nimiq Pay app, for mini
+  apps that live in it. Light only. Not just its colours: the board is laid
+  out the way Nimiq Pay draws its own screens, with the rating in the header,
+  flat rows, a bar at the foot and Nimiq Pay's sheets, in every part of the
+  widget: reading and voting, search and filter, signing in, writing, the
+  "Your bug is fixed" note and Updates, settings, and the owner's side. The
+  tiles take the red, green and gold of Nimiq's own style, and Fixed its
+  blue. It wants Mulish and Fira Mono on the page (the README says how) and
+  takes the app's own font without them.
+- A person's page: tap somebody's identicon or name to see their posts on
+  this board, newest first, with how many of each kind and since when.
+- `PNB_PROJECT_IMAGE`, a screenshot of your app for its card on the Apps page;
+  `PNB_PROJECT_DESCRIPTION` and `PNB_PROJECT_LOGO` to replace the line and
+  logo read from your page.
+- On the collector: `GET /telemetry/apps/:id/reviews`, `/logo` and `/image`,
+  so the Apps page loads every picture from pleasenobugs and none from the
+  apps' own sites.
+
+**Changed**
+
+- Anyone may write a review again, within the daily allowance; a review is
+  never edited. Only each person's newest review counts in the average and
+  stands on the board; the ones before it stay on that person's page,
+  marked Older (`older: true` in the API). A named review is only replaced
+  by a newer named one and an anonymous one by a newer anonymous one, so
+  nothing ties an anonymous review to a name. The review tile is never
+  greyed out any more.
+- **The Apps page on pleasenobugs.com shows apps to try, no longer a ranking
+  of fixed bugs.** Each app gets a card: its screenshot (or its logo), one
+  line, its stars, its newest review and a Try it button, best rated first
+  from 3 reviews; a tap on the review opens all of them. Only apps whose
+  server sends `PNB_PROJECT_URL` are on it.
+- **What the daily telemetry report carries.** No bug or idea counts any more.
+  With `PNB_PROJECT_URL` set it now carries, for the app's card, one line, a
+  colour and a logo read from that page, the screenshot at
+  `PNB_PROJECT_IMAGE`, and **each review's stars, words and date. They are
+  public on the Apps page**, without who wrote them. Without a link it sends
+  only the name, the number of reviews and their stars (each person's newest
+  review), as before.
+- The collector's `GET /telemetry/summary` answers `{ installations, projects,
+  listed }`, and `GET /telemetry/apps` gives each app's card and newest review
+  instead of bug counts. The SQLite database moves to schema 9; what servers
+  reported before is kept.
+
+- On a phone the sheet comes up to 12 px under the top of the screen, in every
+  style (`--pnb-sheet-top`, was 48 px). Inside Nimiq Pay on Android the height
+  of the status bar is left out, as Pay's own bar is already above the page.
+- Picking a kind puts the focus in the field, within the tap, so an iPhone
+  opens its keyboard as well. Only on a trusted click: a page that clicks the
+  widget by itself opens nobody's keyboard. A tap on a star leaves it open.
+- On a phone the writing screen is laid out for the keyboard from the tap on,
+  not once more when it arrives (`ui/phone.ts`). Its height is the last one
+  seen on that phone (`pleasenobugs.keyboard` in `localStorage`: the screen's
+  size and a number of pixels), or 43% of the screen; when none comes within
+  900 ms the button goes back to the foot.
+- The sheet keeps its height while the keyboard comes and goes; the keyboard
+  just covers its foot. Writing looks the same with one as without, in every
+  style, so only its foot moves: who sees it beside the button, and what there
+  is to say over them. Add screenshot is the small button everywhere now.
+- The tiles and writing share one height and one title line, in every style.
+  On a phone that is the whole sheet; on a computer the panel is at least
+  420 px high for both, and the field takes the room. In the Nimiq Pay style
+  the title is 20 px on both, and the question under the title of the writing
+  screen is gone: the empty field asks it.
+- A change of screen takes 240 ms: the old one fades within 90 ms, the new one
+  comes in over 24 px, from the right or, going back, from the left. On a
+  computer the panel grows or shrinks along. Every sheet goes down again when
+  it closes, in 220 ms, also on an inline board (`ui/leave.ts`); what is under
+  it can be used at once. Not with `prefers-reduced-motion`.
+- In the Nimiq Pay style the title of the writing screen carries the mark of
+  what you write, as in the standard layout.
+- The tiles have one title, "Share your feedback" (`board.chooseTitle`), in
+  every style, where two stood under each other. `board.composeTitle` is gone.
+- A vote springs its button and calls `navigator.vibrate(12)` where there is
+  one; taking it back slides the count down. Not with
+  `prefers-reduced-motion`.
+- `theme="nimiq-pay"` opens on the tiles alone, with "See the board" under
+  them. The board is not behind them until it has been opened. While writing on a phone, the button stays right above the
+  keyboard and the field takes the room between. It keeps that height once
+  the keyboard is gone.
+- `theme="nimiq-pay"` always has the megaphone at the board's foot. Before the
+  first update its page says "No updates yet" and what will be there.
+- The field grows with what is written in it, in every style.
+- On a phone, a tap on the field brings it up under the title when the form is
+  longer than the screen, as with a screenshot under it. It gets there in one
+  movement, from the tap on, and a phone that scrolls to the field by itself
+  no longer moves it.
+- A review no longer says "Everyone using {app} can see this." above the field.
+  "Only your newest review counts." stands by the button.
+- What to look out for in a screenshot is said once it is there, no longer
+  under Add screenshot before.
+- The writing screen of the standard layout has the kind as its title, with its
+  mark ("Report a bug", "Share an idea", "Write a review"), instead of "Your
+  feedback" with the kind on a line of its own under it.
+- The standard layout counts the letters left from the last 20 on, in the
+  field's own corner.
+- The standard layout's rating is a button that shows only the reviews, as "2
+  reviews" already was in `theme="nimiq-pay"`. Not where the board takes
+  reviews only, or while a kind is already picked in the filter.
+- What is typed and not sent is kept, one draft per kind and per conversation:
+  the words, the stars and who may see it in `sessionStorage` (gone with the
+  tab), a screenshot in memory only. Sending, "Me too" and logging out clear
+  it. Nothing of it goes to the server, and `project="demo"` keeps nothing.
+- On a touch screen, an open widget puts one entry per screen in the page's
+  history, at the same address and with the page's own `history.state` copied,
+  so back goes one screen back and closes the widget from the first. They are
+  gone once it is closed. Not in `mode="inline"`, and not when the page has
+  not been touched yet.
+
+**Fixed**
+
+- A post, message or update sent again with the same content after its answer
+  got lost keeps its id, so it lands once; after no answer the widget looks on
+  the board first whether it is there. `POST /posts` says `409 duplicate`
+  before it counts the daily allowance, so the last post of the day sent again
+  is no longer `too_many`.
+- The client gives up on a request after 15 seconds, or 60 with a screenshot,
+  and answers `network`. New text: `board.failedNetwork`.
+- On a computer, the question "How should others see you?" before a first
+  post no longer hides its "Save and post" button below a short panel: the
+  panel grows to hold it.
+- Outside Nimiq Pay, a vote by somebody not signed in is cast once they have
+  signed in. The sheet used to open again, for ever.
+- `insideNimiqPay()` is true as soon as Nimiq Pay says who it is
+  (`window.nimiqPay`), not only once its wallet (`window.nimiq`) is there,
+  and the wallet is waited for as long as Nimiq's own SDK does (10 seconds).
+  A widget drawn before that could not sign in for the whole visit, or used
+  the Hub inside Nimiq Pay.
+- Inside Nimiq Pay, reading no longer calls `listAccounts()`, which may ask
+  the user and held the board back until they answered. The first vote or
+  post does, and notices another account then.
+- `import 'pleasenobugs'` kept working in development but was dropped from a
+  production build by Vite: the file that registers the element is now listed
+  under `sideEffects`. The package also loads where there is no
+  `HTMLElement`, as when Nuxt or Next draws a page on the server.
+- From an address that is not among the project's origins the board still
+  reads, also with a login remembered, a vote or post says which address is
+  unknown, and the console says how to add it.
+- On a server with one project, addresses in `PNB_PROJECT_ORIGINS` that it
+  does not list yet are added on the next start. None is ever taken off.
+- How the page sets its own text (`text-align`, `text-transform`,
+  `letter-spacing` and such) no longer reaches into the widget. Its font and
+  size still do.
+- With a phone's keyboard open, a sheet shorter than 320 px scrolled as a whole
+  and took its header out of sight. On an iPhone, where the keyboard lies over
+  the page, the sheet now ends where the keyboard starts.
+
+</details>
+
 ## [0.7.0] - 2026-12-04
 
 Private posts for what is nobody else's business, a calm Updates list, a
@@ -228,7 +443,8 @@ The first release: a board of bugs and ideas with votes, on your own server.
 - Daily telemetry of four numbers per project, `PNB_TELEMETRY=off` to stop
   it.
 
-[Unreleased]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/lennylenders/PleaseNoBugs/compare/v0.4.0...v0.5.0

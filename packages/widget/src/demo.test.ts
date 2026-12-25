@@ -28,15 +28,26 @@ describe('createDemoClient', () => {
     expect(back.ok && back.data).toMatchObject({ votes: 12, voted: false });
   });
 
-  it('puts a new post on top, as mine, and takes one review per visitor', async () => {
+  it('puts a new post on top, as mine, and takes a review again: the one before is older', async () => {
     const c = createDemoClient();
     await c.setName('Fons');
-    const sent = await c.post({ id: 'x', kind: 'review', text: 'Nice', rating: 4 });
+    const sent = await c.post({ id: 'x', kind: 'review', text: 'Nice', rating: 4, anon: false });
     expect(sent.ok && sent.data.left).toBe(4);
     const res = await c.board();
     expect(res.ok && res.data.posts[0]).toMatchObject({ id: 'x', mine: true, who: 'Fons', face: expect.stringMatching(/^[0-9]{12}$/), rating: 4, votes: 1 });
-    const twice = await c.post({ id: 'y', kind: 'review', text: 'Again', rating: 5 });
-    expect(twice).toMatchObject({ ok: false, error: 'reviewed' });
+    await new Promise((r) => setTimeout(r, 2));
+    const twice = await c.post({ id: 'y', kind: 'review', text: 'Again', rating: 5, anon: false });
+    expect(twice.ok).toBe(true);
+    const again = await c.board();
+    const posts = again.ok ? again.data.posts : [];
+    expect(posts.find((p) => p.id === 'x')?.older).toBe(true);
+    expect(posts.find((p) => p.id === 'y')?.older).toBeUndefined();
+  });
+
+  it('marks a sample person’s review before their newest as older', async () => {
+    const res = await createDemoClient().board();
+    const joost = (res.ok ? res.data.posts : []).filter((p) => p.who === 'Joost' && p.kind === 'review');
+    expect(joost.map((p) => !!p.older).sort()).toEqual([false, true]);
   });
 
   it('shows a face and a name unless the post is anonymous', async () => {

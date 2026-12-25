@@ -11,8 +11,21 @@ import type {
   ShotType,
   Update,
 } from '@pleasenobugs/core';
-import { shotFor } from './store.js';
-import type { PostPatch, PostRow, PostWithVotes, ProjectStats, Shot, Store, StoredShot, TelemetryRow } from './store.js';
+import { imageHash, shotFor } from './store.js';
+import type {
+  ListedReview,
+  PostPatch,
+  PostRow,
+  PostWithVotes,
+  ProjectStats,
+  Shot,
+  Store,
+  StoredShot,
+  StoredTelemetry,
+  TelemetryImage,
+  TelemetryImageKind,
+  TelemetryRow,
+} from './store.js';
 
 /*
  * Loaded through `require` rather than an import, for one reason: Vite (which
@@ -22,6 +35,19 @@ import type { PostPatch, PostRow, PostWithVotes, ProjectStats, Shot, Store, Stor
  * import above is erased, so it has the same problem nowhere.
  */
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+
+/**
+ * The reviews a board counts, for `posts p` and one project id: each
+ * person's newest that everybody can see (see `olderReviews`).
+ */
+const NEWEST_REVIEWS = `p.project_id = ? AND p.kind = 'review' AND p.rating IS NOT NULL
+  AND p.hidden = 0 AND p.pending = 0 AND p.private = 0
+  AND NOT EXISTS (
+    SELECT 1 FROM posts n
+    WHERE n.project_id = p.project_id AND n.author = p.author AND n.anon = p.anon
+      AND n.kind = 'review' AND n.hidden = 0 AND n.pending = 0 AND n.private = 0
+      AND (n.at > p.at OR (n.at = p.at AND n.id > p.id))
+  )`;
 
 /**
  * One SQLite file, which is what a self-hoster wants: no database server, a
@@ -214,6 +240,32 @@ export class SqliteStore implements Store {
       if (!cols.includes('private')) this.db.exec('ALTER TABLE posts ADD COLUMN private INTEGER NOT NULL DEFAULT 0');
       this.run("UPDATE meta SET value = '8' WHERE key = 'schema'");
     }
+
+    // 9: the Apps page shows apps, not bug counts. A listed app's row gets one
+    // line about it, its colour, its reviews' words and when it was first
+    // heard of; its logo and screenshot get a table of their own. The bug and
+    // idea counts are no longer sent: what servers before 0.8 sent stays in
+    // its columns, newer rows have 0 there, and nothing reads them.
+    if (schema() < 9) {
+      const cols = this.all('PRAGMA table_info(telemetry)').map((c) => String(c.name));
+      if (!cols.includes('about')) this.db.exec('ALTER TABLE telemetry ADD COLUMN about TEXT');
+      if (!cols.includes('color')) this.db.exec('ALTER TABLE telemetry ADD COLUMN color TEXT');
+      if (!cols.includes('review_list')) this.db.exec('ALTER TABLE telemetry ADD COLUMN review_list TEXT');
+      if (!cols.includes('first_seen')) {
+        this.db.exec('ALTER TABLE telemetry ADD COLUMN first_seen INTEGER');
+        this.db.exec('UPDATE telemetry SET first_seen = received_at');
+      }
+      this.db.exec(`CREATE TABLE IF NOT EXISTS telemetry_images (
+        instance TEXT NOT NULL,
+        project  TEXT NOT NULL,
+        kind     TEXT NOT NULL,
+        type     TEXT NOT NULL,
+        data     BLOB NOT NULL,
+        hash     TEXT NOT NULL,
+        PRIMARY KEY (instance, project, kind)
+      )`);
+      this.run("UPDATE meta SET value = '9' WHERE key = 'schema'");
+    }
   }
 
   /** Close the file. Tests use it; a server normally runs until it is killed. */
@@ -266,25 +318,21 @@ export class SqliteStore implements Store {
 
   async projectStats(projectId: string): Promise<ProjectStats> {
     const row = this.get(
-      `SELECT
-         SUM(kind = 'bug') AS bugs,
-         SUM(kind = 'idea') AS ideas,
-         SUM(kind = 'bug' AND status = 'done') AS bugs_done,
-         SUM(kind = 'idea' AND status = 'done') AS ideas_done,
-         SUM(kind = 'review' AND rating IS NOT NULL) AS reviews,
-         AVG(CASE WHEN kind = 'review' THEN rating END) AS stars
-       FROM posts WHERE project_id = ? AND hidden = 0 AND pending = 0 AND private = 0`,
+      `SELECT COUNT(*) AS reviews, AVG(rating) AS stars FROM posts p WHERE ${NEWEST_REVIEWS}`,
       projectId,
     );
     const reviews = Number(row?.reviews ?? 0);
     return {
-      bugs: Number(row?.bugs ?? 0),
-      ideas: Number(row?.ideas ?? 0),
-      bugsDone: Number(row?.bugs_done ?? 0),
-      ideasDone: Number(row?.ideas_done ?? 0),
       reviews,
       stars: reviews && row?.stars != null ? Math.round(Number(row.stars) * 10) / 10 : null,
     };
+  }
+
+  async projectReviews(projectId: string): Promise<ListedReview[]> {
+    return this.all(
+      `SELECT rating, text, at FROM posts p WHERE ${NEWEST_REVIEWS} ORDER BY at DESC, id DESC`,
+      projectId,
+    ).map((r) => ({ rating: Number(r.rating), text: String(r.text), at: Number(r.at) }));
   }
 
   // ---- This installation ----
@@ -305,41 +353,93 @@ export class SqliteStore implements Store {
   // ---- Telemetry received ----
 
   async putTelemetry(r: TelemetryRow) {
+    // bugs, ideas, bugs_done and ideas_done: sent before 0.8, read no more.
     this.run(
-      `INSERT INTO telemetry (instance, project, version, bugs, ideas, bugs_done, ideas_done, reviews, stars, url, received_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO telemetry (instance, project, version, bugs, ideas, bugs_done, ideas_done, reviews, stars, url,
+         about, color, review_list, first_seen, received_at)
+       VALUES (?, ?, ?, 0, 0, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(instance, project) DO UPDATE SET
-         version = excluded.version, bugs = excluded.bugs, ideas = excluded.ideas,
-         bugs_done = excluded.bugs_done, ideas_done = excluded.ideas_done,
-         reviews = excluded.reviews, stars = excluded.stars, url = excluded.url, received_at = excluded.received_at`,
+         version = excluded.version, reviews = excluded.reviews, stars = excluded.stars, url = excluded.url,
+         about = excluded.about, color = excluded.color, review_list = excluded.review_list,
+         received_at = excluded.received_at`,
       r.instance,
       r.project,
       r.version,
-      r.bugs,
-      r.ideas,
-      r.bugsDone,
-      r.ideasDone,
       r.reviews,
       r.stars,
       r.url,
+      r.about,
+      r.color,
+      r.reviewList ? JSON.stringify(r.reviewList) : null,
+      r.receivedAt,
       r.receivedAt,
     );
   }
 
-  async telemetry(): Promise<TelemetryRow[]> {
-    return this.all('SELECT * FROM telemetry').map((r) => ({
+  async telemetry(): Promise<StoredTelemetry[]> {
+    return this.all(
+      `SELECT t.instance, t.project, t.version, t.reviews, t.stars, t.url, t.about, t.color, t.review_list,
+         t.received_at, t.first_seen,
+         (SELECT hash FROM telemetry_images i WHERE i.instance = t.instance AND i.project = t.project AND i.kind = 'logo') AS logo,
+         (SELECT hash FROM telemetry_images i WHERE i.instance = t.instance AND i.project = t.project AND i.kind = 'image') AS image
+       FROM telemetry t`,
+    ).map((r) => ({
       instance: String(r.instance),
       project: String(r.project),
       version: String(r.version),
-      bugs: Number(r.bugs),
-      ideas: Number(r.ideas),
-      bugsDone: Number(r.bugs_done),
-      ideasDone: Number(r.ideas_done),
       reviews: r.reviews == null ? null : Number(r.reviews),
       stars: r.stars == null ? null : Number(r.stars),
       url: r.url == null ? null : String(r.url),
+      about: r.about == null ? null : String(r.about),
+      color: r.color == null ? null : String(r.color),
+      reviewList: r.review_list == null ? null : (JSON.parse(String(r.review_list)) as ListedReview[]),
       receivedAt: Number(r.received_at),
+      firstSeen: Number(r.first_seen ?? r.received_at),
+      logo: r.logo == null ? null : String(r.logo),
+      image: r.image == null ? null : String(r.image),
     }));
+  }
+
+  async putTelemetryImage(instance: string, project: string, kind: TelemetryImageKind, image: TelemetryImage | null) {
+    if (!image) {
+      this.run('DELETE FROM telemetry_images WHERE instance = ? AND project = ? AND kind = ?', instance, project, kind);
+      return;
+    }
+    // The same picture again, as most days: nothing to write.
+    const hash = imageHash(image.data);
+    this.run(
+      `INSERT INTO telemetry_images (instance, project, kind, type, data, hash) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(instance, project, kind) DO UPDATE SET type = excluded.type, data = excluded.data, hash = excluded.hash
+       WHERE telemetry_images.hash != excluded.hash OR telemetry_images.type != excluded.type`,
+      instance,
+      project,
+      kind,
+      image.type,
+      image.data,
+      hash,
+    );
+  }
+
+  async telemetryImage(instance: string, project: string, kind: TelemetryImageKind): Promise<TelemetryImage | null> {
+    const row = this.get('SELECT type, data FROM telemetry_images WHERE instance = ? AND project = ? AND kind = ?', instance, project, kind);
+    return row ? { type: String(row.type), data: new Uint8Array(row.data as Uint8Array) } : null;
+  }
+
+  async pruneTelemetry(since: number, keep: number) {
+    const kept = `SELECT instance, project FROM telemetry
+      WHERE url IS NOT NULL AND received_at >= ? ORDER BY received_at DESC LIMIT ?`;
+    this.run(
+      `DELETE FROM telemetry_images WHERE NOT EXISTS (
+         SELECT 1 FROM (${kept}) k WHERE k.instance = telemetry_images.instance AND k.project = telemetry_images.project)`,
+      since,
+      keep,
+    );
+    this.run(
+      `UPDATE telemetry SET review_list = NULL WHERE review_list IS NOT NULL AND NOT EXISTS (
+         SELECT 1 FROM (${kept}) k WHERE k.instance = telemetry.instance AND k.project = telemetry.project)`,
+      since,
+      keep,
+    );
   }
 
   // ---- Posts ----
@@ -476,15 +576,6 @@ export class SqliteStore implements Store {
 
   async deleteShot(projectId: string, postId: string) {
     this.run('DELETE FROM shots WHERE project_id = ? AND post_id = ?', projectId, postId);
-  }
-
-  async hasPostOfKind(projectId: string, author: string, kind: PostKind) {
-    return !!this.get(
-      'SELECT 1 FROM posts WHERE project_id = ? AND author = ? AND kind = ? LIMIT 1',
-      projectId,
-      author,
-      kind,
-    );
   }
 
   async vote(projectId: string, id: string, voter: string, up: boolean) {

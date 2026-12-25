@@ -1,24 +1,38 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { NAME_MAX, type BoardSort, type PostKind, type PostStatus } from '@pleasenobugs/core';
 import { NO_FILTER, type BoardFilter, type OwnFilter } from '../filter.js';
 import type { CopyKey, Translate } from '../i18n.js';
+import { useBackStep } from './back.js';
 import { Crowd, Face } from './Face.js';
 import { KIND, doneLabel } from './PostCard.js';
 import * as Icon from './icons.js';
+import { sinkAway } from './leave.js';
 
 /**
  * A sheet over the board: a scrim that closes it, and a panel that rises from
  * the bottom. Absolute inside the widget rather than fixed to the window, so an
  * inline board keeps its sheets inside its own box instead of covering the
- * host app.
+ * host app. Closed, it goes down again the way it came, wherever it is used.
  */
-function Sheet({
+export function Sheet({
   label,
   onClose,
+  pay = false,
+  tall = false,
+  screen = false,
+  onScrim = onClose,
   children,
 }: {
   label: string;
   onClose: () => void;
+  /** The Nimiq Pay style's sheet: no grip, its own header and sides. */
+  pay?: boolean;
+  /** Nearly the whole height, like Nimiq Pay's pushed pages: writing a post. */
+  tall?: boolean;
+  /** One of the board's screens, which `App` goes back from itself. */
+  screen?: boolean;
+  /** What a tap beside the sheet does; null keeps it open, so a stray tap never throws away what somebody wrote. */
+  onScrim?: (() => void) | null;
   children: preact.ComponentChildren;
 }) {
   useEffect(() => {
@@ -28,11 +42,20 @@ function Sheet({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+  useBackStep(onClose, screen ? 0 : 1);
+  const scrim = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => () => sinkAway(scrim.current), []);
 
   return (
-    <div class="scrim" onClick={onClose}>
-      <div class="sheet" role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
-        <span class="sheet__grip" aria-hidden="true" />
+    <div ref={scrim} class="scrim" onClick={onScrim ?? undefined}>
+      <div
+        class={`sheet${pay ? ' sheet--pay' : ''}${tall ? ' sheet--tall' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {!pay && <span class="sheet__grip" aria-hidden="true" />}
         {children}
       </div>
     </div>
@@ -182,7 +205,9 @@ export function NameSheet({
   const src = face && faceUrl ? faceUrl(face) : undefined;
   return (
     <Sheet label={t('name.title')} onClose={onClose}>
-      <Face code={face} src={src} size={48} />
+      <span class="name-face">
+        <Face code={face} src={src} size={48} />
+      </span>
       <h2 class="sheet__title sheet__title--under">{t('name.title')}</h2>
       <p class="sheet__quote">{t('name.text')}</p>
       <label class="name-field sheet__field">
@@ -268,7 +293,7 @@ export function DeleteSheet({
 }
 
 /** The four states, as the Filter panel offers them. */
-const FILTER_STATUSES: PostStatus[] = ['open', 'planned', 'done', 'declined'];
+export const FILTER_STATUSES: PostStatus[] = ['open', 'planned', 'done', 'declined'];
 const STATUS_LABEL: Record<PostStatus, CopyKey> = {
   open: 'board.statusOpen',
   planned: 'board.statusPlanned',

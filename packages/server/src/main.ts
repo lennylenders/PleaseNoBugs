@@ -4,10 +4,11 @@ import { createRequire } from 'node:module';
 import { parseArgs } from 'node:util';
 import { DEFAULT_RULES, isNimiqAddress, type Rules } from '@pleasenobugs/core';
 import { createApp } from './app.js';
-import { addLoginMessage, applyRules, bootstrapProject, describeBootstrapProblem } from './bootstrap.js';
+import { addLoginMessage, addOrigins, applyRules, bootstrapProject, describeBootstrapProblem } from './bootstrap.js';
 import { importBoard, ImportError } from './importer.js';
-import { cleanLoginMessages, cleanName, cleanOrigins, mergeRules, newProject } from './projects.js';
+import { cleanLoginMessages, cleanName, cleanOrigins, MAX_ORIGINS, mergeRules, newProject } from './projects.js';
 import { SqliteStore } from './sqlite-store.js';
+import { cleanAbout } from './app-card.js';
 import { cleanAppUrl, DEFAULT_TELEMETRY_URL, startTelemetry, summarize, telemetryNotice } from './telemetry.js';
 
 const VERSION = (createRequire(import.meta.url)('../package.json') as { version: string }).version;
@@ -27,13 +28,16 @@ const VERSION = (createRequire(import.meta.url)('../package.json') as { version:
  *   PNB_DB                  the SQLite file                    (./pleasenobugs.db)
  *   PNB_DASHBOARD_ORIGINS   comma-separated dashboard origins  (none: no dashboard)
  *   PNB_TRUST_PROXY         proxies in front of the server     (0)
- *   PNB_TELEMETRY           `off` stops the daily counts       (on)
- *   PNB_TELEMETRY_URL       where the daily counts go          (the PleaseNoBugs collector)
- *   PNB_COLLECT             `on` receives other servers' counts (off)
+ *   PNB_TELEMETRY           `off` stops the daily report       (on)
+ *   PNB_TELEMETRY_URL       where the daily report goes        (the PleaseNoBugs collector)
+ *   PNB_COLLECT             `on` receives other servers' reports (off)
  *   PNB_POSTS_PER_IP_DAY    posts one IP address may send a day, all boards (no limit)
  *   PNB_PROJECT_*           make the first project on an empty server (see bootstrap.ts)
- *   PNB_PROJECT_URL         your app's https address, sent with its daily counts and
- *                           shown on pleasenobugs.com's Apps page (one-project servers)
+ *   PNB_PROJECT_URL         your app's https address: puts it on pleasenobugs.com's
+ *                           Apps page, with its reviews (one-project servers)
+ *   PNB_PROJECT_IMAGE       a screenshot of your app there, https  (its logo instead)
+ *   PNB_PROJECT_DESCRIPTION one line about your app there    (its page's description)
+ *   PNB_PROJECT_LOGO        your app's logo there, https       (its page's icon)
  *
  *   pleasenobugs-server telemetry   what a collecting server has heard, per project
  *
@@ -117,10 +121,9 @@ if (command === 'create-project') {
   console.table(
     rows.map((r) => ({
       project: r.project,
-      bugs: `${r.bugsDone}/${r.bugs} fixed`,
-      ideas: `${r.ideasDone}/${r.ideas} built`,
       stars: r.stars === null ? (r.reviews === null ? '-' : 'none') : `${r.stars} (${r.reviews})`,
       link: r.url ?? '',
+      card: r.url ? [r.about ? 'line' : '', r.logo ? 'logo' : '', r.image ? 'shot' : '', r.reviewList ? `${r.reviewList.length} words` : ''].filter(Boolean).join(', ') : '',
       version: r.version,
       seen: new Date(r.receivedAt).toISOString().slice(0, 10),
       installation: r.instance.slice(0, 8),
@@ -143,8 +146,13 @@ if (command === 'create-project') {
   if ('invalid' in boot) {
     console.error(`[pleasenobugs] ${describeBootstrapProblem(boot)}`);
   }
-  // An app login added after the board was made (see addLoginMessage).
   if (!('created' in boot)) {
+    // An address added after the board was made (see addOrigins).
+    const origins = await addOrigins(store, process.env);
+    if ('added' in origins) console.info(`[pleasenobugs] "${origins.project.name}" now also takes posts from ${origins.added.join(', ')}`);
+    else if ('invalid' in origins) console.error(`[pleasenobugs] addresses not added: ${describeBootstrapProblem(origins).replace(/^no project created: /, '')}`);
+    else if (origins.skipped === 'full') console.error(`[pleasenobugs] addresses not added: a project lists at most ${MAX_ORIGINS}`);
+    // An app login added later (see addLoginMessage).
     const login = await addLoginMessage(store, process.env);
     if ('added' in login) console.info(`[pleasenobugs] app login added to "${login.project.name}": ${JSON.stringify(login.added)}`);
     else if ('invalid' in login) console.error(`[pleasenobugs] app login not added: ${describeBootstrapProblem(login).replace(/^no project created: /, '')}`);
@@ -201,8 +209,25 @@ if (command === 'create-project') {
       console.error('[pleasenobugs] PNB_PROJECT_URL not used: it only applies to a server with exactly one project.');
       appUrl = null;
     }
+    // What its card there shows, where the app's own page does not say it
+    // right. Each an https address, but the description.
+    const address = (key: 'PNB_PROJECT_IMAGE' | 'PNB_PROJECT_LOGO') => {
+      const raw = process.env[key];
+      if (!raw || !appUrl) return null;
+      const url = cleanAppUrl(raw);
+      if (!url) console.error(`[pleasenobugs] ${key} not used: expected an https address, got ${JSON.stringify(raw.slice(0, 120))}.`);
+      return url;
+    };
+    const app = appUrl
+      ? {
+          url: appUrl,
+          image: address('PNB_PROJECT_IMAGE'),
+          logo: address('PNB_PROJECT_LOGO'),
+          description: cleanAbout(process.env.PNB_PROJECT_DESCRIPTION),
+        }
+      : null;
     console.info(telemetryNotice(telemetryUrl, appUrl));
-    startTelemetry({ store, url: telemetryUrl, version: VERSION, appUrl });
+    startTelemetry({ store, url: telemetryUrl, version: VERSION, app });
   }
 } else {
   console.error(`Unknown command "${command}". Try: serve, create-project, import, telemetry`);

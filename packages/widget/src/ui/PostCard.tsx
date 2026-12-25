@@ -13,6 +13,7 @@ import type { CopyKey, Translate } from '../i18n.js';
 import { whenLabel } from '../when.js';
 import * as Icon from './icons.js';
 import { Face } from './Face.js';
+import { useVoteFeel } from './vote.js';
 
 /** The glyph and the words for each kind. Exported because the compose screen
  *  and the tiles draw the same ones, and a kind that looked one way while you
@@ -187,8 +188,11 @@ function VoteButton({
   /** What seconding means here: wanting it too, or finding a review helpful. */
   label?: CopyKey;
 }) {
+  const feel = useVoteFeel(voted);
   return (
     <button
+      ref={feel.button}
+      {...feel.press}
       type="button"
       class="vote"
       aria-label={t(label)}
@@ -196,6 +200,7 @@ function VoteButton({
       onClick={(e) => {
         // Not a request to open the card, which for an owner is a button.
         e.stopPropagation();
+        feel.tapped();
         onVote(!voted);
       }}
     >
@@ -248,6 +253,7 @@ export function PostCard({
   query = '',
   found,
   bare,
+  onPerson,
 }: {
   post: Post;
   /** What the board calls the app: who else sees your own private post. */
@@ -276,6 +282,11 @@ export function PostCard({
   onShot?: () => void;
   /** Where its author's identicon is drawn, when the post shows one. */
   faceUrl?: string;
+  /**
+   * Opens its author's page, from their name and identicon: everything they
+   * wrote on this board. Absent on an anonymous post, and on that page itself.
+   */
+  onPerson?: () => void;
 }) {
   // A screenshot taken off between loading the board and scrolling to it.
   const [broken, setBroken] = useState(false);
@@ -283,6 +294,36 @@ export function PostCard({
   const status = STATUS[post.status];
   const when = whenLabel(post.at, locale);
   const talk = shownThread(post.thread).length;
+  // An identicon is somebody already; "Anonymous" beside one would contradict
+  // it. Without a name, the address cut short.
+  const name = post.mine ? t('board.byYou') : (post.who ?? post.short ?? (post.face ? '' : t('board.anon')));
+  const inside = (
+    <>
+      {post.face && <Face code={post.face} src={faceUrl} />}
+      <span class="card__name">{name}</span>
+    </>
+  );
+  // Who wrote it, and the way to their page when they are somebody.
+  const who = (
+    <span class="card__who">
+      {onPerson && post.face ? (
+        <button
+          type="button"
+          class="card__person"
+          aria-label={t('person.open', { who: post.who ?? post.short ?? name })}
+          onClick={(e) => {
+            // Not the owner's tap on the card: the person.
+            e.stopPropagation();
+            onPerson();
+          }}
+        >
+          {inside}
+        </button>
+      ) : (
+        inside
+      )}
+    </span>
+  );
 
   return (
     <li
@@ -315,7 +356,11 @@ export function PostCard({
         {post.hidden && <span class="card__off">{t('board.hidden')}</span>}
         {post.pending && <span class="card__wait">{t('board.waiting')}</span>}
         {fresh && <span class="card__new">{t('owner.newAnswer')}</span>}
-        <span class="card__when">{'date' in when ? when.date : t(when.key, when.vars)}</span>
+        <span class="card__when">
+          {/* A review its author wrote a newer one after: "Older · 3 Oct". */}
+          {post.older ? `${t('board.older')} · ` : ''}
+          {'date' in when ? when.date : t(when.key, when.vars)}
+        </span>
       </div>
 
       <p class="card__text">
@@ -344,16 +389,12 @@ export function PostCard({
 
       <FixLine post={post} t={t} />
 
+      {/* On its own page, only who wrote it: the way to the rest of theirs. */}
+      {bare && post.face && <div class="card__foot">{who}</div>}
+
       {!bare && (
       <div class="card__foot">
-        <span class="card__who">
-          {post.face && <Face code={post.face} src={faceUrl} />}
-          <span class="card__name">
-            {/* An identicon is somebody already; "Anonymous" beside one would
-                contradict it. Without a name, the address cut short. */}
-            {post.mine ? t('board.byYou') : (post.who ?? post.short ?? (post.face ? '' : t('board.anon')))}
-          </span>
-        </span>
+        {who}
         {onDelete && (
           <button
             type="button"
